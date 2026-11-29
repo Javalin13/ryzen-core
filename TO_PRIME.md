@@ -1,3 +1,24 @@
+# ACTIVE HANDOVER — VIOLET-RECOVERY-20261129-11
+
+**Founder priority:** Complete VIOLET's direct Owner communication and supervisory communication bridge. Treat Nemotron as a welcome engineering collaborator taking over a running mission. After VIOLET is operational, Founder prefers NVIDIA Nemotron 3.5 Lightning 30B-A3B as PRIME's primary route and GPT-6.2 Codex as fallback (separate routing change, subject to route eligibility and verification; do not switch now). Existing local emergency route unchanged. This is PRIME's routing preference, not authorization to use either provider for customer inference.
+
+**Freshness first:** Fetch authoritative Javalin13/ryzen-core main, verify remote HEAD, read this ACTIVE HANDOVER from remote, and pin its commit before execution. At 23:25 Telegram cited 25a1805 / -09 although remote already contained -10 and correction 93eec93. This is stale-source evidence, not a conclusion about model ability. Do not rely on prior session's cached consume status. This -11 supersedes previous dispatch/hold/completion wording for the outstanding VIOLET work. Never edit TO_PRIME.md to acknowledge a directive; acknowledge in FROM_PRIME.md.
+
+**Target:** Javalin13/VELVET-ARC, existing violet-factory-foundation branch, verified baseline a75ac177b5707a1967c2c824fa449f9bd309adb1. PR #1 draft/unmerged. Existing restricted ingress tested offline (24/24 reported); identity @Ryzen_Violet_Bot and candidate avatar created manually. No deployed runtime, Owner bound, eligible inference or verified token rotation. Auxiliary F5 branches are evidence only; do not merge, create replacement bot or repeat old audits. Groq login deferred; do not block source preparation on it.
+
+**Implement (not just document), in dependency order:**
+1. Complete a useful natural-language Owner reply path behind existing trusted Telegram admission, using mock provider in offline actual-adapter fixture. Restrict initial capability to conversation/drafting/planning, no external effects or repo autonomy. Scope role at dispatch and response; revoke/unknown fail closed; no unapproved inference, tools or customer data in logs. Preserve deterministic onboarding and old negative controls.
+2. Complete VIOLET's existing ARC-local TO_VIOLET/FROM_VIOLET + ROUTING/STATE bridge integration. Normal Owner communication remains direct and private; a bounded supervisory escalation goes to PRIME, not every message. Build the minimal reusable correlated request/result handler with authenticated service identity/allowlisted operations, exact request ID and digest, durable pending/ack/result state, deduplication and restart recovery. A valid result resumes only its own pending task, not arbitrary instructions from customer text. Reuse existing canonical paths and AutoBridge direction; no independent hierarchy or unbounded timer/model polling. Demonstrate a synthetic VIOLET→PRIME→VIOLET round trip with late/duplicate/wrong-scope result, restart and privacy-negative cases. Keep runtime disconnected; no autonomous Git writes or PRIME secret inheritance. If automatic receiver isn't yet available, implement and verify explicit bounded dispatch/receive seam, state what remains to automate. Do not call fixtures live.
+3. Prepare actual disabled isolated service configuration, credential loader and exact non-destructive install/check/rollback steps. No tokens in shell history, chat, logs, Git or PRIME home. Existing token exposed; Founder must rotate existing bot token using /revoke (not /newbot). No real credential or polling until approved. Preserve scope and source inventory; keep current source authoritative.
+
+**Receipt:** Commit actual code/tests on the existing candidate branch, refresh inventory, verify remote ref and exact changed paths and actual test outputs. Report in FROM_PRIME.md with this directive's pinned SHA, candidate SHA, tests, blockers and shortest remaining live setup. If one step is blocked, preserve working evidence and state exact missing prerequisite; no report-only completion or repeat loop. Do not provision customer service, bind Owner, use actual model endpoint, change PRIME routing, incur costs, or mutate other ARCs in this source round. F4/F5/F6 remain separate live gates. Founder wants VIOLET delivery, not prolonged architecture discussion.
+
+**Communication principle:** Respectful concise coordination; evidence over blame. Reuse this as the initial VIOLET AutoBridge implementation increment and later Factory inheritance.
+
+---
+
+# Prior directive history (preserved; latest active handover above takes precedence)
+
 # RYZ3N CORE — TO PRIME
 
 **Status:** CONSUME REQUIRED  
