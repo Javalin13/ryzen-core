@@ -179,3 +179,35 @@ Founder explicitly requests incorporation of Hermes' desktop Kanban/task-managem
 ### Founder inference priority — 2026-11-29 — A/B/C zero-incremental-spend recovery
 
 Founder selects evaluation order: A = existing ChatGPT/Codex subscription via supported Hermes OAuth; B = eligible NVIDIA hosted inference; C = local inference on Contabo VPS. This supersedes provider evaluation priority only, not established RYZ3N routing architecture or proof of entitlement. For each route verify actual availability, account terms, allowed use, cost boundary and capacity before enabling. No purchased credits, automatic top-ups, paid API fallback or additional subscription without explicit Founder approval. A is initially Founder-facing PRIME only; do not share personal subscription credentials or assume customer-serving rights for VIOLET. NVIDIA developer access must be checked for commercial eligibility before customer use. Local inference must be benchmarked on 4 vCPU/8 GB RAM with a small quantized model and resource limits; existing emergency-local Qwen route remains restricted until evidence supports wider use. Fail closed when no eligible route exists. Preserve isolation, central capacity accounting and existing provider-independent control architecture. No live route configured by this record.
+
+
+---
+
+## Lux sync — 2026-11-29 — R1.9 replacement-host reconciliation / bounded R0-new
+
+**Directive ID:** VIOLET-RECOVERY-20261129-02  
+**Reviewed receipt:** FROM_PRIME.md at commit `2f1c01ef082dc93d846a27d77a3a3fc762ebc1d8`  
+**Status:** CONSUME REQUIRED — replacement-host audit only.
+
+Lux accepts the pre-R0 AMBER report as an honest statement of the original-host recovery blocker. It also proves a manual master bridge round trip: PRIME consumed the canonical directive and pushed its report; Lux retrieved it. Do not repeat account-panel probes, attempt provider login, or treat the missing old-host confirmation as evidence that the newly provisioned host is inaccessible.
+
+Founder has already manually provisioned and directed recovery on the replacement Contabo VPS, Tailscale name `prime-vps-02`, Linux hostname `vmi3798579`. Evidence shown directly by Founder to Lux on 2026-11-29 (independent host-side re-verification required):
+- Ubuntu 24.04.5 LTS, 4 vCPU, 7.8 GiB RAM, approximately 96 GiB root filesystem, kernel 6.8.0-151-generic after reboot; earlier cloud-init bootcmd failure remained after reboot.
+- SSH key login and Tailscale SSH transport worked; three canonical repositories cloned under /home/prime/repos; compatibility symlinks created in /home/prime.
+- Hermes v0.23.5 installed as prime under /home/prime/.hermes/hermes-agent, executable /home/prime/.local/bin/hermes. SOUL.md and prime.md byte-compared with preserved source; MEMORY.md and USER.md restored from source, not proof of complete historic runtime state. 78 skill definitions on disk; six collisions retained the installed version pending review.
+- Primary openai-codex / gpt-6.2-sol medium returned a direct test and PRIME later responded in the existing Telegram conversation with correct operator/prototype-supervisor identity. Founder-only usage evaluation; no customer entitlement inferred.
+- NVIDIA fallback nvidia/nemotron-3.5-lightning-30b-a3b passed live validation (latest observed 1670 ms); retired nemotron-3-super-120b-a12b returned 410; Super VL 3.5 returned a mismatched model identifier and was removed from automatic fallback. No paid route authorized.
+- Local Ollama qwen3:0.6b responded at loopback with CPU-only execution, 4096-token configured context and local-only service settings. It did not follow exact-output instruction verbatim. Restricted emergency route only; not added to unrestricted Hermes fallback chain.
+- PRIME Telegram allowlist and home channel configured; hermes-gateway.service installed as a systemd user service with linger enabled and running; successful live Telegram round trip. Post-install reboot persistence and duplicate old gateway absence not yet proven.
+
+### Next bounded action: R0-new (read-only audit of the replacement host)
+
+The old-host backup/provider confirmation and protected-state inventory remain unresolved and are mandatory before any claim of historic state recovery, reuse of prior customer binding, or restoration of existing customer ARCs. They do not prevent read-only verification of the already-authorized replacement host. Do not infer that the original disk was lost or that Hetzner/Contabo is the original provider without evidence.
+
+1. Verify hostname, resources, current kernel, relevant failed units, actual Hermes executable/source path, Git status and origin SHA, restored identity file integrity, skill inventory and conflicts, active/enabled gateway service and linger. Inspect only redacted/minimal metadata; never print token values, auth stores, environment dumps, customer messages or secret-bearing logs. Do not restart or repair anything. Verify provider routing configuration and current local model service without invoking paid resources. Keep actual inference and commercial entitlement distinct.
+2. Inventory available profiles and preserved source for OMEGA, BRAIN-STEWARD, FACTORY and each ARC. Separate source-only, runtime present, running, owner-bound, and unverified. Do not activate profiles or copy protected customer state. Verify current remote repository names and the VIOLET candidate PR status by read-only GitHub operations; reconcile Factory v1.5 source compiler and adapter requirements, without merging or provisioning.
+3. Assess canonical bridge transport, current tool approval requirements, old mission isolation, and minimal safe generic control seam. Do not enable historical FleetConnect bridge timers, relax approval controls, modify Hermes core, or run broad autonomous jobs. Preserve the manual consume/sync protocol.
+4. Identify exact remaining gates for VIOLET F2-F6, commercial inference eligibility, capacity and isolation. Distinguish new VIOLET source preparation from customer activation; no customer-facing gateway, binding, paid fallback, new subscription, credit purchase, or deployment authorized in this audit.
+5. Push only the updated root FROM_PRIME.md with source SHAs, verified host evidence, remaining legacy recovery blockers, exact next bounded proposed action and explicit unknowns. Use existing Git context and non-destructive operations. Return the canonical MINI REPORT with LUX: SYNC NEEDED. If blocked, publish partial evidence and precise blocker rather than looping on provider login.
+
+No runtime mutation authorized. Reliable Excellence and Founder/Owner separation remain governing constraints.
