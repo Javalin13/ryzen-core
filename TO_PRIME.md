@@ -252,3 +252,7 @@ Lux independently confirmed PR #1 is open, draft, unmerged, at the reported head
 5. Push FROM_PRIME.md with exact before/after SHAs, registration consistency/uniqueness evidence, source inventory digest and smallest actionable F4 proposal (commands, bounded tests, rollback, cost gate). If blocked, stop at last verified gate. Send MINI REPORT with LUX: SYNC NEEDED.
 
 No live VIOLET gateway, Owner invitation/binding, paid usage, customer credentials, PRIME runtime changes, old ARC restoration, or Kanban deployment. F3 is registration, not release; F4–F6 need separate evidence. Keep the delivery mainline moving; avoid another full audit of already closed source checks.
+
+### Founder clarification — VIOLET Telegram avatar
+
+Founder confirms that manual profile-image placement during Telegram bot setup is acceptable if necessary. Preserve the verified candidate PNG in the ARC's authoritative source and its visual provenance; do not make automated avatar upload a prerequisite for F3 or F4 engineering. After applicable visual approval, the Founder may set the profile photo manually through Telegram/BotFather and record the resulting visual verification. Do not confuse visual deployment with Owner binding, maturity or earned aura. No change to the current directive's execution scope, no new bot creation or live deployment authorized by this clarification, and no need to repeat work already in progress.
