@@ -118,3 +118,8 @@ node scripts/validate-arc-factory-package.mjs <path-to-arc>
 Current version: `factory-template-v1.3` / Factory contract `1.3`.
 
 Every generated ARC records the template/Factory contract version in its birth manifest. Later template upgrades require explicit migration provenance; they do not silently rewrite existing ARCs.
+
+
+## 2026-11-29 alignment
+
+v1.5 schema/template and compiler supersede the historical v1.3 template description above. Source generation lives in 07-runtime-scaffolding/apps/arc-factory/factory.py; live provisioning remains gated and unproven. Direct first-contact and Reliable Excellence are inherited at birth.

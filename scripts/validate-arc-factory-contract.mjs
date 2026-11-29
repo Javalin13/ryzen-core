@@ -13,14 +13,14 @@ for (const key of schema.required || []) {
   if (!(key in template)) errors.push(`template missing schema-required key: ${key}`);
 }
 
-if (schema.$id !== 'ryz3n://arc-factory-birth-manifest/v1.3') {
+if (schema.$id !== 'ryz3n://arc-factory-birth-manifest/v1.5') {
   errors.push(`unexpected schema id: ${schema.$id}`);
 }
-if (template.factory_contract_version !== '1.3') {
-  errors.push(`template factory_contract_version must be 1.3, got ${template.factory_contract_version}`);
+if (template.factory_contract_version !== '1.5') {
+  errors.push(`template factory_contract_version must be 1.5, got ${template.factory_contract_version}`);
 }
-if (template.factory_template_version !== 'factory-template-v1.3') {
-  errors.push(`template factory_template_version must be factory-template-v1.3, got ${template.factory_template_version}`);
+if (template.factory_template_version !== 'factory-template-v1.5') {
+  errors.push(`template factory_template_version must be factory-template-v1.5, got ${template.factory_template_version}`);
 }
 
 const hermetic = template.hermetic_seal || {};
@@ -58,6 +58,9 @@ for (const [key, value] of Object.entries(expected)) {
   if (intel[key] !== value) errors.push(`intelligence_policy.${key} must equal ${JSON.stringify(value)}`);
 }
 
+if (template.runtime?.pending_candidate_model !== null) errors.push('legacy pending-candidate model must be null');
+if (template.first_contact_activation?.status !== 'pre_runtime' || template.first_contact_activation?.atomic_claim_required !== true || template.first_contact_activation?.owner_facing_pairing_prompt_is_release_failure !== true) errors.push('first-contact contract invalid');
+if (template.reliable_excellence?.missing_material_evidence_state !== 'UNPROVEN') errors.push('missing evidence must remain UNPROVEN');
 const serialized = JSON.stringify(template);
 for (const forbidden of ['minimax-m3', 'paid_model_fallback_allowed":true', 'cross_arc_private_state_access_allowed":true']) {
   if (serialized.includes(forbidden)) errors.push(`template contains forbidden/stale marker: ${forbidden}`);
@@ -69,4 +72,4 @@ if (errors.length) {
   process.exit(1);
 }
 
-console.log('ARC Factory contract validation PASS: schema v1.3 and template v1.3 are aligned');
+console.log('ARC Factory contract validation PASS: schema v1.5 and template v1.5 are aligned');

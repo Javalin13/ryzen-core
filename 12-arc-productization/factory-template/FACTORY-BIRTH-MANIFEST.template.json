@@ -1,9 +1,9 @@
 {
-  "factory_contract_version": "1.3",
-  "factory_template_version": "factory-template-v1.3",
+  "factory_contract_version": "1.5",
+  "factory_template_version": "factory-template-v1.5",
   "arc_id": "{{arc_id}}",
   "display_name": "{{display_name}}",
-  "production_state": "source_seeded_stewardship_registration_pending",
+  "production_state": "source_candidate_external_verification_pending",
   "source_boundary": {
     "class": "{{repository_class}}",
     "authoritative_repository": "{{authoritative_repository}}",
@@ -15,7 +15,7 @@
   "owner": {
     "entity_class": "{{owner_entity_class}}",
     "display_name": "{{owner_display_name}}",
-    "binding_status": "pending_explicit_owner_binding"
+    "binding_status": "pending_first_contact"
   },
   "language": {
     "primary": "{{primary_language}}",
@@ -29,7 +29,7 @@
     "isolation_required": true,
     "secrets_outside_git": true,
     "unknown_identity_behavior": "fail_closed",
-    "pending_candidate_model": "keyed_multi_candidate_required",
+    "pending_candidate_model": null,
     "model_capacity_pool": null,
     "primary_channel": null,
     "repository_autonomy": "not_granted",
@@ -102,12 +102,39 @@
   },
   "configuration": {},
   "stages": {
-    "F0_authorization": "complete",
-    "F1_source_boundary": "complete",
+    "F0_authorization": "pending_external_authority_verification",
+    "F1_source_boundary": "pending_external_source_verification",
     "F2_instance_package": "in_progress",
     "F3_stewardship_registration": "pending",
     "F4_runtime_provisioning": "pending",
     "F5_owner_binding_first_run": "pending",
     "F6_evidence_closeout": "pending"
+  },
+  "first_contact_activation": {
+    "mode": "armed_first_eligible_inbound_auto_bind",
+    "target_role": "owner",
+    "status": "pre_runtime",
+    "manual_pairing_code_required": false,
+    "screenshot_required": false,
+    "candidate_id_handoff_required": false,
+    "pid_or_pre_id_required": false,
+    "runtime_private_identity_allowed": true,
+    "atomic_claim_required": true,
+    "founder_operator_excluded": true,
+    "close_after_successful_claim": true,
+    "ambiguity_policy": "fail_closed_without_id_handoff",
+    "canonical_standard": "12-arc-productization/ARC-DIRECT-FIRST-CONTACT-ACTIVATION-STANDARD.md",
+    "generic_pairing_middleware_may_preempt_armed_owner_claim": false,
+    "owner_facing_pairing_prompt_is_release_failure": true
+  },
+  "reliable_excellence": {
+    "mission_target": "RYZ3N_MISSION_TARGET_1_RELIABLE_EXCELLENCE",
+    "inherited": true,
+    "constitutional_standard": "00-constitution/FOUNDER-CONSTITUTIONAL-AMENDMENT-2026-09-14-RELIABLE-EXCELLENCE.md",
+    "architectural_invariant": "00-foundation/RELIABLE-EXCELLENCE-ARCHITECTURAL-INVARIANT.md",
+    "red_thread": "Know-how -> High-Quality Execution -> Verification -> Proven Reliability -> Reliable Excellence",
+    "evidence_required_for_excellence_claim": true,
+    "missing_material_evidence_state": "UNPROVEN",
+    "current_posture": "source_candidate"
   }
 }
