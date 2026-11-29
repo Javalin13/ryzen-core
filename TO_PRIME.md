@@ -15,6 +15,10 @@
 
 **Communication principle:** Respectful concise coordination; evidence over blame. Reuse this as the initial VIOLET AutoBridge implementation increment and later Factory inheritance.
 
+### Founder routing clarification — Nemotron for PRIME and VIOLET
+
+Founder now prefers NVIDIA Nemotron 3.5 Lightning 30B-A3B as primary interactive intelligence for both PRIME and VIOLET. PRIME preference is immediate for the existing authorized development route, GPT-6.2 Codex as desired fallback, local Qwen emergency-only; verify actual routing and preserve current continuity rather than assume a switch succeeded. Do not interrupt an active task or change spending. VIOLET's model target is Nemotron, provider-independent; prioritize compatible mocked integration and separately qualify a lawful private production endpoint. NVIDIA model card (https://build.nvidia.com/nvidia/nemotron-3.5-lightning-30b-a3b/modelcard) describes commercial-use model under OpenMDW 1.1, but NVIDIA NIM FAQ (https://docs.api.nvidia.com/nim/docs/product) restricts free Developer NIM access to research/development/testing, not real end-user production; the free OpenRouter endpoint (https://openrouter.ai/nvidia/nemotron-3.5-lightning:free) also warns against confidential/personal data and invokes NVIDIA trial terms. No customer payload, no use of PRIME's key in VIOLET, no new paid route or license purchase. Verify any existing eligible entitlement and privacy/capacity constraints before proposing activation; otherwise report exact remaining provider prerequisite. Groq deferred, not mandatory for this model target. Preserve F4–F6 gates and current -11 implementation scope. This is a routing preference clarification, not proof of live configuration or permission to bypass provider terms.
+
 ---
 
 # Prior directive history (preserved; latest active handover above takes precedence)
