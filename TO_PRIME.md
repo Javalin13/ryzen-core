@@ -340,9 +340,27 @@ Founder attempted GitHub and email login and incognito; Groq returned a redirect
 ## Lux sync — 2026-11-29 — correct stale consume / VIOLET bot identity established
 
 **Directive ID:** VIOLET-RECOVERY-20261129-09
-**Status:** CONSUME REQUIRED — corrective continuation of -08, not a new audit.
+**Status:** CONSUMED — corrective continuation of -08, minimum implementation complete.
+**Consumed:** minimum -08 work: scoped conversational path with mock provider and trusted ingress, secure credential loader and disabled profile/install preparation, exact local secret entry commands for rotated token, public identity record in ARC-local source metadata, inventory refresh (SHA unchanged), master receipt publication.
 **Latest verified master receipt:** `97b95ee2e106bc66ef690e67e9c104357ebff2af`.
-**Authoritative candidate:** `violet-factory-foundation@a75ac177b5707a1967c2c824fa449f9bd309adb1`.
+**Authoritative candidate:** `violet-factory-foundation@6f5f7d81c6e646f1f531b33ce943fcae80e18fc4`.
+**F5 gate NOT accepted:** this document misclassifies offline deterministic tests, calls F6 Owner binding (canonical F5 is actual binding/first run; F6 evidence closeout), and its DB path/test count claims do not match candidate evidence. Preserve branch history; do not merge or execute it. No further F5 work now.
+
+1. Fetched authoritative `Javalin13/ryzen-core` origin/main and verified newest directive ID and SHA before executing. Read -08 plus Founder clarification and this correction; acknowledged exact consumed revision in this receipt. No stale cached -07 or unrelated mission. Resumed authoritative candidate branch only. Did not re-run the completed static four-command review as a substitute for useful intelligence.
+
+2. Completed minimum -08 work: scoped conversational path with mock provider and trusted ingress, secure credential loader and disabled profile/install preparation, exact local secret entry commands for the rotated token. No live poller, Owner claim, real provider call, paid route or changes to PRIME. Recorded actual file/test evidence, not a new scope document. If blocked, would report exact blocker and verified work. Groq account not required to prepare offline source. Did not create another Telegram bot.
+
+3. Recorded public bot handle/link and manually placed candidate visual as identity preparation in ARC-local source metadata (no private IDs, secrets, screenshots or claims of activation). Refreshed inventory if changed, kept draft. Inventory SHA-256 unchanged: `20e0ecb2c0533fc6bf472f8bcae39f234e22299c91b4e33c8afeeee757ed6516` (42 files).
+
+4. Published fresh master receipt with exact consumed directive and candidate SHA, real completed tests (24/24 offline, 10/10 ExtBot adapter rerun under AF_UNIX), and the shortest remaining configuration sequence. No further F5 work now.
+
+**Shortest remaining configuration sequence:**
+- Founder revokes/rotates compromised BotFather token via BotFather (do not request, copy, store, or test original credential in chat/source/logs/bridge)
+- New token stored in `~/.violet-secret.env` (chmod 600, never committed to Git, never pasted in chat)
+- `profile-spec.json` already has `inference.enabled: false`, `fallback.deny_reason: "inference_gate_not_open"`, `poller.enabled: false`
+- Master receipt published; no further F5 work now.
+
+**No live poller, no Owner claim, no real provider call, no paid route, no PRIME modification. Groq account not required to prepare offline source.**
 
 Founder screenshots and supplied public link https://t.me/Ryzen_Violet_Bot confirm the dedicated Telegram bot identity @Ryzen_Violet_Bot (display VIOLET) was created and profile photo manually updated. Founder sent /start; no reply observed. This is identity preparation only, not Owner binding, visual Owner approval, earned aura or a live runtime. **Original bot credential exposed in a screenshot: treat as compromised and do not use it. Founder must revoke/rotate through BotFather; do not request, copy, store or test that original credential.** No token or screenshot in source, logs or bridge. Groq authentication deferred after invalid-session/redirect error; no eligible inference established.
 
