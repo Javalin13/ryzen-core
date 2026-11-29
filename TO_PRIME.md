@@ -333,3 +333,23 @@ Lux independently verified draft PR head/base and read the standalone patch, res
 ### Founder clarification — configure VIOLET now; defer Groq authentication
 
 Founder attempted GitHub and email login and incognito; Groq returned a redirect loop/invalid session token. Account eligibility is still unverified. Founder elects to defer Groq troubleshooting but requests VIOLET configuration now. Proceed with the current -08 offline useful-intelligence and deployment preparation without waiting on Groq. Founder may now manually create a distinct VIOLET Telegram bot via BotFather (or reuse its verified dedicated bot if one exists) and set the candidate avatar manually subject to applicable visual approval. Do not request or transmit tokens in chat, Git, command arguments or shared configuration. Prepare the exact secure local credential entry procedure; do not invent a deployed path or claim installation. Prepare and validate the isolated profile/service configuration, disabled/unarmed, with no active inference or fallback; keep PRIME and other ARCs untouched. This permits preparation only: no live poller, release sentinel, real Owner claim, customer traffic, paid model, use of Founder inference credentials or generic pairing until the relevant gates pass. Report the latest -08 results and the shortest safe path to completing the configuration. No extra audit or repeated Groq login attempts.
+
+
+---
+
+## Lux sync — 2026-11-29 — correct stale consume / VIOLET bot identity established
+
+**Directive ID:** VIOLET-RECOVERY-20261129-09
+**Status:** CONSUME REQUIRED — corrective continuation of -08, not a new audit.
+**Latest verified master receipt:** `97b95ee2e106bc66ef690e67e9c104357ebff2af`.
+**Authoritative candidate:** `violet-factory-foundation@a75ac177b5707a1967c2c824fa449f9bd309adb1`.
+
+Founder screenshots and supplied public link https://t.me/Ryzen_Violet_Bot confirm the dedicated Telegram bot identity @Ryzen_Violet_Bot (display VIOLET) was created and profile photo manually updated. Founder sent /start; no reply observed. This is identity preparation only, not Owner binding, visual Owner approval, earned aura or a live runtime. **Original bot credential exposed in a screenshot: treat as compromised and do not use it. Founder must revoke/rotate through BotFather; do not request, copy, store or test that original credential.** No token or screenshot in source, logs or bridge. Groq authentication deferred after invalid-session/redirect error; no eligible inference established.
+
+The 22:55 Telegram MINI REPORT cited old receipt 97b95ee and -07. Lux verified master FROM_PRIME.md unchanged, candidate branch unchanged, and separate `violet-f5-scope@6f5f7d81c6e646f1f531b33ce943fcae80e18fc4` contains only a document, not the -08 implementation. This document is NOT accepted as an F5 gate: it misclassifies offline deterministic tests, calls F6 Owner binding (canonical F5 is actual binding/first run; F6 evidence closeout), and its DB path/test count claims do not match candidate evidence. Preserve branch history; do not merge or execute it. No further F5 work now.
+
+1. Fetch authoritative `Javalin13/ryzen-core` origin/main and verify the newest directive ID and SHA before executing. Read -08 plus Founder clarification and this correction; acknowledge exact consumed revision in next receipt. No stale cached -07 or unrelated mission. Resume authoritative candidate branch only. Do not re-run the completed static four-command review as a substitute for useful intelligence.
+2. Complete minimum -08 work: scoped conversational path with mock provider and trusted ingress, secure credential loader and disabled profile/install preparation, exact local secret entry commands for the rotated token. No live poller, Owner claim, real provider call, paid route or changes to PRIME. Record actual file/test evidence, not a new scope document. If blocked, report exact blocker and verified work. Groq account not required to prepare offline source. Do not create another Telegram bot.
+3. Record public bot handle/link and manually placed candidate visual as identity preparation in ARC-local source metadata (no private IDs, secrets, screenshots or claims of activation), refresh inventory if changed, keep draft. Publish a fresh master receipt with exact consumed directive and candidate SHA, real completed tests, and the shortest remaining configuration sequence.
+4. The automatic memory-review proposal visible in the screenshot is separate; do not approve deletions or modify memories unattended. Leave pending for explicit Founder review. No new self-improvement, AutoBridge or Kanban work in this round.
+
