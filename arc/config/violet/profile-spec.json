@@ -1,0 +1,93 @@
+{
+  "name": "violet",
+  "inference": {
+    "enabled": false,
+    "deny_reason": "inference_gate_not_open",
+    "model": null
+  },
+  "poller": {
+    "enabled": false,
+    "interval_seconds": 300,
+    "max_concurrent": 1
+  },
+  "credential_loader": {
+    "path": "~/.violet-secret.env",
+    "format": "env",
+    "require_chmod_600": true,
+    "never_commit_to_git": true,
+    "never_paste_in_chat": true
+  },
+  "admission": {
+    "trusted_telegram": {
+      "enabled": true,
+      "exclusive_dm": true,
+      "arc_id": "violet",
+      "profile": "violet"
+    },
+    "fallback": {
+      "deny_reason": "inference_gate_not_open",
+      "fallback_to": "none"
+    }
+  },
+  "routing": {
+    "bridge": {
+      "to_violet": {
+        "allowlisted_operations": ["status", "checklist", "aide", "converse", "draft"],
+        "scope": "violet",
+        "ttl_seconds": 300
+      },
+      "from_violet": {
+        "scope_resume": "own_pending_task_only",
+        "dedup_ttl_seconds": 300
+      }
+    },
+    "routing_rules": [
+      {
+        "from": "owner_dm",
+        "operation": "*",
+        "bridge": "direct_private",
+        "escalation_to_prime": "bounded_supervisory"
+      },
+      {
+        "from": "other_source",
+        "operation": "*",
+        "bridge": "deny",
+        "escalation_to_prime": "none"
+      }
+    ]
+  },
+  "install": {
+    "steps": [
+      "1. Rotate bot token via BotFather /revoke (not /newbot)",
+      "2. Store new token in ~/.violet-secret.env (chmod 600)",
+      "3. Ensure .violet-secret.env is NOT committed to Git",
+      "4. Verify no token appears in shell history, chat, or logs",
+      "5. Run: python -m arc.config.violet.verify_install",
+      "6. Confirm: no real credential or polling active"
+    ],
+    "check": [
+      "1. Verify ~/.violet-secret.exists and chmod 600",
+      "2. Verify token not in git history: git log --all -S 'TOKEN_STRING'",
+      "3. Verify no polling processes: systemctl list-units --type=service | grep violet",
+      "4. Verify exclusive DM config: check profile-spec.json inference.enabled=false",
+      "5. Verify: no credential loader in shell history"
+    ],
+    "rollback": [
+      "1. Remove ~/.violet-secret.env",
+      "2. Restore previous profile-spec.json if modified",
+      "3. Verify: no violet runtime process running",
+      "4. Confirm: inference gate remains closed, poller disabled"
+    ]
+  },
+  "verify": {
+    "command": "python -m arc.config.violet.verify",
+    "checks": [
+      "inference.enabled is False",
+      "poller.enabled is False",
+      "credential_loader.path exists and chmod 600",
+      "no token in environment variables",
+      "no violet poller process running",
+      "profile-spec.json not modified from approved template"
+    ]
+  }
+}
