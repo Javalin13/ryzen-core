@@ -1,0 +1,70 @@
+# RYZ3N — Cross-bridge Factory & recovery automation direction
+
+Date: 2026-11-29. Status: Founder direction recorded; implementation design proposed, not deployed. Additive to existing architecture; no Constitution/Canon change, permission expansion, active directive replacement, production activation or new expenditure.
+
+## Founder requirement and evidence
+
+During VIOLET manufacture and replacement PRIME recovery the Founder identified the repeated burden of manually transferring checkpoints, running infrastructure commands, and triggering consume/sync rounds. Recovery and new ARC manufacture must become reproducible bounded workflows coordinated by Lux, PRIME and eventually native RYZ3N through the existing communication bridges, not bespoke rebuilds or a competing architecture.
+
+Evidence: replacement audit `782ba3608c9f2804d964e943b17582163ab19f5d`, F2 report `aaf285a1cdc49c6b570818be2d09cd1b33c96d09`, VIOLET candidate `Javalin13/VELVET-ARC@9746fd565984633ecfadb60a9836319b29988c7d`. Manual bridge round trips work; Factory compiler v1.5 generates source but is not a live provisioner; offline contract tests do not establish production isolation. PRIME's current F3/F4-preparation directive remains in force. VIOLET delivery takes priority; capture reusable lessons during it without delaying it for a broad automation rewrite.
+
+## Reuse existing authority and transport
+
+- Master engineering authority: root `TO_PRIME.md` / `FROM_PRIME.md` in ryzen-core.
+- ARC-local lanes: each ARC's own `arc/bridge/TO_<ARC>.md`, `FROM_<ARC>.md`, routing/state metadata, bounded escalations. PRIME remains primary pre-activation; direct ARC work becomes ARC-primary as its capabilities and role boundaries are proven.
+- PRIME executes and verifies bounded host work; OMEGA validates population/identity/source/health coherence; FACTORY records lifecycle provenance; BRAIN STEWARD handles Brain-specific lifecycle. Future native RYZ3N inherits these contracts. No new canonical tier.
+- Lux reviews source/evidence and authorizes only work within explicit Founder delegation. A ChatGPT conversation with GitHub access is not itself a continuously running worker or an inbound webhook endpoint. Automatic review requires a separately verified, supported reviewer execution mechanism and authentication, with no additional paid inference implied. Until available, publish review-ready receipts and allow a manual Lux sync fallback; do not impersonate independent review or silently route around human authority.
+- Historical `prime-vps-migration/prime-lux-bridge/BRIDGE_PROTOCOL.md` v1.8 already describes SHA-correlated requests/reviews, bounded wake checks, retries, durable receipts and Telegram-after-push. Reuse those lessons, not the historical FleetConnect mission/state, stale executable paths or its destructive reset-based retry approach. Existing master bridge authority supersedes old mission-specific paths.
+
+## Proposed reusable workflow executor (design only)
+
+One versioned, provider/channel-independent job contract with two workflow types: NEW_ARC (F0–F6) and RECOVER_EXISTING (R0–R4, preserving previous identity and protected state). Factory compiler and operator recovery runbook are starting points, not duplicate implementations. Use the same contract for PRIME bootstrap/repair and ARC provisioning where applicable.
+
+A job has a unique mission ID, target ARC/host/source boundary, pinned input commit and digest, current stage, allowed operations and actor scope, prerequisites, cost ceiling, bounded retries/time/concurrency, approval requirements, evidence references, expected state, rollback/recovery plan, result and next action. No executable instructions from untrusted bridge text: validate origin, schema and explicit operation allowlist at dispatch, separate data from execution, and enforce capability restrictions at the action boundary.
+
+Proposed stage state machine: READY → CLAIMED → EXECUTING → VERIFIED → RECEIPT_PUBLISHED → REVIEWED → NEXT_READY or COMPLETE; BLOCKED / REVIEW_REQUIRED / FAILED / ROLLBACK_REQUIRED are explicit terminal or resumable exceptions. Durable per-job lease and idempotency key; reject stale, duplicate, mismatched or unapproved requests. Persist step intent and effect evidence, reconcile uncertain effects before retry; never mistake a deduplicated receipt for exactly-once external execution. Non-force optimistic Git writes, remote verification, bounded retry and notification retry separate from effects. No unbounded self-triggering loops. Only advance automatically where an explicit approval matrix permits it.
+
+```text
+Founder intent / authorized request
+  → Lux / RYZ3N master directive
+  → PRIME consumes authenticated bounded job
+  → FACTORY / OMEGA / target ARC executes eligible stage
+  → verified source + evidence + bridge receipt
+  → independent review where required
+  → next eligible stage or one concise Founder escalation
+```
+
+Git remains authoritative source and handoff ledger; protected execution locks, credentials, runtime state and customer payload remain outside Git. A single bounded dispatcher may react to validated new revisions via a supported event/wake mechanism; use existing protocol's bounded wake pattern or a verified equivalent rather than blindly re-enabling legacy timers. Duplicate notifications must not duplicate work. Prefer short deterministic jobs for repetitive infrastructure tasks; use intelligence for interpretation, bounded exception resolution and independent review, not every shell command. Maintain manual consume/sync as a recovery control.
+
+## Reusable automation backlog
+
+| Workflow area | Target automation | Human or unresolved gate |
+|---|---|---|
+| Replacement host | preflight, package/version checks, identity/user setup, source integrity, service definitions, health report | provider access, protected backup inventory, privileged access, explicit host/cost authorization |
+| PRIME recovery | reconstruct versioned runtime, restore only authorized state, verify model routes/skills/bridge, clean restart tests | secret injection, old-host ambiguity, commercial/cost constraints |
+| Factory F0–F3 | approved request validation, uniqueness, source compiler, schema/hash tests, registry and mirror reconciliation | creation authority, ambiguous identity, visual choice/approval |
+| F4 | isolated runtime/user, source-backed adapters, capacity/ingress/recovery/negative tests, reproducible deployment | provider entitlement, secrets, distinct bot identity, deployment approval where required |
+| F5–F6 | armed exact Owner claim, first-use verification, bounded receipts, truthful maturity evaluation | real Owner action and consent, useful-task evidence, no generic pairing leak |
+| Ongoing operation | health/drift checks, bounded recovery of already-approved actions, review escalation, resume from last verified checkpoint | failures, budget changes, destructive or irreversible steps, uncertain effects |
+
+Telegram bot creation/token acquisition and profile photo placement may remain human actions; profile-image automation is not a delivery blocker. No automatic billing/top-ups, credential reuse across ARCs, copying another Owner's state, or maturity promotion by visual appearance. Never expose customer-private payload or PRIME credentials to an ARC. Respect free-first A/B/C and actual account-specific commercial rights; stop if no eligible route.
+
+## Implementation sequence and acceptance
+
+1. Finish VIOLET on present bounded mainline. Extract a compact step/evidence ledger from actual recovery and Factory reports; distinguish reusable procedure from customer configuration and manual approvals.
+2. After VIOLET delivery, reconcile existing Factory compiler, recovery runbook, versioned bridge scripts and runtime adapters against the proposed common job contract. Design one minimal state/dispatch/approval schema and dry-run plan for independent review. Do not create a competing master bridge.
+3. Implement and test in isolated synthetic environments: stale/wrong request rejection, deduplication, crash/restart recovery, concurrent writers, bounded retry, denied privilege/cross-ARC reads, rollback, no secret leakage, no unexpected cost, no effect after approval expires. Verify the reviewer is genuinely independent where required.
+4. Demonstrate a new synthetic ARC and a recovery scenario using the same runner, including restart from a checkpoint; then a separately authorized canary on one real instance. Show baseline vs automated human interventions, elapsed time, failure/rework and resource/spend with measured evidence, not projected savings. Never skip the F4–F6 gates.
+5. Integrate Hermes Kanban as the authorized view/control surface of that same job/task state after VIOLET operational acceptance. Avoid a separate task authority or public customer-data dashboard. Native RYZ3N can later replace the Hermes substrate without changing the job/bridge contract.
+
+Target: Founder initiates an authorized outcome once, sees concise progress and is asked only for material decisions or actions that genuinely require the Founder/Owner. Routine review and execution move through existing bridges whenever a verified reviewer is available. This is a proposed engineering target, not a claim of autonomous operation today.
+
+## Existing sources
+
+- [Master bridge authority](PRIME-MASTER-BRIDGE-AUTHORITY-2026-09-13.md)
+- [Direct ARC bridge and PRIME oversight](ARC-DIRECT-OPERATING-BRIDGE-AND-PRIME-OVERSIGHT-STANDARD.md)
+- [Source / bridge / Founder tracking](RYZ3N-SOURCE-BRIDGE-AND-FOUNDER-TRACKING-OPERATING-MODE-2026-09-13.md)
+- [Factory production standard](ARC-REPLICATION-FACTORY-PRODUCTION-STANDARD.md)
+- [Runtime portability / adapter contract](RYZ3N-RUNTIME-PORTABILITY-AND-ADAPTER-CONTRACT-2026-09-17.md)
+- [Recovery runbook](../07-runtime-scaffolding/apps/arc-factory/RECOVERY-RUNBOOK.md)
+- `Javalin13/prime-vps-migration/prime-lux-bridge/BRIDGE_PROTOCOL.md` (historical reusable protocol lessons)
