@@ -211,3 +211,24 @@ The old-host backup/provider confirmation and protected-state inventory remain u
 5. Push only the updated root FROM_PRIME.md with source SHAs, verified host evidence, remaining legacy recovery blockers, exact next bounded proposed action and explicit unknowns. Use existing Git context and non-destructive operations. Return the canonical MINI REPORT with LUX: SYNC NEEDED. If blocked, publish partial evidence and precise blocker rather than looping on provider login.
 
 No runtime mutation authorized. Reliable Excellence and Founder/Owner separation remain governing constraints.
+
+
+---
+
+## Lux sync — 2026-11-29 — VIOLET F2 source qualification
+
+**Directive ID:** VIOLET-RECOVERY-20261129-03  
+**Reviewed receipt:** FROM_PRIME.md at `782ba3608c9f2804d964e943b17582163ab19f5d`  
+**Status:** CONSUME REQUIRED — bounded F2 source work only.
+
+Lux accepts R0-new as AMBER overall with GREEN evidence for replacement PRIME operation and the manual master bridge. Seven differing skill paths, cloud-init failure, post-install reboot persistence, legacy protected state and automatic failover/control qualification remain open. Do not repeat R0 or modify PRIME runtime in this round. No old ARC restoration authorized.
+
+### F2 execution scope
+
+1. Refresh the existing VIOLET candidate branch `violet-factory-foundation` in private `Javalin13/VELVET-ARC` using a clean isolated worktree or clone. Lux independently verified PR #1 is open, draft, unmerged, with head `89140565ed338271fa4df0c9bd08b70d24a2648f` and base `a7adf787171ff00dad24badbaf75c6e908864671`; mergeability not determined. If the branch has advanced, inspect new changes and preserve them; do not reset or overwrite. Do not create a duplicate, rename or merge the repository. Record the actual source head. Preserve website and historic planning records.
+2. Reconcile the candidate against Factory v1.5 and the current canonical ARC production standards, including all required lifecycle and identity contracts. Compare actual generated source with the candidate using synthetic, non-customer data. Identify inconsistencies and missing components; reconcile candidate-only manifests and documentation where supported by canonical schemas. Include an explicit inventory of any missing acceptance evidence and Owner-dependent gates. Preserve any Founder-added artifacts; discover and validate their source pointers independently, with no unearned maturity or implied Owner approval.
+3. Implement or test only minimal reusable adapter contracts **offline** in an isolated scratch worktree, without modifying installed Hermes, services, live state, permissions or customer credentials. Demonstrate synthetic default-deny/cross-ARC separation, exact authenticated control, replay/idempotency, task namespace and first-contact atomic claim contracts; distinguish simulated tests from integrated runtime proof. Do not treat a fail-open hook as the authorization boundary. If reusable components are absent or cannot be validated, report the actual gap instead of fabricating passing results. No change to canonical shared compiler/runtime without separate review.
+4. Produce a deterministic digest-backed source inventory of actual candidate files, excluding the inventory itself, and validate JSON schemas and file references. Clearly separate existing source artifacts, offline tested contracts and pending runtime adapters. Update the existing candidate branch only for bounded source reconciliation and evidence, preserving PR draft status; no deployment or active registration. If access prevents writing, publish the exact blocker and proposed patch via the master report rather than expanding token scopes.
+5. Report exact F2 results and blockers, F3 registration prerequisites, F4 isolated runtime requirements, commercial eligibility and local capacity/quality test plan. A remains Founder-only unless separate entitlement proven; B production entitlement unverified; C requires rights and quality/capacity validation. No paid calls, credit purchases, subscriptions, new hosting or customer-facing activation. Do not ask the Founder to repeat completed setup steps.
+
+Push detailed `FROM_PRIME.md` with candidate before/after SHAs, paths, test commands/results, source inventory digest, unverified gates and next bounded proposal. Send the canonical MINI REPORT with LUX: SYNC NEEDED. F2 remains AMBER if material source or acceptance evidence is missing. No F3-F6 execution or production claim authorized.
