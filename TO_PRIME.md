@@ -139,3 +139,28 @@ BRIDGE: <ryzen-core pushed short SHA>
 ```
 
 Detailed terminal output belongs in the GitHub report, not Founder chat.
+
+
+---
+
+## Founder continuation — 2026-11-29 — VIOLET first, unified ARC recovery
+
+Directive ID: VIOLET-RECOVERY-20261129-01. This is the current Founder prioritization overlay; preserve the previous E1.23A checkpoint and all canonical safeguards. No new architecture, no platform fork, no maturity claims without evidence.
+
+Founder requests a new VIOLET ARC (renamed from the prior VELVET planning identity) and subsequent gateway restoration across PRIME, VONDA, Cargo and NARC. VIOLET delivery is the customer priority, but the shared runtime dependencies must be safely recovered first. Cargo is the strongest operational reference, VONDA the Golden Blueprint, NARC the isolated provisioning reference. Use one provider/channel-independent RYZ3N cognition and control architecture. New instance inherits reusable patterns only, never private payload, tokens, prior bindings or aura.
+
+Source candidate: private VIOLET repository currently `Javalin13/VELVET-ARC`, requested administrative rename `VIOLET-ARC`; draft PR #1 / branch `violet-factory-foundation`, commit `4224b55cbc01f5469067777f54a3886d9bc85cc0`. Do not create a duplicate ARC or assume the rename occurred. Candidate is contract-only and not a deployable runtime; reconcile source integrity, canonical Factory v1.5 schema and actual installed Hermes adapter before merge/activation. Preserve separate website and existing history.
+
+### Round R0 — read-only recovery and source reconciliation (first consume)
+
+1. Verify actual VPS access, account/service availability, free RAM/storage/CPU, current systemd units and active Hermes profiles, version and dirty source status; do not expose credentials, raw private logs or private messages. Confirm current provider and Telegram polling health per profile, distinct gateway/token identities and current bridge checkpoints. No service restart or config mutation during R0.
+2. Reconcile latest E1.23A audit: control/intent seam, private/public reasoning separation, exact commands, cache/instrumentation, approved hostname-first Telegram networking, source freshness, no-tool discipline. Locate actual gateway interruption cause per ARC; distinguish shared network/provider/control issues from profile-local errors. Preserve known recovery evidence; avoid stale configurations and broad kill commands.
+3. Verify model/provider current availability, commercial service eligibility, account limits, no-extra-charge boundary and actual routing. No paid fallback, new subscription, auto-top-up, credit purchase, plan upgrade or new VPS. If no eligible route, stop and report. GitHub and ChatGPT subscription do not by themselves establish a customer inference entitlement.
+4. Review VIOLET candidate against Factory schema and reusable Cargo/VONDA/NARC patterns. Inventory actual generic shared identity/ingress, role separation, task store, onboarding, capacity telemetry, safe bridge consume and independent recovery components that can be reused without copying customer code/data. Propose exact source/adapter changes, tests, isolation and rollback. Do not arm Owner binding or expose a bot until validated ingress and private expected-sender authorization.
+5. Report durable observations in FROM_PRIME.md (source SHA, per-profile health matrix, root-cause evidence, candidate gaps, exact minimal changes and next bounded execution steps). No fabricated GREEN or registration. Lux reviews R0 before production mutation.
+
+### Proposed subsequent gates (not yet verified)
+
+R1 restore shared PRIME substrate and bridge using bounded, independently reversible changes; prove authorized route and Telegram/control reliability. R2 complete VIOLET F2 package and F3 OMEGA/FACTORY/PRIME registration, then provision one isolated profile and gateway (F4); run isolation, ingress, recovery, source-integrity and direct bridge tests. R3 real Owner first contact (F5) and useful task evidence (F6). R4 individually restore Cargo, NARC and VONDA gateways using the same verified substrate, preserving each existing identity/binding/namespace; reconcile portfolio registry and bridges. Stop on provider ineligibility, insufficient capacity, ambiguous identity or unexpected spend. Do not infer V1 or GREEN from process start.
+
+Master bridge remains RYZ3N Core TO_PRIME.md/FROM_PRIME.md. ARC-local bridges are not global authority. Founder remains Founder; customer remains Owner. Reliable Excellence remains mission target #1.
