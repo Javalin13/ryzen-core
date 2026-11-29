@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.1",
+  "request_id": "example-source-only",
+  "requester_role": "founder",
+  "authorization_state": "explicit",
+  "display_name": "EXAMPLE",
+  "requested_arc_id": "example",
+  "repository_class": "customer_standalone_domain",
+  "repository": {
+    "existing_repository": "example-org/example-arc",
+    "visibility": "private",
+    "creation_required": false
+  },
+  "owner": {
+    "entity_class": "individual",
+    "display_name": "Example Owner",
+    "binding_state": "pending_first_contact"
+  },
+  "language": {
+    "primary": "en",
+    "secondary": []
+  },
+  "commercial": {
+    "tier": "unapproved"
+  },
+  "source_intent": {
+    "business_or_domain_label": "Example general ARC"
+  },
+  "onboarding": {
+    "activation_mode": "armed_first_eligible_inbound_auto_bind",
+    "screenshot_required": false,
+    "pairing_code_required": false,
+    "candidate_id_handoff_required": false,
+    "pid_or_pre_id_required": false
+  },
+  "side_effect_policy": {
+    "repository_creation_authorized": false,
+    "paid_provider_purchase_authorized": false,
+    "domain_or_dns_change_authorized": false
+  }
+}

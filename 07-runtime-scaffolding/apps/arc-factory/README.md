@@ -178,3 +178,15 @@ ARC #10 should require materially less Founder attention than ARC #1 without deg
 - `12-arc-productization/ARC-SELF-PROVISIONING-BRAIN-LIFECYCLE.md`
 - `Javalin13/VONDA-Corporation/arc/GOLDEN-ARC-BLUEPRINT.md` v1.1
 - `Javalin13/CargoConnect` Cargo ARC creation/evidence surfaces
+
+
+## 2026-11-29 — Factory v1.5 source compiler candidate
+
+Run from RYZ3N Core with Python 3, Node and installed requirements:
+
+```sh
+python -m pip install -r 07-runtime-scaffolding/apps/arc-factory/requirements.txt
+python 07-runtime-scaffolding/apps/arc-factory/factory.py path/to/authorized-request.json /path/to/new-output
+```
+
+The output is deterministic, validated against the canonical v1.5 schema and legacy package validator, includes integrity hashes, and refuses existing destinations. The compiler is customer-neutral and offline. A request's authorization/visibility fields are declarations, not external proof. No live service, registration, provider or bot is created. Runtime adapter, verified provisioning and live tests remain to be implemented. Use a private working copy for actual customer configuration; never add customer data to this public repository.
