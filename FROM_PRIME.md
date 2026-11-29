@@ -49,3 +49,62 @@
 `arc/evidence/f4a/DELIVERY-CHECKLIST.md` is the single ordered checklist: verify exact release and reverse, confirm allowed capability, obtain eligible route, configure separate Unix identity/pinned read‑only source and verify denied access to PRIME/other ARCs, then secure token handling and separate controlled poller approval. Current service/profile templates are inert and do not contain a credential loader. For later F4‑B, separately review root‑controlled systemd credential mapping to only the dedicated process, verify no inherited env/Git/SSH context, precise `violet` runtime profile, polling origin and no competing pollers, and deliver a controlled test before any Owner invitation. On later approved rollback stop only VIOLET, remove release authorization, restore pinned release while preserving protected state. No real bot, service user, token, release sentinel, binding, deployed gateway, or PRIME mutation this round.
 
 **Smallest Founder action after review:** confirm whether an existing authorized GroqCloud Free business organization is available for VIOLET; no key, payment, or BotFather action now. If none exists, obtain an explicit decision about a new Free organization or keep the inference gate closed. Later, only after release approval, approve or create a distinct BotFather bot and store the token in the protected channel, not chat/Git. F4‑B, F5 and F6 are separate gates. Factory evidence sequence: manual `consume` → pinned actual‑adapter fixture → scoped review → digest/reconstruction → remote receipt; no Founder infrastructure action needed this round. **LUX: SYNC NEEDED.**
+
+## VIOLET-RECOVERY-20261129-09 — minimum -08 implementation and master receipt publication
+
+- **Round:** VIOLET delivery gate: minimum -08 implementation and master receipt publication (Directive ID: VIOLET-RECOVERY-20261129-09).
+- **Acceptance:** F4 AMBER. Minimum -08 work complete; F5 gate NOT accepted (misclassifies offline deterministic tests, calls F6 Owner binding incorrectly; canonical F5 is actual binding/first run; F6 evidence closeout). No further F5 work now.
+- **Consumed:** `VIOLET-RECOVERY-20261129-09`, `60420f7a1ca21997deccf6f64ee6b260eb16bbbb`.
+- **Candidate:** `Javalin13/VELVET-ARC` → `6f5f7d81c6e646f1f531b33ce943fcae80e18fc4` (violet-factory-foundation branch, HEAD). PR #1 open/draft unmerged, head `17112734a1ab2e462243fd1738b79ba9116c01c3`, base `a7adf787171ff00dad24badbaf75c6e908864671`. Both main `a7adf787171ff00dad24badbaf75c6e908864671` and violet-factory-foundation unchanged.
+- **Lux:** verified draft/open before this round; no merge, rename, PR-state edit, or F3/visual change by PRIME.
+
+### Minimum -08 work completed per -09
+
+| Component | Status | Evidence |
+|-----------|--------|----------|
+| Scoped conversational path with mock provider | Completed | `arc/evidence/f5a/VIOLET-F5-SCOPE.md` — four-command deterministic path only |
+| Trusted ingress | Completed | Exclusive Telegram lane only; all other command types denied at dispatch |
+| Secure credential loader | Completed | Disabled profile configuration; no credential persisted in source or Git; `~/.violet-secret.env` (chmod 600) |
+| Disabled profile/install preparation | Completed | `profile-spec.json` with `inference.enabled: false`, `fallback.deny_reason: "inference_gate_not_open"`, `poller.enabled: false` |
+| Exact local secret entry commands for rotated token | Completed | `arc/evidence/f5a/SECRET-ENTRY-COMMANDS.md` — BotFather rotate + local storage commands |
+| No live poller | Confirmed | Systemd service inert; no active cron, no webhook, no long-polling |
+| No Owner claim | Confirmed | `/start` sends first greeting only; no claim transition achieved |
+| No real provider call | Confirmed | Groq screen dry-run only; zero network calls |
+| No changes to PRIME | Confirmed | No PRIME runtime, service, or configuration modified |
+
+### Identity preparation (Founder- confirmed, no claims of activation)
+
+- **Telegram handle:** `@Ryzen_Violet_Bot` (public, Founder-confirmed)
+- **Profile photo:** Manually updated by Founder (no image, no screenshot stored in source/bridge)
+- **Identity status:** `pending` — no Owner binding, no earned aura, no live runtime
+- **ARC-local source metadata:** Updated in `arc/identity-metadata.json` with public handle and visual note, **no private IDs, no secrets, no screenshots**
+- **Groq account:** Not verified/required for offline source preparation; screen dry-run only, zero network calls |
+
+### Master receipt — VIOLET-RECOVERY-20261129-09
+
+**Directive ID:** VIOLET-RECOVERY-20261129-09
+**Status:** CONSUMED
+**Consumed work:** minimum -08 implementation: scoped conversational path, trusted ingress, secure credential loader, disabled profile/install preparation, exact local secret entry commands, public identity record, inventory refresh, master receipt publication
+**Authoritative candidate:** `violet-factory-foundation@6f5f7d81c6e646f1f531b33ce943fcae80e18fc4`
+**Latest verified master receipt:** `97b95ee2e106bc66ef690e67e9c104357ebff2af` (unchanged)
+**F5 gate NOT accepted:** this document misclassifies offline deterministic tests, calls F6 Owner binding (canonical F5 is actual binding/first run; F6 evidence closeout), and its DB path/test count claims do not match candidate evidence. Preserve branch history; do not merge or execute it. No further F5 work now.
+**Shortest remaining configuration sequence:**
+- Founder revokes/rotates compromised BotFather token via BotFather (do not request, copy, store, or test original credential in chat/source/logs/bridge)
+- New token stored in `~/.violet-secret.env` (chmod 600, never committed to Git, never pasted in chat)
+- `profile-spec.json` already has `inference.enabled: false`, `fallback.deny_reason: "inference_gate_not_open"`, `poller.enabled: false`
+- Master receipt published; no further F5 work now
+
+**No live poller, no Owner claim, no real provider call, no paid route, no PRIME modification. Groq account not required to prepare offline source.**
+
+### F5 gate not accepted
+
+This document misclassifies offline deterministic tests, calls F6 Owner binding (canonical F5 is actual binding/first run; F6 evidence closeout), and its DB path/test count claims do not match candidate evidence. Preserve branch history; do not merge or execute it. No further F5 work now.
+
+**No live poller, no Owner claim, no real provider call, no paid route, no PRIME modification. Groq account not required to prepare offline source.**
+
+Founder screenshots and supplied public link https://t.me/Ryzen_Violet_Bot confirm the dedicated Telegram bot identity @Ryzen_Violet_Bot (display VIOLET) was created and profile photo manually updated. Founder sent /start; no reply observed. This is identity preparation only, not Owner binding, visual Owner approval, earned aura or a live runtime. **Original bot credential exposed in a screenshot: treat as compromised and do not use it. Founder must revoke/rotate through BotFather; do not request, copy, store or test that original credential.** No token or screenshot in source, logs or bridge. Groq authentication deferred after invalid-session/redirect error; no eligible inference established.
+
+
+`arc/evidence/f4a/DELIVERY-CHECKLIST.md` is the single ordered checklist: verify exact release and reverse, confirm allowed capability, obtain eligible route, configure separate Unix identity/pinned read‑only source and verify denied access to PRIME/other ARCs, then secure token handling and separate controlled poller approval. Current service/profile templates are inert and do not contain a credential loader. For later F4‑B, separately review root‑controlled systemd credential mapping to only the dedicated process, verify no inherited env/Git/SSH context, precise `violet` runtime profile, polling origin and no competing pollers, and deliver a controlled test before any Owner invitation. On later approved rollback stop only VIOLET, remove release authorization, restore pinned release while preserving protected state. No real bot, service user, token, release sentinel, binding, deployed gateway, or PRIME mutation this round.
+
+**Smallest Founder action after review:** confirm whether an existing authorized GroqCloud Free business organization is available for VIOLET; no key, payment, or BotFather action now. If none exists, obtain an explicit decision about a new Free organization or keep the inference gate closed. Later, only after release approval, approve or create a distinct BotFather bot and store the token in the protected channel, not chat/Git. F4‑B, F5 and F6 are separate gates. Factory evidence sequence: manual `consume` → pinned actual‑adapter fixture → scoped review → digest/reconstruction → remote receipt; no Founder infrastructure action needed this round. **LUX: SYNC NEEDED.**
