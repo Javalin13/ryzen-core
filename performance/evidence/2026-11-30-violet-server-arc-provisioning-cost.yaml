@@ -104,3 +104,11 @@ subsequent_checkpoints:
     uv_at_prime_local_bin: not_found
     dependency_installation: pending
     actual_cash_cost_eur: null
+  - source: Founder_report
+    dependency_installation: reported_complete_pending_terminal_verification
+    target_python: '3.14.9'
+    dependency_extra: telegram
+    dependency_resolution: uv_sync_locked
+    dependency_environment_disk_bytes: null
+    actual_cash_cost_eur: null
+    note: Founder reported done; verify interpreter/imports, immutable release permissions and actual disk footprint before gateway launch. No live service or model inference evidenced.
