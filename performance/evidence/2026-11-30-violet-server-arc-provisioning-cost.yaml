@@ -287,3 +287,13 @@ subsequent_checkpoints:
     exact_host_release_hash: not_independently_verified
     telegram_end_to_end_latency: not_measured
     note: Founder-only prototype test demonstrates Telegram greeting and correct identity on a combined natural-language prompt. No proof of persistent conversation, full task completion, actual owner binding, production entitlement or live supervisory bridge. No private Telegram IDs retained.
+  - source: Founder_Telegram_screenshot_and_PRIME_report
+    founder_prototype_recall: failed
+    owner_release_directive: VIOLET-RECOVERY-20261130-16
+    directive_commit: bb3f7726e080b7110b93732a7b72cfd153e54b3d
+    remote_candidate_verified: f54e79a8d5a2b04be593053ed9fa39cf90db852e
+    prime_reported_local_baseline: 5b8acb3
+    prime_reported_remote_ahead: 3
+    prime_reported_changes: staged_metadata_and_failed_mock_provider_patch
+    acceptance: partial_unpublished_not_owner_ready
+    note: GitHub verification shows no new Owner release commit and no -16 master receipt. PRIME reports a failed edit; old offline tests and metadata changes do not demonstrate actual Owner inference, memory, tool integration or bridge transport. Preserve local draft, fast-forward to current source, implement and test actual runtime. Repository autonomy was not granted by -16. Customer inference entitlement remains unverified.
