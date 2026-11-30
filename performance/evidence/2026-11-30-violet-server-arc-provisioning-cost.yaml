@@ -137,3 +137,14 @@ subsequent_checkpoints:
       swap: '0B'
     note: rounded du/df/free readings, not exact bytes or VIOLET live service resource consumption. VIOLET cache and private state not included in /opt/violet measurements. No additional invoice evidence.
     next: rotated_bot_credential_and_isolated_profile_gateway
+  - at_local: '2026-11-30T01:29:00+01:00'
+    source: Founder_terminal_screenshot
+    dedicated_profile_identity: verified_violet
+    exclusive_admission_module_import: passed
+    prime_hermes_directory_traversal_by_violet: denied
+    hermes_source_write_by_violet: denied
+    credential_entry: reported_rotated_token_entered_locally
+    token_validity: unverified
+    gateway_started: false
+    inference_and_owner_activation: pending
+    note: four local preflight checks passed. No secret captured. Actual systemd confinement, token identity, single poller and service health are next.
