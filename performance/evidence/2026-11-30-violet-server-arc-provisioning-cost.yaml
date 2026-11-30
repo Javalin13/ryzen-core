@@ -168,3 +168,9 @@ subsequent_checkpoints:
     error_class: HTTPError
     http_status: null
     note: getMe authentication request failed; exact HTTP status and credential validity not established. Next check token format and HTTP status locally without exposing token, URL or response body. No Owner activation or inference.
+  - at_local: '2026-11-30T01:36:00+01:00'
+    source: Founder_terminal_screenshot
+    credential_format_check: failed
+    diagnostic_result: INVALID_TOKEN_FORMAT
+    gateway_active: false
+    note: Local token file fails syntax validation; no authentication request made by this check. Next validate freshly copied rotated BotFather token and getMe identity before atomically replacing protected file. No credential material recorded.
