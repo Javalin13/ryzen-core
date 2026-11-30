@@ -256,3 +256,12 @@ subsequent_checkpoints:
     actual_billed_cost_eur: null
     integration_scope: standalone_root_probe_not_gateway
     note: Dutch greeting returned correctly. Single sample not a sustained latency benchmark. No customer data sent, commercial entitlement not established, Owner enrollment unarmed, live conversation adapter not yet connected.
+  - at_local: '2026-11-30T01:59:00+01:00'
+    source: Founder_terminal_screenshot
+    systemd_nvidia_credential_mapping: configured
+    inference_mode: prototype
+    service_active_state: active
+    service_sub_state: running
+    main_pid: 38452
+    memory_current_bytes: 69791744
+    note: Early restart resource sample, not steady state. Credential mapping is configured, not evidence of a provider call from the service or live conversational adapter. NVIDIA official General FAQ distinguishes developer prototyping from production: https://docs.api.nvidia.com/nim/docs/product. Customer use remains gated.
