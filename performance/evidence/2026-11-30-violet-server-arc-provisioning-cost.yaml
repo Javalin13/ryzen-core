@@ -88,3 +88,19 @@ subsequent_checkpoints:
     actual_disk_footprint_bytes: null
     elapsed_seconds: null
     note: 01:17 and 01:19 screenshots delimit observed progress, not total acquisition duration. No new billing evidence. Next measure actual disk use before dependency installation.
+  - at_local: '2026-11-30T01:21:00+01:00'
+    source: Founder_terminal_screenshot
+    exclusive_admission_patch_sha256_verified: true
+    patch_applied: true
+    tracked_patch_files_changed: 3
+    tracked_patch_insertions: 92
+    note: git diff --stat excludes newly untracked exclusive_dm.py; verify its presence before release.
+    hermes_source_disk_usage_reported: '1.9G'
+    root_filesystem_size_reported: '96G'
+    root_filesystem_used_reported: '17G'
+    root_filesystem_available_reported: '79G'
+    root_filesystem_used_percent: 18
+    uv_on_root_path: not_found
+    uv_at_prime_local_bin: not_found
+    dependency_installation: pending
+    actual_cash_cost_eur: null
