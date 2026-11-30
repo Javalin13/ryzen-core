@@ -232,3 +232,11 @@ subsequent_checkpoints:
     local_nano_candidate: rejected_as_VIOLET_default
     local_nano_inference: not_tested_not_connected
     note: Founder clarified exact same Lightning model, not merely same model family. Retain downloaded artifact unused unless Founder authorizes removal. Hosted API supports exact model; free endpoint advertised for prototyping, commercial hosted entitlement not established. Separate scoped credentials and private admission remain required; no customer payload or paid spend authorized. No model runtime change from this record.
+  - source: Founder_explicit_model_routing_direction
+    primary_target: 'nvidia/nemotron-3.5-lightning-30b-a3b'
+    future_local_fallback_candidate: 'nemotron-3-nano:4b'
+    qwen_removal: deferred_until_Nano_fallback_qualified_and_PRIME_dependency_reconciled
+    next: dedicated_VIOLET_NVIDIA_credential_and_synthetic_Lightning_probe
+    endpoint: 'https://integrate.api.nvidia.com/v1/chat/completions'
+    eligibility: free_prototype_only_customer_production_entitlement_unverified
+    note: No fallback configuration or model removal now. Existing Qwen emergency route must not be broken. No PRIME credential reuse, customer payload or paid spend authorized by this checkpoint.
