@@ -33,3 +33,6 @@ Founder direction → LUX alignment/verification → PRIME authorized execution 
 - [OMEGA stewardship](OMEGA-ARC-FACTORY-STEWARDSHIP-STANDARD.md)
 - [Factory compiler](../07-runtime-scaffolding/apps/arc-factory/factory.py)
 - [Canonical doctrine repository](https://github.com/Javalin13/ryzen-continuity)
+
+## Rapid activation — standing Founder requirement
+Apply [rapid activation and continuous improvement](ARC-FACTORY-RAPID-ACTIVATION-STANDARD.md): 5–10 minutes from authorized ready prerequisites to native ARC activation with live PRIME bridge, followed by monitoring and improvement. Acceptance in step 7 is automated and inline; reusable release regression work occurs once per shared release or material change, not through new per-instance prototypes.
