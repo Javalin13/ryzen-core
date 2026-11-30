@@ -265,3 +265,12 @@ subsequent_checkpoints:
     main_pid: 38452
     memory_current_bytes: 69791744
     note: Early restart resource sample, not steady state. Credential mapping is configured, not evidence of a provider call from the service or live conversational adapter. NVIDIA official General FAQ distinguishes developer prototyping from production: https://docs.api.nvidia.com/nim/docs/product. Customer use remains gated.
+  - at_local: '2026-11-30T02:09:00+01:00'
+    source: Founder_Telegram_screenshot
+    founder_only_prototype_reply: observed
+    dutch_reply: observed
+    assistant_identity_check: failed_model_self_identified_as_Nemotron
+    start_reply: not_observed
+    candidate_identity_correction: cfc244ac1671e674f75c0ff540b2684375270e91
+    correction_status: published_pending_host_install_and_tests
+    note: First visible natural-language Telegram reply. Identity prompt clarified and deterministic greeting added; greeting alone is not proof of model identity stability. No measured latency or token usage for this message. No private Telegram ID recorded. Owner and commercial inference remain gated.
