@@ -17,6 +17,13 @@ class FactoryTests(unittest.TestCase):
         self.assertFalse(m["maturity"]["verified"])
         for path,sha in json.loads(a["runtime/runtime-source-manifest.json"])["files"].items():
             self.assertEqual(hashlib.sha256(a[path]).hexdigest(),sha)
+    def test_owner_discovery_inherited(self):
+        a=build(self.req)
+        contract=a["onboarding/OWNER-DISCOVERY-AND-DESIRE.md"].decode("utf-8")
+        self.assertIn("Owner desire discovery",contract)
+        self.assertIn("existing corresponding Brain",contract)
+        self.assertIn("OWNER-DISCOVERY-AND-DESIRE.md",a["onboarding/FIRST-CONTACT.md"].decode("utf-8"))
+        self.assertIn("OWNER-DISCOVERY-AND-DESIRE.md",a["runtime/README.md"].decode("utf-8"))
     def test_no_public_customer_repo(self):
         self.req["repository"]["visibility"]="public"
         with self.assertRaises(ValueError): build(self.req)
