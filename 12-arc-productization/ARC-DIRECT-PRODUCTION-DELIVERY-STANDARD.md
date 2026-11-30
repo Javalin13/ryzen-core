@@ -16,3 +16,6 @@ Factory maintains repeatable creation/lifecycle workflow; PRIME executes through
 
 ## Inherited Owner discovery
 Every generated ARC includes [the universal Owner discovery and desire-to-execution contract](factory-template/OWNER-DISCOVERY-AND-DESIRE.template.md). The Factory compiler copies it into `arc/onboarding/OWNER-DISCOVERY-AND-DESIRE.md`. The actual Hermes prompt must load it; a generated file alone is not runtime evidence. The ARC conducts first-contact discovery itself, beginning useful work immediately, with support through the existing stewardship chain.
+
+## Construction and support chain
+The [production construction and support-chain contract](ARC-PRODUCTION-CONSTRUCTION-AND-SUPPORT-CHAIN.md) defines the reusable assembly, authorization, operational handoff, automatic acceptance and generalized inheritance. It records the distinction between VIOLET's native inference milestone and verified customer delivery. No new canonical tier or competing blueprint.
