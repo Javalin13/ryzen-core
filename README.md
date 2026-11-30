@@ -133,6 +133,8 @@ Deep-woven Reliable Excellence now also treats purposeful interconnection as a q
 
 The active ARC business/product work lives in `12-arc-productization/`.
 
+Standing Founder delivery standard (2026-11-30): [ARC direct production delivery](12-arc-productization/ARC-DIRECT-PRODUCTION-DELIVERY-STANDARD.md).
+
 Current commercial position:
 
 > **ARC — Your AI operating partner. It grows with you.**
