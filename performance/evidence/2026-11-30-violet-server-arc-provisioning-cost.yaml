@@ -274,3 +274,16 @@ subsequent_checkpoints:
     candidate_identity_correction: cfc244ac1671e674f75c0ff540b2684375270e91
     correction_status: published_pending_host_install_and_tests
     note: First visible natural-language Telegram reply. Identity prompt clarified and deterministic greeting added; greeting alone is not proof of model identity stability. No measured latency or token usage for this message. No private Telegram ID recorded. Owner and commercial inference remain gated.
+  - at_local: '2026-11-30T02:12:00+01:00'
+    source: Founder_Telegram_screenshot
+    candidate_identity_correction: cfc244ac1671e674f75c0ff540b2684375270e91
+    dutch_start_greeting: observed_pass
+    assistant_identity: observed_pass_VIOLET_ARC
+    underlying_model_disclosure: observed_pass_Nemotron_3_5_Lightning
+    synthetic_business_planning: partial_response_observed
+    response_quality_issues:
+      - raw_markdown_markers_visible
+      - response_ends_mid_plan_likely_output_token_cap
+    exact_host_release_hash: not_independently_verified
+    telegram_end_to_end_latency: not_measured
+    note: Founder-only prototype test demonstrates Telegram greeting and correct identity on a combined natural-language prompt. No proof of persistent conversation, full task completion, actual owner binding, production entitlement or live supervisory bridge. No private Telegram IDs retained.
