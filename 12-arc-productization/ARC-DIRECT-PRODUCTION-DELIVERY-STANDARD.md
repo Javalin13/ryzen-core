@@ -13,3 +13,6 @@ Create from production blueprint -> provision authorized isolated runtime and cr
 
 ## Responsibility
 Factory maintains repeatable creation/lifecycle workflow; PRIME executes through existing authorized operational paths; LUX verifies material evidence without adding unnecessary architecture. Keep one canonical ARC identity, preserve Owner privacy and revocation, no generic public first-sender enrollment. The customer receives the usable link, not technical configuration. This standard applies to future creation and maintenance; it does not itself deploy or change active VIOLET during the current incident.
+
+## Inherited Owner discovery
+Every generated ARC includes [the universal Owner discovery and desire-to-execution contract](factory-template/OWNER-DISCOVERY-AND-DESIRE.template.md). The Factory compiler copies it into `arc/onboarding/OWNER-DISCOVERY-AND-DESIRE.md`. The actual Hermes prompt must load it; a generated file alone is not runtime evidence. The ARC conducts first-contact discovery itself, beginning useful work immediately, with support through the existing stewardship chain.
