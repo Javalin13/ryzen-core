@@ -220,3 +220,15 @@ subsequent_checkpoints:
     proposed_local_candidate: 'nemotron-3-nano:4b'
     proposed_use: synthetic_only_benchmark_before_customer_activation
     note: PRIME hosted Lightning preference unchanged; local Nano is a distinct model, not a performance equivalent. No model pull or inference verified yet. Hosted developer NIM production entitlement remains unverified. No paid provider or customer payload authorized.
+  - at_local: '2026-11-30T01:49:00+01:00'
+    source: Founder_terminal_screenshot_and_explicit_correction
+    local_model_download: completed
+    local_model: 'nemotron-3-nano:4b'
+    local_model_id_prefix: d94b6dfae26d
+    local_model_size_reported: '2.8 GB'
+    server_memory_available: '6.5Gi'
+    founder_model_policy: 'nvidia/nemotron-3.5-lightning-30b-a3b'
+    scope: PRIME_VIOLET_and_future_ARCs
+    local_nano_candidate: rejected_as_VIOLET_default
+    local_nano_inference: not_tested_not_connected
+    note: Founder clarified exact same Lightning model, not merely same model family. Retain downloaded artifact unused unless Founder authorizes removal. Hosted API supports exact model; free endpoint advertised for prototyping, commercial hosted entitlement not established. Separate scoped credentials and private admission remain required; no customer payload or paid spend authorized. No model runtime change from this record.
