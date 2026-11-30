@@ -76,3 +76,15 @@ accounting:
     - provider_usage_and_actual_incremental_billing
   privacy: operational_metadata_only
   no_autonomous_spend: true
+
+subsequent_checkpoints:
+  - at_local: '2026-11-30T01:19:00+01:00'
+    source: Founder_terminal_screenshot
+    checkout_verified: true
+    checkout_sha: a428f5344f777ccafe389c79d5b09384abef1437
+    resolving_deltas_percent: 100
+    checkout_files_updated: 27866
+    clone_and_checkout_completed: true
+    actual_disk_footprint_bytes: null
+    elapsed_seconds: null
+    note: 01:17 and 01:19 screenshots delimit observed progress, not total acquisition duration. No new billing evidence. Next measure actual disk use before dependency installation.
