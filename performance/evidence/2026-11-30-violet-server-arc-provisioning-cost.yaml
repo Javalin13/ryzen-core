@@ -181,3 +181,12 @@ subsequent_checkpoints:
     gateway_state_at_observation: active
     startup_stage_file: previous_HTTPError_or_current_preflight_pending
     note: Correct bot authenticated and token saved. Service reports active after restart but stage file still shows prior error; Type=simple active alone is not readiness. Verify fresh stage timestamp, sustained process and polling status. No Owner enrollment or inference evidenced.
+  - at_local: '2026-11-30T01:39:00+01:00'
+    source: Founder_terminal_screenshot
+    telegram_and_launcher_preflight: passed
+    service_active_state: failed
+    main_pid: 0
+    exit_status: 78
+    cpu_usage_nsec: 11788550000
+    memory_current: not_set
+    note: Authentication resolved; Hermes exits with EX_CONFIG. Pinned upstream hermes_cli/gateway.py and profiles.py confirm named standalone profile opt-out via gateway.standalone true, absent in current VIOLET config. Likely cause, not yet confirmed by restart. Add only VIOLET standalone setting and initialize empty private admission schema before controlled startup. No Owner enrollment, no inference, no PRIME changes.
