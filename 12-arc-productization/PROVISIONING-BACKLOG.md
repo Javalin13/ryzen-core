@@ -198,3 +198,6 @@ ARC #10 should require materially less Founder attention than ARC #3 while prese
 A mature ARC should be provisionable as an autonomous node on a shared host or dedicated VPS using the same conceptual runtime contract.
 
 The final ARC UX/system should be explainable from accumulated prototype evidence rather than created in isolation from real users.
+
+## 2026-11-30 — superseding setup target and P0 delivery priority
+The Founder replaces the former one-hour setup target with **5–10 minutes** elapsed normal creation time under available prerequisites. [Rapid activation standard](ARC-FACTORY-RAPID-ACTIVATION-STANDARD.md) governs the integrated transaction. Prioritize one executable standard provision/activate action, including live PRIME bridge, native runtime/channel, essential automatic checks, isolated state, recovery, registration and post-activation monitoring. Move repetitive regression work to shared release validation; no per-ARC prototype. Measure the next standard activation; do not mark unchecked operational backlog items complete by documentation alone.
