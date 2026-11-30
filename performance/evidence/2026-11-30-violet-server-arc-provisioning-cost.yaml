@@ -148,3 +148,13 @@ subsequent_checkpoints:
     gateway_started: false
     inference_and_owner_activation: pending
     note: four local preflight checks passed. No secret captured. Actual systemd confinement, token identity, single poller and service health are next.
+  - at_local: '2026-11-30T01:34:00+01:00'
+    source: Founder_terminal_screenshot
+    systemd_unit_installed: true
+    service_user: violet
+    gateway_start_attempted: true
+    active_state: failed
+    sub_state: failed
+    result: exit-code
+    main_pid: 0
+    note: startup failed; prior launcher suppresses errors, so failure stage is not yet established. Next use credential-safe stage diagnostics; no change to PRIME or Owner admission.
