@@ -209,3 +209,14 @@ subsequent_checkpoints:
     owner_binding: not_verified_not_armed
     inference: not_connected
     note: First connected Telegram runtime and measured service memory/cumulative CPU usage. Source adapter still restricted to predefined replies, no genuine conversational inference. Founder specifies Dutch initial greeting with subsequent language adaptation. Do not claim full F4/F5 or customer readiness.
+  - at_local: '2026-11-30T01:44:00+01:00'
+    source: Founder_terminal_screenshot_and_direction
+    ollama_version: '0.40.19'
+    installed_model_observed: 'qwen3:0.6b'
+    installed_model_reported_size: '522 MB'
+    server_memory_available: '6.5Gi'
+    swap: '0B'
+    founder_model_preference: Nemotron
+    proposed_local_candidate: 'nemotron-3-nano:4b'
+    proposed_use: synthetic_only_benchmark_before_customer_activation
+    note: PRIME hosted Lightning preference unchanged; local Nano is a distinct model, not a performance equivalent. No model pull or inference verified yet. Hosted developer NIM production entitlement remains unverified. No paid provider or customer payload authorized.
