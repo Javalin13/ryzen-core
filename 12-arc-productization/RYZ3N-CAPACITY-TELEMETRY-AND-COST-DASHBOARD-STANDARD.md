@@ -412,3 +412,8 @@ Per-ARC unit economics, cohort forecasting and capacity planning for scaled ARC 
 ---
 
 **Founder decision:** RYZ3N will use a shared, observable, multi-provider capacity architecture rather than one opaque model account per ARC. Every ARC remains isolated at the identity/memory/runtime layer while capacity consumption is centrally measured as non-content operational telemetry.
+
+
+## 2026-11-30 — Server × ARC engineering cost attribution
+
+Founder directs that engineering and provisioning resource observations belong in RYZ3N, not solely the personal Founder performance log. Extend the existing capacity/cost dashboard with evidence keyed by server_id, runtime_id, arc_id, lifecycle stage and provisioning event. Track one-time acquisition, build, installation, verification and recovery separately from recurring runtime CPU/RAM/storage/network and inference consumption. Record elapsed time, human intervention and actual invoice or marginal charge only when available; avoid interpreting transfer bytes or test duration as cash cost. Preserve shared infrastructure allocation and unallocated headroom separately; never charge the full server cost to each ARC. A pinned, reusable release artifact or shallow exact-revision acquisition is an optimization candidate, not yet a proven Factory mechanism. Initial replacement Contabo host / VIOLET observation: [provisioning resource checkpoint](../performance/evidence/2026-11-30-violet-server-arc-provisioning-cost.yaml). Historical September billing baselines are not current Contabo invoice evidence. No dashboard implementation, additional spend or deployment authorized by this record.

@@ -1,0 +1,78 @@
+schema_version: '1.0'
+record_type: server_arc_engineering_resource_checkpoint
+as_of_local: '2026-11-30T01:17:00+01:00'
+status: partial_observation
+server:
+  server_id: prime-vps-02
+  provider: Contabo
+  role: shared_prime_and_arc_host
+  vcpu: 4
+  ram_gib_approx: 7.8
+  root_filesystem_gib_approx: 96
+  capacity_source: prior_recovery_host_diagnostics_not_fresh_measurement
+  current_monthly_invoice_eur: null
+  current_disk_free_gib: null
+  current_cpu_ram_utilization: null
+  predecessor_host_billing_status: unknown
+runtime:
+  runtime_id: violet
+  arc_id: violet
+  authoritative_source: Javalin13/VIOLET-ARC
+  candidate_sha: 5b8acb3e5ef70a0424747c08e6c18c805df9f154
+  lifecycle: F4_AMBER
+  dedicated_system_identity_created: true
+  isolated_gateway_active: unverified_not_started
+event:
+  kind: dedicated_runtime_source_acquisition
+  component: Hermes
+  target_revision: a428f5344f777ccafe389c79d5b09384abef1437
+  checkout_path: /opt/violet/hermes-src
+  checkout_verified: false
+  git_clone_mode: full_history_no_checkout
+  download_reported_gib: 1.50
+  git_transfer_rate_reported_mib_per_second: 8.08
+  objects_received: 877932
+  receive_progress_percent: 100
+  resolving_deltas_percent: 31
+  resolving_deltas_count: 200481
+  resolving_deltas_total: 632064
+  final_disk_footprint_bytes: null
+  dependency_install_footprint_bytes: null
+  elapsed_seconds: null
+  cpu_seconds: null
+  peak_rss_bytes: null
+  transfer_cost_eur: null
+  marginal_cash_cost_eur: null
+  new_spend_authorized: false
+  evidence_source: Founder terminal screenshot at approximately 01:17 CET
+  note: Git progress is rounded; transferred bytes are not installed disk usage or invoice cost.
+engineering:
+  prior_verified_offline_regressions: 13
+  prior_test_runtime_seconds: 0.894
+  prior_source_inventory_files: 54
+  test_scope: replay_and_supervisory_protocol_offline_only
+  founder_intervention_minutes: null
+  provisioning_complete: false
+  one_time_provisioning_cost: unknown
+  recurring_cost_allocation: unknown
+  optimization_candidate: pinned_shallow_fetch_or_verified_shared_read_only_release_artifact
+  optimization_status: proposed_not_tested
+  note: Avoid full history acquisition for every ARC when a pinned artifact or exact-commit shallow fetch can meet reconstruction and isolation requirements. Do not interrupt current clone solely to optimize this measurement.
+accounting:
+  separate_one_time_engineering_from_recurring_operations: true
+  separate_actual_invoice_from_allocated_or_equivalent_cost: true
+  server_allocation_basis: measured_resource_share_when_available
+  include_shared_base_and_unallocated_headroom: true
+  do_not_double_count_shared_infrastructure: true
+  unknown_values: null
+  collect_next:
+    - verified_checkout_sha
+    - source_checkout_disk_bytes
+    - dependency_environment_disk_bytes
+    - remaining_server_disk_and_memory
+    - per_service_cpu_time_and_memory
+    - provisioning_elapsed_and_founder_intervention_minutes
+    - recurring_server_invoice_and_billing_period
+    - provider_usage_and_actual_incremental_billing
+  privacy: operational_metadata_only
+  no_autonomous_spend: true
