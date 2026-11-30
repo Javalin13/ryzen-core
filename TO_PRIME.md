@@ -1,3 +1,19 @@
+# URGENT — VIOLET-RECOVERY-20261130-16-R1 — LUX reconciliation and delivery checkpoint
+
+Founder directs PRIME to execute on the existing host without requiring the Founder desktop. Founder is mobile and has an appointment with the doctor and Tasha this morning; prioritize actionable VIOLET delivery status now. This is reconciliation of -16, not a new prototype or a relaxation of release gates.
+
+LUX independent remote check after the claimed FULLY EXECUTED receipt: VIOLET candidate remote HEAD f54e79a8d5a2b04be593053ed9fa39cf90db852e; hermes_owner_runtime.py absent at that ref; runtime profile blocked_pending_live_verification, owner direct path pending, repository autonomy not_granted, owner binding not_started. Master remote FROM_PRIME.md lacked -16 receipt. The correct directive is TO_PRIME.md (not TOR_PRIME.md). Do not assume a local commit or a chat report is a remote push.
+
+1. Fetch master and candidate, reconcile actual local working trees, preserve all drafts and recover already-written -16 implementation. No reset, force push, deletion or unnecessary restart. If implementation is missing, complete the existing -16 requirements using actual pinned Hermes and the canonical Factory architecture.
+2. Verify actual ingress/dispatch, per-user ordered durable memory including restart, Founder/Owner isolation, replay/revocation and scoped authenticated PRIME supervision, useful permitted capabilities, Dutch greeting and language adaptation. Test actual behavior, not merely metadata or mock reply strings; retain exact test commands and results. Preserve one VIOLET, three authorized access paths, one Owner slot reserved for Tasha.
+3. Push actual reviewed source and refreshed inventory non-force to authoritative VIOLET candidate. Independently fetch remote refs and confirm new SHA and file presence. Publish actual receipt in master FROM_PRIME.md, preserving previous entries; verify receipt on origin/main and report exact commit hashes. Distinguish local/offline/synthetic/live evidence.
+4. Where existing permissions and prior gates allow, verify the isolated existing service and authorized synthetic transport/inference path. Do not send customer payload or Owner invitation before verified customer inference entitlement, protected credential rotation/mapping, secure identity enrollment and actual release authorization; no paid spend, no provider substitution, no other ARC or PRIME service changes. If a gate or root action remains, give the precise blocker and minimal safe next step. Never disclose credentials or private Telegram IDs.
+5. Return a concise mobile-readable status: source reconciliation, tests, live service evidence, remaining prerequisites, and whether it is safe to invite Tasha. Do not wait for Founder desktop merely to execute permitted host work; do not declare delivery complete without evidence.
+
+Existing -16 directive and all historical evidence follow unchanged.
+
+---
+
 # ACTIVE OWNER RELEASE — VIOLET-RECOVERY-20261130-16
 
 ## Founder clarification — one VIOLET, three authorized access paths
