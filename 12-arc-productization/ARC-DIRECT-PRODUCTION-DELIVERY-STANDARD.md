@@ -19,3 +19,6 @@ Every generated ARC includes [the universal Owner discovery and desire-to-execut
 
 ## Construction and support chain
 The [production construction and support-chain contract](ARC-PRODUCTION-CONSTRUCTION-AND-SUPPORT-CHAIN.md) defines the reusable assembly, authorization, operational handoff, automatic acceptance and generalized inheritance. It records the distinction between VIOLET's native inference milestone and verified customer delivery. No new canonical tier or competing blueprint.
+
+## Founder rapid-activation requirement — 2026-11-30
+[ARC Factory rapid activation standard](ARC-FACTORY-RAPID-ACTIVATION-STANDARD.md) sets a 5–10 minute normal creation target: build actual ARC and authenticated PRIME bridge together, activate with brief inline automated essential checks, then monitor and improve in operation. No per-ARC prototype or repeated manual test cycle. Existing access, privacy, credential, provider and reliability boundaries remain. This is a target, not measured performance.
