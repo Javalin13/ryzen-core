@@ -97,8 +97,8 @@
     },
     {
       "id": "mcp_and_tools",
-      "state": "shared_config_preparation_candidate_live_connection_pending",
-      "required": "Universal collective recursive Brain capability: Owner intent routes through corresponding Brain and Agent to approved native MCP tools. Reuse verified patterns through PRIME/BRAIN STEWARD and Factory; account grants and private payload remain isolated. Qualify native manage_connections, reviewed catalog, least privilege, Owner consent, egress, discovery, actual tool execution, refresh and revocation; no arbitrary command or new spend.",
+      "state": "native_regression_verified_owner_activation_pending",
+      "required": "Universal collective recursive Brain capability: Owner intent routes through corresponding Brain and Agent to approved native MCP tools. Reuse verified patterns through PRIME/BRAIN STEWARD and Factory; account grants and private payload remain isolated. Qualify native manage_connections, reviewed catalog, least privilege, Owner consent, egress, discovery, actual tool execution, refresh and revocation; no arbitrary command or new spend. Evidence checkpoint 2026-12-01: operator VPS terminal shows 40 passing tests in 40.86 seconds at the pinned Hermes checkout, covering test_connector_session_scope.py, test_connectors_gateway_wire.py and test_hosted_deny_by_default.py. Temporary unprivileged dependency target; no live account connection tested. Preserve Founder deny and no_mcp until reviewed Owner-specific activation. Native connection management can install immediately on messaging surfaces; explicit service approval and verified profile-scoped identity are release gates. Shared Unix UID does not prove credential isolation. Hosted connector entitlement and real authorized external execution remain unverified.",
       "shared_source": "runtime/components/mcp_connection.py"
     },
     {
