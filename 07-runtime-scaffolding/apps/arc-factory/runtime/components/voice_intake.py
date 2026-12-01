@@ -21,7 +21,7 @@ if len(sys.argv)>2 and sys.argv[2]=="probe":
 else:
     data=sys.stdin.buffer.read(2097153)
     if not data or len(data)>2097152: raise ValueError("audio size")
-    segments,info=model.transcribe(io.BytesIO(data),language=None,beam_size=3,vad_filter=True,
+    segments,info=model.transcribe(io.BytesIO(data),language=None,beam_size=3,vad_filter=not (len(sys.argv)>2 and sys.argv[2]=='short'),
                                   condition_on_previous_text=False)
     print(" ".join(s.text.strip() for s in segments).strip())
 """
@@ -37,6 +37,41 @@ def allowed(voice):
         duration=duration.total_seconds()
     return (type(size) is int and 0<size<=MAX_BYTES
             and isinstance(duration,(int,float)) and 0<duration<=MAX_SECONDS)
+
+async def transcribe_bytes(data, *, short=False):
+    """Shared offline STT worker for voice and extracted video audio.
+    The caller holds the shared local inference lock.
+    """
+    if not 0<len(data)<=MAX_BYTES:
+        raise ValueError("audio size")
+    proc=await asyncio.create_subprocess_exec(
+        str(STT/"bin/python"),"-c",WORKER,str(STT/"models"),
+        *(["short"] if short else []),
+        stdin=asyncio.subprocess.PIPE,stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.DEVNULL,env=worker_env(),cwd="/")
+    try:
+        out,_=await asyncio.wait_for(proc.communicate(bytes(data)),timeout=120)
+    finally:
+        if proc.returncode is None:
+            proc.kill()
+            await proc.wait()
+    if proc.returncode!=0:
+        raise RuntimeError("local transcription failed")
+    transcript=out.decode("utf-8").strip()
+    if len(transcript)>12000:
+        raise ValueError("oversized transcript")
+    return transcript
+
+async def transcribe_extracted_audio(data):
+    """Share voice inference serialization; avoid VAD clipping short video speech."""
+    global _LOCK
+    if _LOCK is None:
+        _LOCK=asyncio.Lock()
+    await asyncio.wait_for(_LOCK.acquire(),timeout=90)
+    try:
+        return await transcribe_bytes(data,short=True)
+    finally:
+        _LOCK.release()
 
 async def transcribe(adapter,msg):
     """Return recognized text or None. Never store raw audio to disk."""
@@ -61,21 +96,9 @@ async def transcribe(adapter,msg):
                 data=await asyncio.wait_for(file.download_as_bytearray(),timeout=25)
                 if not 0<len(data)<=MAX_BYTES:
                     raise ValueError("voice download size")
-                proc=await asyncio.create_subprocess_exec(
-                    str(STT/"bin/python"),"-c",WORKER,str(STT/"models"),
-                    stdin=asyncio.subprocess.PIPE,stdout=asyncio.subprocess.PIPE,
-                    stderr=asyncio.subprocess.DEVNULL,env=worker_env(),cwd="/")
-                try:
-                    out,_=await asyncio.wait_for(proc.communicate(bytes(data)),timeout=120)
-                finally:
-                    if proc.returncode is None:
-                        proc.kill()
-                        await proc.wait()
-                if proc.returncode!=0:
-                    raise RuntimeError("local transcription failed")
-                transcript=out.decode("utf-8").strip()
-                if not transcript or len(transcript)>12000:
-                    raise ValueError("empty or oversized transcript")
+                transcript=await transcribe_bytes(data)
+                if not transcript:
+                    raise ValueError("empty transcript")
                 return transcript
             finally:
                 _LOCK.release()
