@@ -1,0 +1,216 @@
+"""Reusable transport receipt and typing; no model call or profile/state change.
+
+The caller MUST have authenticated and admitted the transport event first.
+Telegram integration below is an exact-anchor upgrade of the observed VIOLET
+exclusive DM and separate Founder lane, not a replacement ingress architecture.
+"""
+import asyncio
+import logging
+from collections import OrderedDict
+from contextlib import asynccontextmanager
+
+LOG = logging.getLogger(__name__)
+MESSAGES = {
+    "nl": "Bericht ontvangen — ik ga ermee aan de slag.",
+    "en": "Message received — I'm on it.",
+    "fr": "Message reçu — je m'en occupe.",
+}
+
+async def acknowledge(adapter, msg):
+    """Bounded, best-effort receipt, only for a caller-admitted message."""
+    chat = str(msg.chat.id)
+    key = (chat, str(msg.message_id))
+    seen = adapter.__dict__.setdefault("_arc_receipt_seen", OrderedDict())
+    if key in seen:
+        return
+    seen[key] = None
+    if len(seen) > 4096:
+        seen.popitem(last=False)
+    language = (getattr(msg.from_user, "language_code", None) or "nl").lower().split("-")[0]
+    try:
+        result = await asyncio.wait_for(
+            adapter.send(chat, MESSAGES.get(language, MESSAGES["en"])), timeout=1.8)
+        if not result.success:
+            LOG.warning("ARC receipt delivery unsuccessful")
+    except Exception as exc:
+        LOG.warning("ARC receipt delivery unavailable: %s", type(exc).__name__)
+
+@asynccontextmanager
+async def typing_progress(adapter, chat):
+    """Custom lanes only; native gateway lanes already have typing."""
+    async def loop():
+        while True:
+            try:
+                await asyncio.wait_for(adapter.send_typing(chat), timeout=2)
+            except Exception as exc:
+                LOG.debug("ARC typing unavailable: %s", type(exc).__name__)
+            await asyncio.sleep(3)
+    task = asyncio.create_task(loop())
+    try:
+        yield
+    finally:
+        task.cancel()
+        try:
+            await task
+        except asyncio.CancelledError:
+            pass
+
+def candidates(route, founder):
+    founder_anchor = "        from .founder_conversation import enqueue\n        enqueue(adapter, msg)"
+    owner_anchor = "    if not authorize(adapter, source):\n        return\n    if is_start:"
+    lock_anchor = "    async with _LOCK:\n"
+    if (route.count(founder_anchor) != 1 or route.count(owner_anchor) != 1
+            or founder.count(lock_anchor) != 1 or "message_receipt" in route
+            or "message_receipt" in founder):
+        raise RuntimeError("Live anchors differ or already upgraded; no files changed")
+    route = route.replace(founder_anchor,
+        "        from .message_receipt import acknowledge\n"
+        "        await acknowledge(adapter, msg)\n" + founder_anchor, 1)
+    route = route.replace(owner_anchor,
+        "    if not authorize(adapter, source):\n        return\n"
+        "    from .message_receipt import acknowledge\n"
+        "    await acknowledge(adapter, msg)\n    if is_start:", 1)
+    founder = founder.replace(lock_anchor,
+        "    from .message_receipt import typing_progress\n"
+        "    async with _LOCK, typing_progress(adapter, chat):\n", 1)
+    compile(route, "exclusive_dm.py", "exec")
+    compile(founder, "founder_conversation.py", "exec")
+    return route, founder
+
+async def self_test():
+    from types import SimpleNamespace as NS
+    class Fake:
+        def __init__(self):
+            self.sent = []
+            self.typing = 0
+        async def send(self, chat, text):
+            self.sent.append((chat, text))
+            return NS(success=True)
+        async def send_typing(self, chat):
+            self.typing += 1
+    adapter = Fake()
+    msg = NS(chat=NS(id=42), message_id=5, from_user=NS(language_code="fr-BE"))
+    await acknowledge(adapter, msg)
+    await acknowledge(adapter, msg)
+    assert adapter.sent == [("42", MESSAGES["fr"])]
+    msg.message_id = 6
+    msg.from_user.language_code = "en"
+    await acknowledge(adapter, msg)
+    assert adapter.sent[-1] == ("42", MESSAGES["en"])
+    async def broken(*args):
+        raise OSError("test")
+    adapter.send = broken
+    msg.message_id = 7
+    await acknowledge(adapter, msg)
+    async with typing_progress(adapter, "42"):
+        await asyncio.sleep(.02)
+        assert adapter.typing == 1
+    assert adapter.typing == 1
+    r, f = candidates(
+        "async def handle_update(adapter,msg,source,is_start):\n"
+        "    if True:\n        from .founder_conversation import enqueue\n"
+        "        enqueue(adapter, msg)\n    if not authorize(adapter, source):\n"
+        "        return\n    if is_start:\n        pass\n",
+        "async def _conversation(adapter,chat,text):\n    async with _LOCK:\n        pass\n")
+    assert r.count("await acknowledge(adapter, msg)") == 2
+    assert "async with _LOCK, typing_progress" in f
+    try:
+        candidates(r, f)
+    except RuntimeError:
+        pass
+    else:
+        raise AssertionError("repeated patch should fail closed")
+    print("PASS: locale, receipt deduplication, failure tolerance, typing cleanup, anchor guards")
+
+def install(base, service, backup_root):
+    """Run as root with an idle gateway. Exact anchors, backup, rollback."""
+    import os
+    import stat
+    import subprocess
+    import tempfile
+    import time
+    from pathlib import Path
+    if os.geteuid() != 0:
+        raise PermissionError("root required")
+    base, backup_root = Path(base), Path(backup_root)
+    route, founder = base / "exclusive_dm.py", base / "founder_conversation.py"
+    helper = base / "message_receipt.py"
+    if helper.exists() or helper.is_symlink():
+        raise RuntimeError("Receipt module already exists; no overwrite")
+    originals = {}
+    for p in (route, founder):
+        s = p.lstat()
+        if not stat.S_ISREG(s.st_mode) or s.st_uid != 0 or s.st_mode & 0o022:
+            raise PermissionError("unexpected source ownership or mode")
+        originals[p] = (p.read_bytes(), s)
+    r, f = candidates(originals[route][0].decode(), originals[founder][0].decode())
+    source = Path(__file__).read_bytes()
+    compile(source, str(helper), "exec")
+    def run(action):
+        subprocess.run(["systemctl", action, service], check=True)
+    def ready():
+        last = None
+        for _ in range(25):
+            try:
+                pid = subprocess.check_output(
+                    ["systemctl", "show", service, "-p", "MainPID", "--value"], text=True).strip()
+                active = subprocess.run(["systemctl", "is-active", "--quiet", service]).returncode == 0
+                if active and int(pid) > 0 and pid == last:
+                    return
+                last = pid if active else None
+            except (ValueError, OSError, subprocess.SubprocessError):
+                last = None
+            time.sleep(2)
+        raise RuntimeError("stable gateway PID not observed")
+    def atomic(p, data, uid=0, gid=0, mode=0o644):
+        fd, tmp = tempfile.mkstemp(dir=p.parent, prefix=".arc-receipt-")
+        try:
+            with os.fdopen(fd, "wb") as out:
+                out.write(data)
+                os.fchown(out.fileno(), uid, gid)
+                os.fchmod(out.fileno(), mode)
+            os.replace(tmp, p)
+        finally:
+            if os.path.exists(tmp):
+                os.unlink(tmp)
+    ready()
+    backup = Path(tempfile.mkdtemp(prefix="receipt-", dir=backup_root))
+    backup.chmod(0o700)
+    for p, (data, s) in originals.items():
+        (backup / p.name).write_bytes(data)
+    try:
+        run("stop")
+        atomic(helper, source)
+        for p, value in ((route, r), (founder, f)):
+            s = originals[p][1]
+            atomic(p, value.encode(), s.st_uid, s.st_gid, stat.S_IMODE(s.st_mode))
+        run("start")
+        ready()
+    except BaseException:
+        subprocess.run(["systemctl", "stop", service], check=False)
+        for p, (data, s) in originals.items():
+            atomic(p, data, s.st_uid, s.st_gid, stat.S_IMODE(s.st_mode))
+        helper.unlink(missing_ok=True)
+        subprocess.run(["systemctl", "start", service], check=False)
+        print("Previous source restored; verify service separately. Backup:", backup)
+        raise
+    print("PASS: receipt patch installed; service active with stable PID.")
+    print("Backup:", backup)
+    print("Live Telegram receipt, language, final reply and replay still require observation.")
+
+if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--self-test", action="store_true")
+    parser.add_argument("--install", action="store_true")
+    parser.add_argument("--base")
+    parser.add_argument("--service")
+    parser.add_argument("--backup-root")
+    args = parser.parse_args()
+    if not args.self_test and not args.install:
+        parser.error("choose --self-test or --install")
+    asyncio.run(self_test())
+    if args.install:
+        if not all((args.base, args.service, args.backup_root)):
+            parser.error("installation needs explicit base, service, backup root")
+        install(args.base, args.service, args.backup_root)
