@@ -151,6 +151,7 @@ def payload(data):
 def infer(data):
     key=os.environ.get("NVIDIA_API_KEY")
     if not key:
+        LOG.warning("Video provider failure: NVIDIA_API_KEY unavailable in gateway")
         raise RuntimeError("video provider unavailable")
     req=urllib.request.Request(URL,data=json.dumps(payload(data)).encode(),
         headers={"Authorization":"Bearer "+key,"Content-Type":"application/json"})
@@ -158,13 +159,22 @@ def infer(data):
     class NoRedirect(urllib.request.HTTPRedirectHandler):
         def redirect_request(self,*args,**kwargs):
             return None
-    with urllib.request.build_opener(NoRedirect).open(req,timeout=60) as response:
-        raw=response.read(1024*1024+1)
+    from urllib.error import HTTPError
+    try:
+        with urllib.request.build_opener(NoRedirect).open(req,timeout=60) as response:
+            raw=response.read(1024*1024+1)
+    except HTTPError as exc:
+        LOG.warning("Video provider failure: HTTP %s",exc.code)
+        raise
     if len(raw)>1024*1024:
         raise ValueError("oversized provider response")
     result=json.loads(raw)
     text=result["choices"][0]["message"]["content"]
     if not isinstance(text,str) or not text.strip() or len(text)>12000:
+        reason=result["choices"][0].get("finish_reason")
+        LOG.warning("Video provider failure: unusable answer; finish=%s; content_chars=%s",
+                    reason if reason in ("length","stop","content_filter","tool_calls") else "other",
+                    len(text) if isinstance(text,str) else 0)
         raise ValueError("empty or oversized video analysis")
     return text.strip()
 
@@ -220,7 +230,9 @@ async def analyze(adapter,msg,*,owner=False):
                     for index,part in enumerate(parts):
                         try:
                             report=await asyncio.to_thread(infer,part.read_bytes())
-                        except Exception:
+                        except Exception as exc:
+                            LOG.warning("Video fragment failure: part=%s bytes=%s type=%s",
+                                        index+1,part.stat().st_size,type(exc).__name__)
                             # Never present a partial run as complete.
                             reports.append({"part":index+1,"error":"analysis unavailable"})
                             break
