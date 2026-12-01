@@ -74,6 +74,10 @@ def build(req):
       f"bridge/FROM_{upper}.md":"# Receipt\n\nNo live evidence.\n",
       "evidence/README.md":"# Evidence\n\nF0/F1 authority and source; F2 schema/integrity; F3 OMEGA/FACTORY/PRIME; F4 isolated gateway and recovery; F5 real Owner binding; F6 task evidence. Missing evidence UNPROVEN.\n"
     }
+    # Package generic runtime candidates, not instance-specific installers or private state.
+    component_root=Path(__file__).resolve().parent
+    docs["runtime/runtime-components.json"]=load(component_root/"runtime-components.json")
+    docs["runtime/components/session_policy.py"]=(component_root/"runtime/components/session_policy.py").read_text(encoding="utf-8")
     files={k:(dump(v) if isinstance(v,dict) else v).encode("utf-8") for k,v in docs.items()}
     files["runtime/runtime-source-manifest.json"]=dump({"arc_id":ident,"status":"source_contracts_only_adapter_pending","deployed":False,"files":{k:hashlib.sha256(v).hexdigest() for k,v in sorted(files.items())}}).encode("utf-8")
     return files
