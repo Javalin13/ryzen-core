@@ -14,6 +14,13 @@ amendable: true-additively
 ---
 ```
 
+## Founder pricing clarification — 2026-12-01
+
+- **Personal ARC (private individual, ordinary personal use): €40/month.** This is the Founder-confirmed consumer base price; annual pricing, exact entitlements and tax treatment have not yet been specified.
+- Automation packs and heavier operational/business workloads must be priced higher to reflect their additional compute, infrastructure and support costs. No new pack price or entitlement is approved here.
+- The existing Standard entrepreneur/business ladder, pilot and contracted exceptions below are preserved; their applicability to the new personal offer is not assumed. Illustrative higher prices discussed conversationally are not adopted.
+- Current operating constraint supersedes any older routing or vendor-allowance assumption below: no incremental RYZ3N-funded metered API spend or paid fallback; optional paid external services require explicit Owner choice and the Owner's own billing. Local/free-only eligibility, capacity and sustainable margin must be verified before scaling.
+
 ## Pricing principle
 
 **€500/year is the current minimum commercial floor for a Standard ARC, not the ceiling for the product family.**
