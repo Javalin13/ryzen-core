@@ -60,7 +60,7 @@
     },
     {
       "id": "session_policy_upgrade",
-      "state": "candidate_migration_installed_live_result_pending",
+      "state": "instance_installed_live_conversation_restored_recall_pending",
       "source": {
         "repository": "Javalin13/VIOLET-ARC",
         "revision": "ba9729c074a29f6be100a5fc76332f56519fad37",
@@ -87,7 +87,7 @@
     },
     {
       "id": "prime_task_coordination",
-      "state": "bounded_operational_work_candidate_not_deployed",
+      "state": "instance_bounded_service_work_verified_model_dispatch_pending",
       "required": "Reuse existing authenticated transport for actual bounded PRIME service tasks and signed typed results: host capacity, recovery readiness, pinned canonical reference integrity. Inline regression and real signed work checks with rollback. Founder lane only for operational details. Model invocation, generic task/agent dispatch, current canon synchronization and MCP remain separate pending integration; no private payload or uncontrolled delegation. Generalize implementation before shared release.",
       "source": {
         "repository": "Javalin13/VIOLET-ARC",
