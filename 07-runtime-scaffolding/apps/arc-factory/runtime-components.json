@@ -97,8 +97,9 @@
     },
     {
       "id": "mcp_and_tools",
-      "state": "pending",
-      "required": "Approved scoped connections, actual discovery/invocation, isolated tool execution, side-effect permissions and capability evolution."
+      "state": "shared_config_preparation_candidate_live_connection_pending",
+      "required": "Universal collective recursive Brain capability: Owner intent routes through corresponding Brain and Agent to approved native MCP tools. Reuse verified patterns through PRIME/BRAIN STEWARD and Factory; account grants and private payload remain isolated. Qualify native manage_connections, reviewed catalog, least privilege, Owner consent, egress, discovery, actual tool execution, refresh and revocation; no arbitrary command or new spend.",
+      "shared_source": "runtime/components/mcp_connection.py"
     },
     {
       "id": "lux_sync",
