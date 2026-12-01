@@ -121,7 +121,17 @@ def build(req):
     for name in sorted(RUNTIME_SYMBOLS):
         docs["runtime/components/"+name]=runtime_source(component_root/"runtime/components"/name)
     profile=docs["runtime/profile-spec.json"]
-    profile["required_components"] += [c["id"] for c in inventory["components"] if c.get("default_install",True)]
+    profile["required_components"] += [c["id"] for c in inventory["components"] if c.get("default_install",True) and c["id"]!="lux_sync"]
+    profile["required_components"]=list(dict.fromkeys(profile["required_components"]))
+    profile["model_route"]="capability_aware_free_only"
+    profile["prime_routing_authority"]="Javalin13/prime-vps-migration/RUNTIME-MODEL-ROUTING.yaml"
+    profile["operational_acceptance"]={
+        "mandatory_before_owner_delivery":["verified_owner_identity","direct_native_channel_access","isolated_roles_and_state","native_conversation","durable_session","authenticated_prime_bridge","recovery"],
+        "on_demand_capabilities":["local_voice","video_vision","hosted_connectors","reviewed_mcp","additional_channel_association"],
+        "on_demand_failure_does_not_block_chat":True,
+        "unknown_billing_blocks_affected_external_call":True,
+        "activation_evidence_required":True
+    }
     profile["included_source_modules"]=sorted(RUNTIME_SYMBOLS)
     profile["shared_host_prerequisites"]={
         "hermes_revision":inventory["pinned_runtime"]["revision"],
