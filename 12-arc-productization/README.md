@@ -22,6 +22,8 @@ It does **not** declare the RYZ3N runtime implemented. It documents the business
 There is no separate Horizon/Horizon Core platform layer. **RYZ3N is the sole canonical platform identity above ARCs.**
 
 ## Current product thesis
+> **2026-12-01 pricing clarification:** Personal ARC for private individuals is €40/month; higher-cost automation packs are separately priced, with amounts/scope not yet fixed. See the dated clarification in [PRICING.md](PRICING.md); existing entrepreneur/business pricing below is retained separately.
+
 
 - PRIME remains the Founder's execution/operator node and is not itself the commercial ARC product.
 - ARC nodes are intended to become personal/business operator nodes derived from repeatable infrastructure patterns proven through PRIME.
