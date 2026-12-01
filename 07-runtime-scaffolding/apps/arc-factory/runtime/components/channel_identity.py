@@ -78,8 +78,13 @@ class ChannelIdentity:
             if grant is None or self.db.execute(
                 "SELECT 1 FROM channel_identity WHERE channel=? AND actor=?", target).fetchone():
                 raise PermissionError("untrusted issuer or reserved target")
-            self.db.execute("DELETE FROM channel_invitation WHERE expires<=? OR (target_channel=? AND target_actor=?)",
-                            (int(self.clock()), *target))
+            self.db.execute("DELETE FROM channel_invitation WHERE expires<=?", (int(self.clock()),))
+            pending = self.db.execute(
+                "SELECT principal,role FROM channel_invitation WHERE target_channel=? AND target_actor=?",
+                target).fetchone()
+            if pending and tuple(pending) != grant:
+                raise PermissionError("target reserved by another principal")
+            self.db.execute("DELETE FROM channel_invitation WHERE target_channel=? AND target_actor=?", target)
             self.db.execute("INSERT INTO channel_invitation VALUES (?,?,?,?,?,?,?,?)",
                             (digest, *grant, *issuer, *target, int(self.clock()) + ttl))
         return token
