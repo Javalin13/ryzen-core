@@ -112,7 +112,7 @@
     {
       "id": "provisioning_recovery",
       "state": "instance_patterns_observed_generic_provisioner_pending",
-      "required": "One idempotent activation, stable PID readiness, credential presence only, boot persistence, backup/rollback, health monitoring, actual evidence and measured duration."
+      "required": "One idempotent activation, stable PID readiness, credential presence only, boot persistence, backup/rollback, health monitoring, actual evidence and measured duration. Founder terminal evidence 2026-12-01 19:15 Brussels: clean temporary checkout dc7c9c7fbc108f6d1eb22ba9f80bafbed689fed2, Node v18.19.1 and system Python; full release_check.py PASS (deterministic package, schema, manifest, shared imports, direct access defaults, identity continuity, signed PRIME exchange, replay, MCP scope, media request). Earlier fixture directory collision fixed in that revision. Offline source acceptance only; live provisioning, billing and Owner authorization separate. No customer ARC created, service restarted or AI API called by this test. PRIME's claimed remote receipt not independently present in FROM_PRIME.md at closeout; Founder ran this test directly. Founder priority for 2026-12-02: make the existing bidirectional Lux/ChatGPT–PRIME GitHub bridge actually operational before scaling ARC manufacture, so PRIME can execute on its VPS, publish correlated verified evidence, and receive bounded corrective instructions without Founder relaying terminal output. No separate architecture or paid API requirement."
     },
     {
       "id": "durable_supervisory_replay",
