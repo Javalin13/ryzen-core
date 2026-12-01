@@ -28,6 +28,8 @@ Do not interpret the original June statement â€œno implementation begins todayâ€
 
 The old foundation/rebuild assumptions remain historical evidence and are interpreted through these current overlays rather than silently deleted.
 
+Latest strategic engineering assessment: [2026-12-01 technical feasibility and four-phase autonomy strategy](02-ryzen/RYZ3N-TECHNICAL-FEASIBILITY-STUDY-2026-12-01.md). This is an additive assessment, not a new canon or runtime completion claim.
+
 ---
 
 ## Canonical architecture
