@@ -14,11 +14,122 @@ LOG = logging.getLogger(__name__)
 MODEL = "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"
 URL = "https://integrate.api.nvidia.com/v1/chat/completions"
 MAX_BYTES = 4 * 1024 * 1024
-MAX_SECONDS = 30
+MAX_SECONDS = 30  # per provider request, not total input duration
+MAX_SOURCE_BYTES = 20 * 1024 * 1024
+MAX_SOURCE_SECONDS = 300
+MAX_PARTS = 10
 _LOCK = None
+VIDEO_SUFFIXES = (".mp4",".mov",".webm",".mkv",".m4v",".avi")
+FORMATS = "mov,mp4,m4a,3gp,3g2,mj2,matroska,webm,avi"
+
 
 def media(msg):
-    return getattr(msg,"video_note",None) or getattr(msg,"video",None)
+    item=getattr(msg,"video_note",None) or getattr(msg,"video",None)
+    if item is not None:
+        return item
+    doc=getattr(msg,"document",None)
+    if doc is not None and ((getattr(doc,"mime_type",None) or "").startswith("video/")
+            or (getattr(doc,"file_name",None) or "").lower().endswith(VIDEO_SUFFIXES)):
+        return doc
+    return None
+
+def external_url(msg):
+    from urllib.parse import urlsplit
+    raw=(getattr(msg,"text",None) or "").strip()
+    if not raw or any(c.isspace() for c in raw) or len(raw)>2048:
+        return None
+    try:
+        u=urlsplit(raw)
+        if (u.scheme=="https" and u.hostname and not u.username and not u.password
+                and u.port in (None,443) and not u.fragment
+                and u.path.lower().endswith(VIDEO_SUFFIXES)):
+            return raw
+    except ValueError:
+        pass
+    return None
+
+def has_video(msg):
+    return media(msg) is not None or external_url(msg) is not None
+
+async def download_external(url):
+    # Native Hermes connect-time DNS/SSRF checks. No user credentials or local paths.
+    from tools.url_safety import create_ssrf_safe_async_client
+    from tools.vision_tools import _ssrf_redirect_guard
+    from tools.website_policy import check_website_access
+    if check_website_access(url):
+        raise PermissionError("website policy")
+    async def get():
+        async with create_ssrf_safe_async_client(timeout=30.0,follow_redirects=True,
+                event_hooks={"response":[_ssrf_redirect_guard]}) as client:
+            async with client.stream("GET",url,headers={"Accept":"video/*,application/octet-stream"}) as resp:
+                resp.raise_for_status()
+                if check_website_access(str(resp.url)):
+                    raise PermissionError("website policy")
+                kind=resp.headers.get("content-type","").split(";")[0].lower()
+                if not (kind.startswith("video/") or kind=="application/octet-stream"):
+                    raise ValueError("not a direct video file")
+                length=resp.headers.get("content-length")
+                if length and int(length)>MAX_SOURCE_BYTES:
+                    raise ValueError("source size")
+                data=bytearray()
+                async for chunk in resp.aiter_bytes():
+                    if len(data)+len(chunk)>MAX_SOURCE_BYTES:
+                        raise ValueError("source size")
+                    data.extend(chunk)
+                return bytes(data)
+    return await asyncio.wait_for(get(),timeout=45)
+
+def _duration(path):
+    import subprocess,math
+    p=subprocess.run(["/usr/bin/ffprobe","-v","error","-protocol_whitelist","file,pipe",
+        "-format_whitelist",FORMATS,"-show_entries","format=duration:stream=codec_type",
+        "-of","json",str(path)],capture_output=True,check=True,timeout=15)
+    d=json.loads(p.stdout)
+    seconds=float(d["format"]["duration"])
+    if not math.isfinite(seconds) or seconds<=0 or not any(
+            x.get("codec_type")=="video" for x in d.get("streams",[])):
+        raise ValueError("invalid video duration or missing video track")
+    return seconds
+
+def fragments(data, directory):
+    """Normalize into bounded 30s MP4 pieces. Never silently truncate a long file."""
+    import subprocess,math
+    if not 0<len(data)<=MAX_SOURCE_BYTES:
+        raise ValueError("source size")
+    src=Path(directory)/"source.media"
+    src.write_bytes(data)
+    duration=_duration(src)
+    if duration>MAX_SOURCE_SECONDS:
+        raise ValueError("source duration")
+    if duration<=MAX_SECONDS and len(data)<=MAX_BYTES and data[4:8]==b"ftyp":
+        return [src],duration
+    # Sequential transcoding with forced keyframes, bounded resolution and audio retained.
+    subprocess.run(["/usr/bin/ffmpeg","-nostdin","-v","error","-xerror",
+        "-protocol_whitelist","file,pipe","-format_whitelist",FORMATS,
+        "-threads","2","-i",str(src),"-map","0:v:0","-map","0:a:0?",
+        "-vf","fps=8,scale=480:480:force_original_aspect_ratio=decrease:force_divisible_by=2",
+        "-c:v","libx264","-preset","veryfast","-threads","2","-pix_fmt","yuv420p",
+        "-b:v","400k","-maxrate","600k","-bufsize","600k",
+        "-c:a","aac","-b:a","64k","-ac","1","-ar","16000",
+        "-force_key_frames","expr:gte(t,n_forced*30)","-f","segment",
+        "-segment_time","30","-reset_timestamps","1",str(Path(directory)/"part-%03d.mp4")],
+        stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,check=True,timeout=180)
+    parts=sorted(Path(directory).glob("part-*.mp4"))
+    if not 1<=len(parts)<=MAX_PARTS:
+        raise ValueError("fragment count")
+    durations=[]
+    for part in parts:
+        if not 0<part.stat().st_size<=MAX_BYTES:
+            raise ValueError("fragment size")
+        seconds=_duration(part)
+        if seconds>MAX_SECONDS+1:
+            raise ValueError("fragment duration")
+        durations.append(seconds)
+    # Reject unexpectedly incomplete transcodes, allowing encoder rounding.
+    if abs(sum(durations)-duration)>max(2.0,len(parts)*0.3):
+        raise ValueError("fragment coverage")
+    return parts,duration
+
 
 def allowed(item):
     size,duration=getattr(item,"file_size",None),getattr(item,"duration",None)
@@ -57,7 +168,7 @@ def infer(data):
     return text.strip()
 
 async def analyze(adapter,msg,*,owner=False):
-    """Call only after established role admission. Never persist raw video here."""
+    """Call after role admission. Temporary private video files are removed after processing."""
     global _LOCK
     from .message_receipt import typing_progress
     chat=str(msg.chat.id)
@@ -67,9 +178,9 @@ async def analyze(adapter,msg,*,owner=False):
       "fr":"L'analyse vidéo utilise NVIDIA comme prestataire externe, y compris le son éventuel. Cette fonction n'est pas encore activée pour ton profil.",
       "en":"Video analysis uses NVIDIA as an external processor, including any audio. It is not yet enabled for your profile."}
     failure={
-      "nl":"Ik kon je video niet verwerken. Probeer een MP4 van maximaal 30 seconden en 4 MB, of stuur tekst.",
-      "fr":"Je n'ai pas pu analyser ta vidéo. Essaie un MP4 de 30 secondes et 4 Mo maximum, ou envoie du texte.",
-      "en":"I couldn't analyze your video. Try an MP4 up to 30 seconds and 4 MB, or send text."}
+      "nl":"Ik kon je video niet verwerken. Probeer een MP4 van maximaal 5 minuten en 20 MB, of stuur tekst.",
+      "fr":"Je n'ai pas pu analyser ta vidéo. Essaie un MP4 de 5 minutes et 20 Mo maximum, ou envoie du texte.",
+      "en":"I couldn't analyze your video. Try an MP4 up to 5 minutes and 20 MB, or send text."}
     async def say(messages):
         try:
             await asyncio.wait_for(adapter.send(chat,messages.get(lang,messages["en"])),timeout=5)
@@ -80,16 +191,46 @@ async def analyze(adapter,msg,*,owner=False):
         return None
     try:
         item=media(msg)
-        if not allowed(item):
-            raise ValueError("video limits")
+        link=external_url(msg)
+        if item is not None:
+            size=getattr(item,"file_size",None)
+            if type(size) is not int or not 0<size<=MAX_SOURCE_BYTES:
+                raise ValueError("source size")
+            duration=getattr(item,"duration",None)
+            if hasattr(duration,"total_seconds"):
+                duration=duration.total_seconds()
+            if duration is not None and not 0<duration<=MAX_SOURCE_SECONDS:
+                raise ValueError("source duration")
+        elif link is None:
+            raise ValueError("no video input")
         if _LOCK is None: _LOCK=asyncio.Lock()
         async with typing_progress(adapter,chat):
             await asyncio.wait_for(_LOCK.acquire(),timeout=30)
             try:
-                file=await asyncio.wait_for(item.get_file(),timeout=15)
-                data=await asyncio.wait_for(file.download_as_bytearray(),timeout=25)
-                # One provider call, no retry/fallback.
-                result=await asyncio.to_thread(infer,bytes(data))
+                if item is not None:
+                    file=await asyncio.wait_for(item.get_file(),timeout=15)
+                    data=bytes(await asyncio.wait_for(file.download_as_bytearray(),timeout=35))
+                else:
+                    data=await download_external(link)
+                import tempfile
+                with tempfile.TemporaryDirectory(prefix="arc-video-") as work:
+                    parts,duration=await asyncio.to_thread(fragments,data,work)
+                    reports=[]
+                    for index,part in enumerate(parts):
+                        try:
+                            report=await asyncio.to_thread(infer,part.read_bytes())
+                        except Exception:
+                            # Never present a partial run as complete.
+                            reports.append({"part":index+1,"error":"analysis unavailable"})
+                            break
+                        reports.append({"part":index+1,"approx_start_seconds":index*MAX_SECONDS,
+                                        "observations":report})
+                    if not reports or "observations" not in reports[0]:
+                        raise RuntimeError("first video fragment failed")
+                    result={"duration_seconds":duration,"total_parts":len(parts),
+                            "analyzed_parts":sum("observations" in x for x in reports),
+                            "complete":len(reports)==len(parts) and all("observations" in x for x in reports),
+                            "parts":reports}
             finally:
                 _LOCK.release()
         caption=(getattr(msg,"caption",None) or "")[:4096]
@@ -104,31 +245,21 @@ async def analyze(adapter,msg,*,owner=False):
         return None
 
 def candidate(route):
+    # Upgrade the installed video ingress in place, without rebuilding the voice or receipt path.
     pairs=[
-        ("            or (msg.voice is None and (type(msg.text) is not str or not msg.text.strip()))\n",
-         "            or (msg.voice is None and msg.video is None and msg.video_note is None\n"
-         "                and (type(msg.text) is not str or not msg.text.strip()))\n"),
-        ("        if msg.voice is not None:\n            from .voice_intake import transcribe",
-         "        if msg.video is not None or msg.video_note is not None:\n"
-         "            from .video_intake import analyze\n"
-         "            observations = await analyze(adapter, msg)\n"
-         "            if observations is not None:\n"
-         "                enqueue(adapter, msg, text_override=observations)\n"
-         "        elif msg.voice is not None:\n            from .voice_intake import transcribe"),
-        ("            if msg.voice is not None or not text.startswith('/start '):",
-         "            if msg.voice is not None or msg.video is not None or msg.video_note is not None or not text.startswith('/start '):"),
-        ("    await acknowledge(adapter, msg)\n    if msg.voice is not None:",
-         "    await acknowledge(adapter, msg)\n"
-         "    if msg.video is not None or msg.video_note is not None:\n"
-         "        from .video_intake import analyze\n"
-         "        observations = await analyze(adapter, msg, owner=True)\n"
-         "        if observations is None or not authorize(adapter, source):\n"
-         "            return\n"
-         "        text = observations\n"
-         "    elif msg.voice is not None:")
+        ("    actor = msg.from_user\n",
+         "    from .video_intake import has_video\n    actor = msg.from_user\n"),
+        ("            or (msg.voice is None and msg.video is None and msg.video_note is None\n",
+         "            or (msg.voice is None and not has_video(msg)\n"),
+        ("            if msg.voice is not None or msg.video is not None or msg.video_note is not None or not text.startswith('/start '):",
+         "            if msg.voice is not None or has_video(msg) or not text.startswith('/start '):"),
+        ("        if msg.video is not None or msg.video_note is not None:\n",
+         "        if has_video(msg):\n"),
+        ("    if msg.video is not None or msg.video_note is not None:\n",
+         "    if has_video(msg):\n")
     ]
-    if "video_intake" in route:
-        raise RuntimeError("already installed")
+    if "from .video_intake import has_video" in route:
+        raise RuntimeError("already upgraded")
     for old,new in pairs:
         if route.count(old)!=1:
             raise RuntimeError("unexpected live anchor; no change: "+old.splitlines()[0])
@@ -146,14 +277,34 @@ def self_test():
     try: payload(b"not a video")
     except ValueError: pass
     else: raise AssertionError("invalid media accepted")
-    print("PASS: MP4 bounds and verified provider request format")
+    assert external_url(N(text="https://example.com/video.mp4")) is not None
+    assert external_url(N(text="https://example.com/page")) is None
+    assert external_url(N(text="https://user:pw@example.com/video.mp4")) is None
+    assert external_url(N(text="file:///tmp/video.mp4")) is None
+    assert has_video(N(document=N(mime_type="video/webm")))
+    print("PASS: MP4 request bounds, direct HTTPS URL and video file classification")
 
 def install(base,service,backup_root):
     import stat,subprocess,tempfile,time
     if os.geteuid()!=0: raise PermissionError("root required")
     base=Path(base)
     route,helper=base/"exclusive_dm.py",base/"video_intake.py"
-    if helper.exists() or helper.is_symlink(): raise RuntimeError("helper exists")
+    hs=helper.lstat()
+    if not stat.S_ISREG(hs.st_mode) or hs.st_uid!=0 or hs.st_mode&0o022:
+        raise PermissionError("unexpected existing helper metadata")
+    old_helper=helper.read_bytes()
+    for executable in ("/usr/bin/ffmpeg","/usr/bin/ffprobe"):
+        if not os.access(executable,os.X_OK):
+            raise RuntimeError("ffmpeg/ffprobe required; no changes made")
+    # Offline 35-second source verifies the real split and complete coverage before service stop.
+    with tempfile.TemporaryDirectory(prefix="arc-video-test-") as work:
+        fixture=Path(work)/"fixture.mp4"
+        subprocess.run(["/usr/bin/ffmpeg","-nostdin","-v","error","-f","lavfi","-i",
+            "color=c=blue:s=128x128:r=8:d=35","-c:v","libx264","-threads","2",
+            "-pix_fmt","yuv420p",str(fixture)],check=True,timeout=60)
+        parts,duration=fragments(fixture.read_bytes(),work)
+        assert len(parts)==2 and 34<=duration<=36
+        print("PASS: real 35-second video split into two complete bounded fragments")
     if not all((base/x).is_file() for x in ("message_receipt.py","voice_intake.py")):
         raise RuntimeError("existing media integration missing")
     s=route.lstat()
@@ -185,6 +336,7 @@ def install(base,service,backup_root):
     backup=Path(tempfile.mkdtemp(prefix="video-",dir=backup_root))
     backup.chmod(0o700)
     (backup/route.name).write_bytes(old)
+    (backup/helper.name).write_bytes(old_helper)
     try:
         run("stop")
         atomic(helper,source)
@@ -193,11 +345,11 @@ def install(base,service,backup_root):
     except BaseException:
         subprocess.run(["systemctl","stop",service],check=False)
         atomic(route,old,s.st_uid,s.st_gid,stat.S_IMODE(s.st_mode))
-        helper.unlink(missing_ok=True)
+        atomic(helper,old_helper,hs.st_uid,hs.st_gid,stat.S_IMODE(hs.st_mode))
         subprocess.run(["systemctl","start",service],check=False)
         print("Previous ingress restored. Backup:",backup)
         raise
-    print("PASS: Founder video intake installed; gateway active. Owner upload not enabled.")
+    print("PASS: extended Founder video intake installed; gateway active. Owner upload not enabled.")
     print("Backup:",backup)
     print("Live visual/audio recognition and text/voice regression still require observation.")
 
