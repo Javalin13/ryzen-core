@@ -87,8 +87,13 @@
     },
     {
       "id": "prime_task_coordination",
-      "state": "pending",
-      "required": "Scoped canonical/business support, integration requests and actual correlated result; no private payload, arbitrary execution or uncontrolled delegation."
+      "state": "bounded_operational_work_candidate_not_deployed",
+      "required": "Reuse existing authenticated transport for actual bounded PRIME service tasks and signed typed results: host capacity, recovery readiness, pinned canonical reference integrity. Inline regression and real signed work checks with rollback. Founder lane only for operational details. Model invocation, generic task/agent dispatch, current canon synchronization and MCP remain separate pending integration; no private payload or uncontrolled delegation. Generalize implementation before shared release.",
+      "source": {
+        "repository": "Javalin13/VIOLET-ARC",
+        "revision": "ebd6afc61f3e55fb3b8f8c3729c686db6d3c9652",
+        "path": "arc/bridge/upgrade_operational_requests.py"
+      }
     },
     {
       "id": "mcp_and_tools",
