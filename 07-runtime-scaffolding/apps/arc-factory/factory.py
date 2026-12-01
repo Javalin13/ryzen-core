@@ -79,6 +79,7 @@ def build(req):
     docs["runtime/runtime-components.json"]=load(component_root/"runtime-components.json")
     docs["runtime/components/session_policy.py"]=(component_root/"runtime/components/session_policy.py").read_text(encoding="utf-8")
     docs["runtime/components/mcp_connection.py"]=(component_root/"runtime/components/mcp_connection.py").read_text(encoding="utf-8")
+    docs["runtime/components/channel_identity.py"]=(component_root/"runtime/components/channel_identity.py").read_text(encoding="utf-8")
     files={k:(dump(v) if isinstance(v,dict) else v).encode("utf-8") for k,v in docs.items()}
     files["runtime/runtime-source-manifest.json"]=dump({"arc_id":ident,"status":"source_contracts_only_adapter_pending","deployed":False,"files":{k:hashlib.sha256(v).hexdigest() for k,v in sorted(files.items())}}).encode("utf-8")
     return files
