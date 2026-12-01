@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+"""One offline Factory release preflight; no actual ARC, API or account is created."""
+import hashlib
+import importlib
+import json
+import os
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+from factory import build, ROOT, RUNTIME_SYMBOLS
+
+def require(value, message):
+    if not value:
+        raise RuntimeError(message)
+
+def main():
+    req={
+        "schema_version":"1.1","request_id":"offline-release-check",
+        "requester_role":"founder","authorization_state":"explicit",
+        "display_name":"Offline Fixture","requested_arc_id":"offline-fixture",
+        "repository_class":"ryz3n_owned_product_domain",
+        "repository":{"existing_repository":"example/offline-fixture","visibility":"private"},
+        "owner":{"entity_class":"person","display_name":"Fixture Owner","binding_state":"pending_first_contact"},
+        "language":{"primary":"nl","secondary":["fr","en"]},"commercial":{"tier":"standard"},
+        "source_intent":{"business_or_domain_label":"Offline fixture"},
+        "onboarding":{"activation_mode":"armed_first_eligible_inbound_auto_bind","screenshot_required":False,
+                      "pairing_code_required":False,"candidate_id_handoff_required":False,"pid_or_pre_id_required":False}
+    }
+    files=build(req)
+    require(files==build(req),"nondeterministic generated package")
+    manifest=json.loads(files["runtime/runtime-source-manifest.json"])
+    require(manifest["deployed"] is False,"source incorrectly marked deployed")
+    require(manifest["files"]=={k:hashlib.sha256(v).hexdigest() for k,v in files.items()
+        if k!="runtime/runtime-source-manifest.json"},"manifest hash mismatch")
+    cfg=json.loads(files["runtime/profile-spec.json"])
+    defaults=cfg["capability_defaults"]
+    require(not defaults["ryz3n_metered_spend_allowed"] and not defaults["separate_pairing_link_on_normal_access"],"wrong access/cost defaults")
+    require(defaults["owner_funded_external_services"]=="explicit_owner_choice_own_billing_only","wrong payer policy")
+    require("seamless_owner_handoff" in cfg["required_components"],"continuity omitted")
+    require("authenticated_supervisory_transport" in cfg["required_components"],"PRIME omitted")
+    require(cfg["deployment_allowed"] is False,"unverified deployment")
+    with tempfile.TemporaryDirectory(prefix="factory-offline-") as tmp:
+        root=Path(tmp); arc=root/"arc"
+        for name,data in files.items():
+            p=arc/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(data)
+        subprocess.run(["node",str(ROOT/"scripts/validate-arc-factory-package.mjs"),str(arc)],check=True)
+        sys.path.insert(0,str(arc/"runtime"))
+        for name in RUNTIME_SYMBOLS:
+            mod=importlib.import_module("components."+name[:-3])
+            require(all(hasattr(mod,n) for n in RUNTIME_SYMBOLS[name]),"missing reusable symbol")
+            require(not any(x.startswith("install") for x in vars(mod)),"instance installer leaked")
+        from components.channel_identity import ChannelIdentity
+        from components.supervisory_protocol import SupervisoryEndpoint
+        from components.mcp_connection import enable_native_hosted
+        from components.message_receipt import receipt_language
+        from components.video_intake import payload
+        import sqlite3
+        from types import SimpleNamespace as N
+        with sqlite3.connect(":memory:") as db:
+            reg=ChannelIdentity(db)
+            reg.seed("telegram","fixture-owner","p-owner","owner")
+            reg.seed("telegram","fixture-founder","p-founder","founder")
+            invite=reg.issue(("telegram","fixture-owner"),("telegram","fixture-secondary"))
+            require(not reg.claim(("telegram","fixture-other"),invite),"wrong actor accepted")
+            require(reg.claim(("telegram","fixture-secondary"),invite),"verified alias failed")
+            require(reg.resolve("telegram","fixture-secondary")==reg.resolve("telegram","fixture-owner"),"principal continuity lost")
+            require(not reg.claim(("telegram","fixture-secondary"),invite),"replay accepted")
+        for role in ("prime","arc"):
+            (root/role).mkdir(mode=0o700)
+        p=SupervisoryEndpoint(state_path=root/"prime"/"state.sqlite3",arc="fixture",profile="fixture",role="prime",signing_key=b"a"*32,peer_key=b"b"*32)
+        a=SupervisoryEndpoint(state_path=root/"arc"/"state.sqlite3",arc="fixture",profile="fixture",role="arc",signing_key=b"b"*32,peer_key=b"a"*32)
+        req=p.new_request("capacity");rid=a.accept_request(req)
+        require(p.accept_reply(a.acknowledge(rid))=="acknowledged","PRIME ack failed")
+        require(p.accept_reply(a.complete(rid,"ok",{"disk_free_bytes":1,"memory_available_kib":2}))=="completed","PRIME result failed")
+        try: a.accept_request(req)
+        except ValueError: pass
+        else: raise RuntimeError("PRIME replay accepted")
+        config={"platform_toolsets":{"telegram":["todo","no_mcp"]},"agent":{"disabled_toolsets":["connections","terminal"]}}
+        chosen=enable_native_hosted(config,"telegram")
+        require("connections" in chosen["platform_toolsets"]["telegram"] and "terminal" in chosen["agent"]["disabled_toolsets"],"connector scope changed")
+        require(receipt_language(N(text="Bonjour comment allez vous",from_user=N(language_code="en")))=="fr","local receipt language failed")
+        require(payload(bytes.fromhex("000000186674797069736f6d"),has_audio=False)["mm_processor_kwargs"]["use_audio_in_video"] is False,"video audio not disabled")
+    print("PASS: deterministic package, schema, manifest, shared imports, direct access defaults, identity continuity, signed PRIME exchange, replay, MCP scope and media request")
+    print("OFFLINE SOURCE ACCEPTANCE ONLY; live provisioning, billing and Owner authorization are separate.")
+
+if __name__=="__main__":
+    main()
