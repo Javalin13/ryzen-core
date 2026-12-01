@@ -124,10 +124,32 @@ def install_violet():
         raise RuntimeError("existing process-wide connector token; no change")
     if live.get(b"HERMES_HOME",b"").decode() != str(owner):
         raise RuntimeError("unexpected active Hermes home; no change")
-    # No existing account is moved or copied. Stop if any credential store already exists.
+    # Preserve existing inference auth. Stop for connector-related or unrecognized stores.
     for h in (owner, founder, root / ".hermes"):
-        if (h / "auth.json").exists():
-            raise RuntimeError("existing auth store needs review; no change")
+        auth_path = h / "auth.json"
+        if auth_path.is_symlink():
+            raise RuntimeError("symlinked auth store needs review; no change")
+        if auth_path.exists():
+            import json
+            try:
+                state = json.loads(auth_path.read_text(encoding="utf-8-sig"))
+                if not isinstance(state, dict) or "systems" in state:
+                    raise ValueError("unknown or legacy auth schema")
+                if not any(k in state for k in ("providers", "credential_pool")):
+                    raise ValueError("unknown auth schema")
+                for k in ("providers", "credential_pool"):
+                    section = state.get(k, {})
+                    if not isinstance(section, dict):
+                        raise ValueError("unexpected auth section")
+                    if any("nous" in str(name).casefold() or "connector" in str(name).casefold()
+                           for name in section):
+                        raise ValueError("existing connector-related identity")
+                active = str(state.get("active_provider") or "").casefold()
+                if "nous" in active or "connector" in active:
+                    raise ValueError("existing connector-related active provider")
+            except (OSError, ValueError, TypeError):
+                raise RuntimeError("existing auth store may contain connector identity or unknown schema; no change") from None
+            print("PASS: existing non-connector auth store preserved:", h.name)
         if (h / "shared").exists() and any((h / "shared").iterdir()):
             raise RuntimeError("existing shared auth state; no change")
         env = h / ".env"
