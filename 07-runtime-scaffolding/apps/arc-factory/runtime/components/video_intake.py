@@ -18,6 +18,8 @@ MAX_SECONDS = 30  # per provider request, not total input duration
 MAX_SOURCE_BYTES = 20 * 1024 * 1024
 MAX_SOURCE_SECONDS = 300
 MAX_PARTS = 10
+# Fail closed until a provider-enforced free-only account/endpoint is verified.
+VIDEO_API_ENABLED = False
 _LOCK = None
 VIDEO_SUFFIXES = (".mp4",".mov",".webm",".mkv",".m4v",".avi")
 FORMATS = "mov,mp4,m4a,3gp,3g2,mj2,matroska,webm,avi"
@@ -148,6 +150,8 @@ def payload(data):
     ]}],"max_tokens":768,"temperature":0.2,"stream":False}
 
 def infer(data):
+    if not VIDEO_API_ENABLED:
+        raise RuntimeError("Video API disabled: zero additional API spend policy")
     key=os.environ.get("NVIDIA_API_KEY")
     if not key:
         raise RuntimeError("video provider unavailable")
@@ -188,6 +192,11 @@ async def analyze(adapter,msg,*,owner=False):
             pass
     if owner:
         await say(notice)
+        return None
+    if not VIDEO_API_ENABLED:
+        await say({"nl":"Videoanalyse is tijdelijk gepauzeerd om API-kosten te voorkomen.",
+                   "fr":"L'analyse vidéo est suspendue pour éviter les frais API.",
+                   "en":"Video analysis is paused to prevent API charges."})
         return None
     try:
         item=media(msg)
