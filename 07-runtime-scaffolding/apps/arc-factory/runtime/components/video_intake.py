@@ -18,8 +18,7 @@ MAX_SECONDS = 30  # per provider request, not total input duration
 MAX_SOURCE_BYTES = 20 * 1024 * 1024
 MAX_SOURCE_SECONDS = 300
 MAX_PARTS = 10
-# Fail closed until a provider-enforced free-only account/endpoint is verified.
-VIDEO_API_ENABLED = False
+# Founder approved existing NVIDIA endpoint; no paid fallback or automatic retries.
 _LOCK = None
 VIDEO_SUFFIXES = (".mp4",".mov",".webm",".mkv",".m4v",".avi")
 FORMATS = "mov,mp4,m4a,3gp,3g2,mj2,matroska,webm,avi"
@@ -150,8 +149,6 @@ def payload(data):
     ]}],"max_tokens":768,"temperature":0.2,"stream":False}
 
 def infer(data):
-    if not VIDEO_API_ENABLED:
-        raise RuntimeError("Video API disabled: zero additional API spend policy")
     key=os.environ.get("NVIDIA_API_KEY")
     if not key:
         raise RuntimeError("video provider unavailable")
@@ -192,11 +189,6 @@ async def analyze(adapter,msg,*,owner=False):
             pass
     if owner:
         await say(notice)
-        return None
-    if not VIDEO_API_ENABLED:
-        await say({"nl":"Videoanalyse is tijdelijk gepauzeerd om API-kosten te voorkomen.",
-                   "fr":"L'analyse vidéo est suspendue pour éviter les frais API.",
-                   "en":"Video analysis is paused to prevent API charges."})
         return None
     try:
         item=media(msg)
@@ -270,8 +262,9 @@ def candidate(route):
     if "from .video_intake import has_video" in route:
         raise RuntimeError("already upgraded")
     for old,new in pairs:
+        old,new="\n"+old,"\n"+new
         if route.count(old)!=1:
-            raise RuntimeError("unexpected live anchor; no change: "+old.splitlines()[0])
+            raise RuntimeError("unexpected live anchor; no change: "+old.splitlines()[1])
         route=route.replace(old,new,1)
     compile(route,"exclusive_dm.py","exec")
     return route
@@ -293,7 +286,7 @@ def self_test():
     assert has_video(N(document=N(mime_type="video/webm")))
     print("PASS: MP4 request bounds, direct HTTPS URL and video file classification")
 
-def install(base,service,backup_root):
+def install(base,service,backup_root,receipt_source=None):
     import stat,subprocess,tempfile,time
     if os.geteuid()!=0: raise PermissionError("root required")
     base=Path(base)
@@ -302,6 +295,25 @@ def install(base,service,backup_root):
     if not stat.S_ISREG(hs.st_mode) or hs.st_uid!=0 or hs.st_mode&0o022:
         raise PermissionError("unexpected existing helper metadata")
     old_helper=helper.read_bytes()
+    import hashlib
+    def blob(data): return hashlib.sha1(("blob "+str(len(data))+"\0").encode()+data).hexdigest()
+    if blob(old_helper)!="2f9c1f57a2149ae0f6b30220dd8220729eb9f687":
+        raise RuntimeError("installed video helper differs from original; no change")
+    receipt=base/"message_receipt.py"
+    receipt_old=receipt_new=receipt_stat=None
+    if receipt_source is not None:
+        receipt_stat=receipt.lstat()
+        if not stat.S_ISREG(receipt_stat.st_mode) or receipt_stat.st_uid!=0 or receipt_stat.st_mode&0o022:
+            raise PermissionError("unexpected receipt helper metadata")
+        receipt_old=receipt.read_bytes()
+        if blob(receipt_old)!="4fad633cba29d0335dd900ae90253f2e4a1fc69c":
+            raise RuntimeError("installed receipt helper differs from original; no change")
+        receipt_new=Path(receipt_source).read_bytes()
+        if blob(receipt_new)!="31089c604919b3141612aea1c37ba7369b64d350":
+            raise RuntimeError("receipt candidate differs from reviewed version")
+        compile(receipt_new,str(receipt),"exec")
+        import sys
+        subprocess.run([sys.executable,str(receipt_source),"--self-test"],check=True,timeout=15)
     for executable in ("/usr/bin/ffmpeg","/usr/bin/ffprobe"):
         if not os.access(executable,os.X_OK):
             raise RuntimeError("ffmpeg/ffprobe required; no changes made")
@@ -346,19 +358,23 @@ def install(base,service,backup_root):
     backup.chmod(0o700)
     (backup/route.name).write_bytes(old)
     (backup/helper.name).write_bytes(old_helper)
+    if receipt_old is not None: (backup/receipt.name).write_bytes(receipt_old)
     try:
         run("stop")
         atomic(helper,source)
         atomic(route,new,s.st_uid,s.st_gid,stat.S_IMODE(s.st_mode))
+        if receipt_new is not None: atomic(receipt,receipt_new,receipt_stat.st_uid,receipt_stat.st_gid,stat.S_IMODE(receipt_stat.st_mode))
         run("start");ready()
     except BaseException:
         subprocess.run(["systemctl","stop",service],check=False)
         atomic(route,old,s.st_uid,s.st_gid,stat.S_IMODE(s.st_mode))
         atomic(helper,old_helper,hs.st_uid,hs.st_gid,stat.S_IMODE(hs.st_mode))
+        if receipt_old is not None: atomic(receipt,receipt_old,receipt_stat.st_uid,receipt_stat.st_gid,stat.S_IMODE(receipt_stat.st_mode))
         subprocess.run(["systemctl","start",service],check=False)
         print("Previous ingress restored. Backup:",backup)
         raise
     print("PASS: extended Founder video intake installed; gateway active. Owner upload not enabled.")
+    if receipt_new is not None: print("PASS: local receipt language upgrade installed")
     print("Backup:",backup)
     print("Live visual/audio recognition and text/voice regression still require observation.")
 
@@ -369,8 +385,9 @@ if __name__=="__main__":
     p.add_argument("--base")
     p.add_argument("--service")
     p.add_argument("--backup-root")
+    p.add_argument("--receipt-source")
     a=p.parse_args()
     self_test()
     if a.install:
         if not all((a.base,a.service,a.backup_root)): p.error("explicit instance arguments required")
-        install(a.base,a.service,a.backup_root)
+        install(a.base,a.service,a.backup_root,a.receipt_source)
