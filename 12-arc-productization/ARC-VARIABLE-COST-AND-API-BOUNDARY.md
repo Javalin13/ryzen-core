@@ -17,6 +17,10 @@ Prevent an ARC owner, employee, customer, automation, Brain, Agent or preferred 
 
 The number of integrations included in a commercial tier describes how many systems may be configured. It does **not** mean that RYZ3N accepts unlimited third-party subscriptions, API calls, message fees, map/search fees, storage fees, payment fees or other variable vendor charges.
 
+## Current Founder clarification — 2026-12-01
+
+The existing [current runtime cost policy](https://github.com/Javalin13/prime-vps-migration/blob/main/RUNTIME-MODEL-ROUTING.yaml) and [PRICING.md](PRICING.md) supersede earlier allowances and paid-override assumptions below: no incremental RYZ3N-funded metered API spend or paid fallback. Use local or verified free-only eligible routes; unknown billing blocks the affected call. Optional paid external services require explicit Owner choice and the Owner's own account and billing. Historical AU allowances remain planning/telemetry context, not spend authorization. Pricing and capacity assumptions remain provisional pending actual cost telemetry, usage and market validation.
+
 ## Non-negotiable rule
 
 > **No customer-controlled action may create uncapped variable spend for RYZ3N by default.**
