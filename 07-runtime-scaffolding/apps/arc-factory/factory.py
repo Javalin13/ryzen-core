@@ -138,6 +138,9 @@ def build(req):
         "video_intake":"local_audio_plus_eligible_vision_on_demand",
         "connections":"native_on_demand_per_principal",
         "channel_continuity":"stable_verified_principal",
+        "same_account_new_device":"transparent_no_reenrollment",
+        "additional_account_link":"native_verified_identity_one_click_trusted_approval",
+        "arc_chat_credential_or_security_question_prompt":False,
         "prime_supervision":"required_authenticated_bidirectional",
         "ryz3n_metered_spend_allowed":False,
         "owner_funded_external_services":"explicit_owner_choice_own_billing_only"
