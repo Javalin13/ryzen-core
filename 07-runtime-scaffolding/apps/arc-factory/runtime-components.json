@@ -71,13 +71,14 @@
     },
     {
       "id": "seamless_owner_handoff",
-      "state": "source_candidate_not_activated",
+      "state": "optional_source_candidate_not_activated",
       "source": {
         "repository": "Javalin13/VIOLET-ARC",
         "revision": "5c0dfbc724f6582101a6575391726eb837f9447a",
         "path": "arc/onboarding/issue_private_owner_link.py"
       },
-      "required": "Reuse existing verified binding; otherwise private one-click expiring single-use admission. No separate user-entered codes or public first-sender claim. Actual Owner ingress/response and persistence required."
+      "required": "Seamless ordinary conversation for the intended Owner using existing verified channel access. The invitation issuer is optional, not installed by default; preserve existing access and private memory. If access is missing, use a protected admission mechanism appropriate to the channel without public first-sender claims or unnecessary user-facing setup.",
+      "default_install": false
     },
     {
       "id": "durable_memory",
