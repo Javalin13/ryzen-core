@@ -224,98 +224,18 @@ def install(base, service, backup_root):
     print("Backup:", backup)
     print("Live Telegram receipt, language, final reply and replay still require observation.")
 
-def upgrade_live(base, service, backup_root):
-    """Upgrade only the two installed helpers. No ingress, profile or SOUL changes.
-    Keep video blocked until provider-enforced free-only access is demonstrated.
-    """
-    import hashlib, os, stat, subprocess, tempfile, time
-    from pathlib import Path
-    if os.geteuid()!=0: raise PermissionError("root required")
-    base=Path(base)
-    receipt=base/"message_receipt.py"
-    video=base/"video_intake.py"
-    expected={receipt:"4fad633cba29d0335dd900ae90253f2e4a1fc69c",
-              video:"2f9c1f57a2149ae0f6b30220dd8220729eb9f687"}
-    originals={}
-    for p,blob in expected.items():
-        meta=p.lstat()
-        if not stat.S_ISREG(meta.st_mode) or meta.st_uid!=0 or meta.st_mode&0o022:
-            raise PermissionError("unexpected installed helper metadata")
-        data=p.read_bytes()
-        actual=hashlib.sha1(("blob "+str(len(data))+"\0").encode()+data).hexdigest()
-        if actual!=blob:
-            raise RuntimeError("installed helper differs from reviewed version; no changes: "+p.name)
-        originals[p]=(data,meta)
-    src=originals[video][0].decode()
-    a='def infer(data):\n    key=os.environ.get("NVIDIA_API_KEY")'
-    b='    if owner:\n        await say(notice)\n        return None'
-    if src.count(a)!=1 or src.count(b)!=1:
-        raise RuntimeError("video anchors differ")
-    src=src.replace(a,'def infer(data):\n    raise RuntimeError("Video API disabled: zero additional API spend policy")\n    key=os.environ.get("NVIDIA_API_KEY")')
-    src=src.replace(b,b+'\n    await say({"nl":"Videoanalyse is voorlopig gepauzeerd om API-kosten te voorkomen.",\n               "fr":"L’analyse vidéo est suspendue pour éviter les frais API.",\n               "en":"Video analysis is paused to prevent API charges."})\n    return None')
-    new={receipt:Path(__file__).read_bytes(),video:src.encode()}
-    for p,data in new.items(): compile(data,str(p),"exec")
-    # Check guard without importing Hermes or contacting the provider.
-    import ast
-    node=next(n for n in ast.parse(src).body if isinstance(n,ast.FunctionDef) and n.name=="infer")
-    assert isinstance(node.body[0],ast.Raise)
-    def run(action):
-        subprocess.run(["systemctl",action,service],check=True)
-    def ready():
-        last=None
-        for _ in range(30):
-            pid=subprocess.check_output(["systemctl","show",service,"-p","MainPID","--value"],text=True).strip()
-            active=subprocess.run(["systemctl","is-active","--quiet",service]).returncode==0
-            if active and pid.isdecimal() and int(pid)>0 and pid==last: return
-            last=pid if active else None
-            time.sleep(2)
-        raise RuntimeError("gateway readiness not confirmed")
-    def atomic(p,data,meta):
-        fd,tmp=tempfile.mkstemp(dir=p.parent,prefix=".arc-update-")
-        try:
-            with os.fdopen(fd,"wb") as out:
-                out.write(data);os.fchown(out.fileno(),meta.st_uid,meta.st_gid);os.fchmod(out.fileno(),stat.S_IMODE(meta.st_mode))
-            os.replace(tmp,p)
-        finally:
-            if os.path.exists(tmp): os.unlink(tmp)
-    ready()
-    backup=Path(tempfile.mkdtemp(prefix="receipt-cost-guard-",dir=backup_root))
-    backup.chmod(0o700)
-    for p,(data,meta) in originals.items(): (backup/p.name).write_bytes(data)
-    try:
-        run("stop")
-        atomic(video,new[video],originals[video][1])
-        atomic(receipt,new[receipt],originals[receipt][1])
-        run("start");ready()
-    except BaseException:
-        subprocess.run(["systemctl","stop",service],check=False)
-        # Restore receipt if necessary, but do not reopen potentially billable video.
-        atomic(video,new[video],originals[video][1])
-        atomic(receipt,originals[receipt][0],originals[receipt][1])
-        subprocess.run(["systemctl","start",service],check=False)
-        print("Receipt rolled back; video guard retained. Verify gateway. Backup:",backup)
-        raise
-    print("PASS: video external inference blocked; local receipt language upgrade installed")
-    print("PASS: gateway active; backup:",backup)
-    print("Live language and ordinary chat regression remain to be observed.")
-
 if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--self-test", action="store_true")
     parser.add_argument("--install", action="store_true")
-    parser.add_argument("--upgrade-live", action="store_true")
     parser.add_argument("--base")
     parser.add_argument("--service")
     parser.add_argument("--backup-root")
     args = parser.parse_args()
-    if not args.self_test and not args.install and not args.upgrade_live:
+    if not args.self_test and not args.install:
         parser.error("choose --self-test or --install")
     asyncio.run(self_test())
-    if args.upgrade_live:
-        if args.install or not all((args.base,args.service,args.backup_root)):
-            parser.error("upgrade needs explicit base, service, backup root and no --install")
-        upgrade_live(args.base,args.service,args.backup_root)
     if args.install:
         if not all((args.base, args.service, args.backup_root)):
             parser.error("installation needs explicit base, service, backup root")
