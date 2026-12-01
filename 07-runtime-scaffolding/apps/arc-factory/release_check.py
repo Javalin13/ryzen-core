@@ -67,10 +67,12 @@ def main():
             require(reg.claim(("telegram","fixture-secondary"),invite),"verified alias failed")
             require(reg.resolve("telegram","fixture-secondary")==reg.resolve("telegram","fixture-owner"),"principal continuity lost")
             require(not reg.claim(("telegram","fixture-secondary"),invite),"replay accepted")
+        state_root=root/"supervisory-state"
+        state_root.mkdir(mode=0o700)
         for role in ("prime","arc"):
-            (root/role).mkdir(mode=0o700)
-        p=SupervisoryEndpoint(state_path=root/"prime"/"state.sqlite3",arc="fixture",profile="fixture",role="prime",signing_key=b"a"*32,peer_key=b"b"*32)
-        a=SupervisoryEndpoint(state_path=root/"arc"/"state.sqlite3",arc="fixture",profile="fixture",role="arc",signing_key=b"b"*32,peer_key=b"a"*32)
+            (state_root/role).mkdir(mode=0o700)
+        p=SupervisoryEndpoint(state_path=state_root/"prime"/"state.sqlite3",arc="fixture",profile="fixture",role="prime",signing_key=b"a"*32,peer_key=b"b"*32)
+        a=SupervisoryEndpoint(state_path=state_root/"arc"/"state.sqlite3",arc="fixture",profile="fixture",role="arc",signing_key=b"b"*32,peer_key=b"a"*32)
         req=p.new_request("capacity");rid=a.accept_request(req)
         require(p.accept_reply(a.acknowledge(rid))=="acknowledged","PRIME ack failed")
         require(p.accept_reply(a.complete(rid,"ok",{"disk_free_bytes":1,"memory_available_kib":2}))=="completed","PRIME result failed")
