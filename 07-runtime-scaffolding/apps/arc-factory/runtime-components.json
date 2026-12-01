@@ -1,0 +1,128 @@
+{
+  "schema_version": "1.0",
+  "release_status": "candidate_not_live_provisioner",
+  "purpose": "Reusable Factory runtime component inventory. Historical implementations are evidence, not deployable cross-instance artifacts.",
+  "pinned_runtime": {
+    "repository": "NousResearch/hermes-agent",
+    "revision": "a428f5344f777ccafe389c79d5b09384abef1437",
+    "status": "reference_version_only"
+  },
+  "components": [
+    {
+      "id": "native_runtime_and_ingress",
+      "state": "instance_observed",
+      "source": {
+        "repository": "Javalin13/VIOLET-ARC",
+        "revision": "878f9dcd735e4d381628ca0b03a62d2d90b7d5c4",
+        "path": "arc/evidence/native-20261130/violet-native-route.py"
+      },
+      "required": "Pinned native gateway, isolated service identity and profile, trusted DM routing before cognition, persistent session, rollback. Generalize paths, actor roles and channel independently."
+    },
+    {
+      "id": "authenticated_supervisory_transport",
+      "state": "instance_health_exchange_verified",
+      "source": {
+        "repository": "Javalin13/VIOLET-ARC",
+        "revision": "20dba0ca90aa882989f2c2269d02721bd2c44d79",
+        "path": "arc/bridge/native_supervision.py"
+      },
+      "required": "Signed request/ack/result, replay protection, kernel peer identity, explicit source readability, private state and keys, timers. Health/status is not agent task delegation."
+    },
+    {
+      "id": "native_supervision_tool",
+      "state": "handler_verified_model_dispatch_pending",
+      "source": {
+        "repository": "Javalin13/VIOLET-ARC",
+        "revision": "e5895b899ec1e4e218abdfdedc2f9b628c306ec9",
+        "path": "arc/bridge/install_native_supervision_tool.py"
+      },
+      "required": "Native tool registration and explicit per-lane selection; verify actual handler and actual model tool invocation. No arbitrary command."
+    },
+    {
+      "id": "founder_conversation",
+      "state": "instance_live_conversation_observed",
+      "source": {
+        "repository": "Javalin13/VIOLET-ARC",
+        "revision": "4e6229dcbc6ca15a4cb77cb7cc7f7f44f0a26c32",
+        "path": "arc/runtime/restore_founder_conversation.py"
+      },
+      "required": "Trusted Founder role, independent private profile, native continuity. Generalize; separate profile alone does not prove OS-level isolation."
+    },
+    {
+      "id": "founder_supervision",
+      "state": "installed_handler_verified_model_dispatch_pending",
+      "source": {
+        "repository": "Javalin13/VIOLET-ARC",
+        "revision": "910405a3858a170cf69a1d565370858758f0d014",
+        "path": "arc/runtime/enable_founder_supervision.py"
+      },
+      "required": "Explicit effective toolset for each conversation lane; honest concise operational persona; no exposure of Owner-private state."
+    },
+    {
+      "id": "session_policy_upgrade",
+      "state": "candidate_migration_installed_live_result_pending",
+      "source": {
+        "repository": "Javalin13/VIOLET-ARC",
+        "revision": "ba9729c074a29f6be100a5fc76332f56519fad37",
+        "path": "arc/runtime/migrate_founder_session_policy.py"
+      },
+      "shared_source": "runtime/components/session_policy.py",
+      "required": "Resume only with matching frozen session policy. On exact native pre-query toolset-policy refusal, preserve history and create a new permitted session; no retries on ambiguous execution. Validate recall and correct new session selection."
+    },
+    {
+      "id": "seamless_owner_handoff",
+      "state": "source_candidate_not_activated",
+      "source": {
+        "repository": "Javalin13/VIOLET-ARC",
+        "revision": "5c0dfbc724f6582101a6575391726eb837f9447a",
+        "path": "arc/onboarding/issue_private_owner_link.py"
+      },
+      "required": "Reuse existing verified binding; otherwise private one-click expiring single-use admission. No separate user-entered codes or public first-sender claim. Actual Owner ingress/response and persistence required."
+    },
+    {
+      "id": "durable_memory",
+      "state": "configured_recall_unverified",
+      "required": "Owner-controlled memory, isolated roles and accounts, persistent recall across restarts and policy changes, no private payload in shared source."
+    },
+    {
+      "id": "prime_task_coordination",
+      "state": "pending",
+      "required": "Scoped canonical/business support, integration requests and actual correlated result; no private payload, arbitrary execution or uncontrolled delegation."
+    },
+    {
+      "id": "mcp_and_tools",
+      "state": "pending",
+      "required": "Approved scoped connections, actual discovery/invocation, isolated tool execution, side-effect permissions and capability evolution."
+    },
+    {
+      "id": "lux_sync",
+      "state": "manual_git_bridge_only",
+      "required": "Fetch current immutable revision, dedupe and correlated receipt; authorized persistent integration before claiming automatic reasoning."
+    },
+    {
+      "id": "provisioning_recovery",
+      "state": "instance_patterns_observed_generic_provisioner_pending",
+      "required": "One idempotent activation, stable PID readiness, credential presence only, boot persistence, backup/rollback, health monitoring, actual evidence and measured duration."
+    }
+  ],
+  "activation": {
+    "target_minutes": [
+      5,
+      10
+    ],
+    "target_achieved": false,
+    "required_phases": [
+      "source_validation",
+      "isolated_runtime",
+      "native_identity_and_roles",
+      "owner_access",
+      "tool_registration",
+      "prime_bridge",
+      "automatic_acceptance",
+      "registration",
+      "monitor_and_recover"
+    ],
+    "release_requires_actual_evidence": true,
+    "live_provisioning_allowed": false
+  }
+}
