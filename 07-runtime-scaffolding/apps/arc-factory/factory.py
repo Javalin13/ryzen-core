@@ -28,6 +28,46 @@ def render(v, fields):
         return re.sub(r"\{\{([a-z_]+)\}\}",lambda m:str(fields[m[1]]),v)
     return v
 
+# Package reusable runtime definitions only, not historical privileged installers.
+RUNTIME_SYMBOLS = {
+    "session_policy.py": {"requires_new_session"},
+    "channel_identity.py": {"identity","ChannelIdentity"},
+    "mcp_connection.py": {"prepare_remote_entry","enable_native_hosted"},
+    "message_receipt.py": {"receipt_language","acknowledge","typing_progress"},
+    "voice_intake.py": {"worker_env","allowed","transcribe_bytes","transcribe_extracted_audio","transcribe"},
+    "video_intake.py": {"media","external_url","has_video","download_external","_duration","fragments","allowed",
+                        "payload","audio_track","separate_tracks","infer","analyze"},
+    "replay_store.py": {"ReplayStore"},
+    "supervisory_protocol.py": {"validate_details","canonical","digest","SupervisoryEndpoint"},
+}
+
+def runtime_source(path):
+    import ast
+    source=path.read_text(encoding="utf-8")
+    tree=ast.parse(source)
+    lines=source.splitlines(keepends=True)
+    names=set()
+    parts=[]
+    for node in tree.body:
+        if isinstance(node,(ast.FunctionDef,ast.AsyncFunctionDef,ast.ClassDef)):
+            if node.name not in RUNTIME_SYMBOLS[path.name]:
+                continue
+            names.add(node.name)
+        elif not isinstance(node,(ast.Import,ast.ImportFrom,ast.Assign,ast.AnnAssign,ast.Expr)):
+            continue
+        elif isinstance(node,ast.Expr) and not (isinstance(node.value,ast.Constant) and isinstance(node.value.value,str)):
+            raise ValueError("unexpected top-level runtime effect: "+path.name)
+        start=min([node.lineno]+[d.lineno for d in getattr(node,"decorator_list",[])])
+        part="".join(lines[start-1:node.end_lineno])
+        if path.name=="voice_intake.py" and part.startswith("STT ="):
+            part='STT = Path(os.environ["RYZ3N_LOCAL_STT_ROOT"]) if os.environ.get("RYZ3N_LOCAL_STT_ROOT") else Path("/nonexistent")\n'
+        parts.append(part.rstrip()+"\n")
+    if names!=RUNTIME_SYMBOLS[path.name]:
+        raise ValueError("runtime symbol inventory differs: "+path.name)
+    result="\n".join(parts)
+    compile(result,str(path),"exec")
+    return result
+
 def build(req):
     Draft202012Validator(load(STD/"ARC-FACTORY-CREATION-REQUEST-SCHEMA.json")).validate(req)
     ident=req.get("requested_arc_id")
@@ -74,15 +114,36 @@ def build(req):
       f"bridge/FROM_{upper}.md":"# Receipt\n\nNo live evidence.\n",
       "evidence/README.md":"# Evidence\n\nF0/F1 authority and source; F2 schema/integrity; F3 OMEGA/FACTORY/PRIME; F4 isolated gateway and recovery; F5 real Owner binding; F6 task evidence. Missing evidence UNPROVEN.\n"
     }
-    # Package generic runtime candidates, not instance-specific installers or private state.
     component_root=Path(__file__).resolve().parent
-    docs["runtime/runtime-components.json"]=load(component_root/"runtime-components.json")
-    docs["runtime/components/session_policy.py"]=(component_root/"runtime/components/session_policy.py").read_text(encoding="utf-8")
-    docs["runtime/components/mcp_connection.py"]=(component_root/"runtime/components/mcp_connection.py").read_text(encoding="utf-8")
-    docs["runtime/components/channel_identity.py"]=(component_root/"runtime/components/channel_identity.py").read_text(encoding="utf-8")
-    docs["runtime/components/message_receipt.py"]=(component_root/"runtime/components/message_receipt.py").read_text(encoding="utf-8")
-    docs["runtime/components/voice_intake.py"]=(component_root/"runtime/components/voice_intake.py").read_text(encoding="utf-8")
-    docs["runtime/components/video_intake.py"]=(component_root/"runtime/components/video_intake.py").read_text(encoding="utf-8")
+    inventory=load(component_root/"runtime-components.json")
+    docs["runtime/runtime-components.json"]=inventory
+    docs["runtime/components/__init__.py"]='"""Shared ARC runtime candidates; no provisioning on import."""\n'
+    for name in sorted(RUNTIME_SYMBOLS):
+        docs["runtime/components/"+name]=runtime_source(component_root/"runtime/components"/name)
+    profile=docs["runtime/profile-spec.json"]
+    profile["required_components"] += [c["id"] for c in inventory["components"] if c.get("default_install",True)]
+    profile["included_source_modules"]=sorted(RUNTIME_SYMBOLS)
+    profile["shared_host_prerequisites"]={
+        "hermes_revision":inventory["pinned_runtime"]["revision"],
+        "local_stt_root":"provisioner_supplied_absolute_path",
+        "local_stt_model":"base",
+        "local_stt_device":"cpu",
+        "media_binaries":["ffmpeg","ffprobe"],
+        "vision_route":"existing_eligible_nvidia_omni_or_reviewed_free_route",
+        "instance_credentials":"separate_protected_runtime_references_only"
+    }
+    profile["capability_defaults"]={
+        "receipt_and_typing":"admitted_transport",
+        "voice_intake":"local_offline",
+        "video_intake":"local_audio_plus_eligible_vision_on_demand",
+        "connections":"native_on_demand_per_principal",
+        "channel_continuity":"stable_verified_principal",
+        "prime_supervision":"required_authenticated_bidirectional",
+        "ryz3n_metered_spend_allowed":False,
+        "owner_funded_external_services":"explicit_owner_choice_own_billing_only"
+    }
+    profile["activation_evidence"]="pending_instance_specific_acceptance"
+    docs["runtime/README.md"] += "\nShared modules are source candidates, not an active gateway. Set RYZ3N_LOCAL_STT_ROOT to the pre-staged offline speech environment. Use the authenticated PRIME envelope for health, status, capacity, recovery and pinned canon reference. The native adapter, channel binding, queued media, connector isolation and bridge transport need integration and actual acceptance. Historical VIOLET installers are not packaged.\n"
     files={k:(dump(v) if isinstance(v,dict) else v).encode("utf-8") for k,v in docs.items()}
     files["runtime/runtime-source-manifest.json"]=dump({"arc_id":ident,"status":"source_contracts_only_adapter_pending","deployed":False,"files":{k:hashlib.sha256(v).hexdigest() for k,v in sorted(files.items())}}).encode("utf-8")
     return files
