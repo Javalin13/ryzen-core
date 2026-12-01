@@ -16,7 +16,7 @@
         "revision": "878f9dcd735e4d381628ca0b03a62d2d90b7d5c4",
         "path": "arc/evidence/native-20261130/violet-native-route.py"
       },
-      "required": "Pinned native gateway, isolated service identity and profile, trusted DM routing before cognition, persistent session, rollback. Generalize paths, actor roles and channel independently."
+      "required": "Pinned native gateway, isolated service identity and profile, trusted DM routing before cognition, persistent session, rollback. Generalize paths, actor roles and channel independently. Universal immediate message acknowledgement for authenticated admitted users: before model inference or long tool work, emit a short receipt in the user's language (for example, 'Bericht ontvangen — ik ga ermee aan de slag.'), then deliver the actual result separately. Prefer deterministic transport-layer acknowledgement with no extra model call; use native typing/progress signals where supported. A receipt is not proof of execution. Avoid duplicates, keep acknowledgement failure non-blocking, never respond to rejected or unauthorized traffic, and report actual task failure honestly. Preserve role/profile isolation and existing session continuity. Verify receipt latency, final delivery, failure and replay behavior on each transport. VIOLET Founder custom lane requires explicit implementation; no live change implied."
     },
     {
       "id": "authenticated_supervisory_transport",
