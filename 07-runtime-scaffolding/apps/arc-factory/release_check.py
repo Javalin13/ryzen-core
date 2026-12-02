@@ -175,6 +175,13 @@ def main():
         require(len(states)==6,"missing activation destination")
         with sqlite3.connect(p.path) as received:
             require(received.execute("SELECT COUNT(*) FROM received_activation_events").fetchone()[0]==3,"PRIME duplicate event stored")
+        restored=ActivationReports(state_root/"arc"/"restored.sqlite3")
+        try: restored.restore_confirmed_channel(event,prime_verified=True,founder_verified=False)
+        except PermissionError: pass
+        else: raise RuntimeError("unverified old delivery restored")
+        require(restored.restore_confirmed_channel(event,prime_verified=True,founder_verified=True)==event,"prior event restoration failed")
+        require(restored.restore_confirmed_channel(event,prime_verified=True,founder_verified=True)==event,"prior event restoration not idempotent")
+        require(restored.status()=={("channel_accepted","prime"):"sent",("channel_accepted","founder"):"sent"},"prior dual receipt would be replayed")
         uncertain=ActivationReports(state_root/"arc"/"uncertain.sqlite3")
         uncertain.record("channel_accepted")
         async def ambiguous(details): raise TimeoutError("unknown delivery")
