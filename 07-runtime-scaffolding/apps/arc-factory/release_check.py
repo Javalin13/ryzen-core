@@ -45,6 +45,7 @@ def main():
     flux=cfg["execution_flux"]
     require(flux["lux"]=="architecture_executable_solutions_independent_review_quality_assurance" and flux["prime"]=="authorized_execution_deployment_operations_verification_receipts" and flux["factory"]=="inherit_validated_reusable_improvements" and flux["founder"]=="vision_direction_authorization" and flux["handoff"]=="existing_to_prime_from_prime_bridge","execution flux role drift")
     require(all(flux.get(k) is True for k in ("pinned_executable_handoff_preferred","remote_receipt_verification_required","founder_manual_relay_only_when_unavoidable","privileged_review_governance_preserved","distinguish_source_test_and_deployment")),"execution flux contract drift")
+    require(flux["normal_founder_trigger"]=="Sync and consume." and flux["manual_copy_paste_requires_exhausted_authorized_alternatives"] is True,"Founder relay contract drift")
     host=cfg["host_operations"]
     require(host["default_executor"]=="prime" and all(host[k] is True for k in ("use_existing_authorized_host_routes_first","verify_effective_live_service_context","inaccessible_is_not_absent","founder_terminal_only_for_unavoidable_authorized_bootstrap","scoped_operator_execution_required")) and host["credential_values_and_private_payload_disclosure_allowed"] is False and host["unrestricted_root_shell_allowed"] is False,"PRIME-first scoped VPS operation contract drift")
     governance=host["privileged_change_governance"]

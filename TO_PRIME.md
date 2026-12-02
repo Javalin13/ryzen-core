@@ -1,5 +1,7 @@
 # FACTORY-PRIME-OPERATIONAL-20261201 — Founder closeout, existing shared baseline
 
+**Founder communication contract — reaffirmed 2026-12-02:** The normal Founder-to-PRIME relay is exactly `Sync and consume.` LUX publishes complete executable instructions, review decisions and pinned revisions to the existing bridge before asking the Founder to trigger synchronization. PRIME fetches and consumes the authoritative current directive, executes authorized work and publishes verified correlated results through FROM_PRIME.md. LUX checks the remote receipt directly. Do not ask the Founder to copy reports, code, diagnostics or lengthy directives between agents when the bridge or another authorized direct route can carry them. Manual copy-paste is an exception only after available authorized alternatives are exhausted; explain the actual blocker and give the single smallest necessary action. Preserve explicit Founder authorization and independent review for privileged changes; the sync trigger is not blanket approval. Continuous autonomous synchronization is not claimed until verified in production.
+
 **Immediate PRIME executable handoff (LUX-authored; run as PRIME, not Founder):** Use the exact pinned script below. No new design or manual Founder terminal step. This is a nonprivileged operation only; if it fails report the actual blocker. Do not copy secrets or local private state into Git. The source has been reviewed and committed, but not yet executed on the VPS.
 
 ```bash
