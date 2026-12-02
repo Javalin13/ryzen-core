@@ -184,3 +184,17 @@ Original PRIME checkout HEAD: `8cc40c81b3630900c244e5bb3b3115fb889ccbe6`
 Original ahead/behind: 3/37; dirty: True.
 
 Bridge synchronization only. No privileged execution, Owner delivery, or runtime acceptance claimed.
+
+
+## MASTER-EXECUTION-RECEIPT ccd58b59af0ef6530bdc0c5cec966cfb2bcef97d founder-probe-20261202T122952Z
+
+Consumed commit: ccd58b59af0ef6530bdc0c5cec966cfb2bcef97d
+Consumed TO_PRIME blob: 62cd07e2ed3f63fb8a5b44e2d972ee055bed7e94
+Disposition: AMBER
+Report SHA256: 87749a1eb3092e75b54ab8031054d1344bd8819b464d6879d59df1ac190ff669
+
+Founder-operated transport diagnostic.
+Executed under the PRIME Unix account.
+Canonical directive read and blob verification passed.
+This is not PRIME autonomous execution evidence.
+Hermes runtime integration remains unverified.
