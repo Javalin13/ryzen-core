@@ -23,6 +23,7 @@ FIELDS = frozenset({"version", "kind", "arc", "profile", "sender", "recipient",
                     "request_id", "operation", "issued_at", "expires_at",
                     "request_digest", "status", "mac"})
 MAX_TTL = 1800
+ACTIVATION_STAGES = ("channel_accepted", "two_way_confirmed", "first_task_completed")
 
 
 def validate_details(operation, details):
@@ -176,8 +177,9 @@ class SupervisoryEndpoint:
                 if previous and previous != [(event,stage)]:
                     raise ValueError("conflicting activation milestone")
                 if not previous:
-                    if stage == "two_way_confirmed" and not db.execute("SELECT 1 FROM received_activation_events WHERE stage=\x27channel_accepted\x27").fetchone():
-                        raise ValueError("first-send report required")
+                    prior = ACTIVATION_STAGES[:ACTIVATION_STAGES.index(stage)]
+                    if any(not db.execute("SELECT 1 FROM received_activation_events WHERE stage=?", (p,)).fetchone() for p in prior):
+                        raise ValueError("earlier activation report required")
                     db.execute("INSERT INTO received_activation_events VALUES(?,?)",(event,stage))
         return e["request_id"]
 
@@ -257,7 +259,7 @@ class ActivationReports:
     the existing background worker, outside the Owner conversation critical path.
     Call recover_interrupted only on exclusive worker startup after old worker stops.
     """
-    STAGES = ("channel_accepted", "two_way_confirmed")
+    STAGES = ACTIVATION_STAGES
     DESTINATIONS = ("prime", "founder")
 
     def __init__(self, state_path):
@@ -274,9 +276,9 @@ class ActivationReports:
             raise ValueError("invalid activation stage")
         with closing(sqlite3.connect(self.path, timeout=5)) as db, db:
             db.execute("BEGIN IMMEDIATE")
-            if stage == "two_way_confirmed" and not db.execute(
-                    "SELECT 1 FROM activation_outbox WHERE stage='channel_accepted'").fetchone():
-                raise ValueError("actual first send evidence required")
+            prior = self.STAGES[:self.STAGES.index(stage)]
+            if any(not db.execute("SELECT 1 FROM activation_outbox WHERE stage=?", (p,)).fetchone() for p in prior):
+                raise ValueError("earlier activation evidence required")
             rows = db.execute("SELECT event_id FROM activation_outbox WHERE stage=?", (stage,)).fetchall()
             if rows:
                 if len(rows) != 2 or len(set(rows)) != 1:
@@ -315,10 +317,9 @@ class ActivationReports:
                                      (stage,dest)).fetchone()
                     if not row or row[1] != "pending":
                         continue
-                    if stage == "two_way_confirmed":
-                        earlier = db.execute("SELECT state FROM activation_outbox WHERE stage='channel_accepted' AND destination=?", (dest,)).fetchone()
-                        if not earlier or earlier[0] != "sent":
-                            continue
+                    prior = self.STAGES[:self.STAGES.index(stage)]
+                    if any(db.execute("SELECT state FROM activation_outbox WHERE stage=? AND destination=?", (p,dest)).fetchone() != ("sent",) for p in prior):
+                        continue
                     db.execute("UPDATE activation_outbox SET state='sending' WHERE stage=? AND destination=?",(stage,dest))
                 state = "pending" if dest == "prime" else "uncertain"
                 try:
@@ -343,14 +344,16 @@ def activation_confirmation(arc, details):
     validate_activation_details(details)
     if details["stage"] == "channel_accepted":
         return arc.upper()+" — Owner message accepted by the channel. Awaiting genuine Owner follow-up."
-    return arc.upper()+" — Owner two-way communication confirmed."
+    if details["stage"] == "two_way_confirmed":
+        return arc.upper()+" — Owner two-way communication confirmed."
+    return arc.upper()+" — First authorized Owner task completed and verified."
 
 
 def validate_activation_details(details):
     if (not isinstance(details,dict) or set(details) != {"event_id","stage"}
             or not isinstance(details["event_id"],str)
             or not re.fullmatch(r"[0-9a-f]{32}",details["event_id"])
-            or details["stage"] not in ("channel_accepted","two_way_confirmed")):
+            or details["stage"] not in ACTIVATION_STAGES):
         raise ValueError("invalid activation evidence")
 
 
