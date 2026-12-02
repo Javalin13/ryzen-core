@@ -31,7 +31,7 @@ def render(v, fields):
 # Package reusable runtime definitions only, not historical privileged installers.
 RUNTIME_SYMBOLS = {
     "session_policy.py": {"requires_new_session"},
-    "channel_identity.py": {"identity","ChannelIdentity"},
+    "channel_identity.py": {"identity","ChannelIdentity","bind_verified_native_owner"},
     "mcp_connection.py": {"prepare_remote_entry","enable_native_hosted"},
     "message_receipt.py": {"receipt_language","acknowledge","typing_progress"},
     "voice_intake.py": {"worker_env","allowed","transcribe_bytes","transcribe_extracted_audio","transcribe"},
@@ -103,7 +103,7 @@ def build(req):
       "governance/COMMERCIAL-ENTITLEMENT.md":f"# Commercial entitlement\n\nDeclared tier: {tier}. Verify agreement externally. No autonomous billing, paid fallback or credit purchase.\n",
       "visual/ARC-VISUAL-IDENTITY.md":"# Visual identity\n\nForm unselected. No earned aura.\n",
       "visual/visual-identity.json":{"arc_id":ident,"founder_owner_approved":False,"current_asset_status":"unselected","maturity_aura":{"earned":False}},
-      "onboarding/FIRST-CONTACT.md":"# First contact\n\nPrivately establish or pre-authorize the exact intended Owner transport identity before delivering the ordinary ARC bot link. No separate activation link, pairing or enrollment ritual for ordinary delivery. An armed slot is not identity proof; never bind the first public sender. Close delivery only after persisted verified Owner admission and an actual Owner-aware reply. Unknown identities fail closed; exceptional secure association is separate from normal use. Keep Founder and Owner access distinct. No generic pairing prompt, ID/code relay or screenshots. Follow OWNER-DISCOVERY-AND-DESIRE.md from the first Owner conversation.\n",
+      "onboarding/FIRST-CONTACT.md":"# First contact\n\nPrivately establish or pre-authorize the exact intended Owner transport identity before delivering the ordinary ARC bot link. No separate activation link, pairing or enrollment ritual for ordinary delivery. An armed slot is not identity proof; never bind the first public sender. Close delivery only after persisted verified Owner admission and an actual Owner-aware reply. Unknown identities fail closed; exceptional secure association is separate from normal use. Keep Founder and Owner access distinct. No generic pairing prompt, ID/code relay or screenshots. Before link handover verify actual live admission and scoped operator authority. On first Owner contact deliver a natural reply and automatically report correlated non-private activation evidence to PRIME using the existing authenticated bridge. Follow OWNER-DISCOVERY-AND-DESIRE.md from the first Owner conversation.\n",
       "onboarding/OWNER-DISCOVERY-AND-DESIRE.md":(STD/"factory-template/OWNER-DISCOVERY-AND-DESIRE.template.md").read_text(encoding="utf-8"),
       "runtime/README.md":"# Runtime\n\nReuse verified shared Hermes adapter: identity, task store, onboarding, capacity telemetry, authenticated bridge, independent gateway. Load onboarding/OWNER-DISCOVERY-AND-DESIRE.md into the effective Owner runtime prompt. Adapter implementation and live tests are separate gates.\n",
       "runtime/profile-spec.json":{"arc_id":ident,"profile":ident,"model_route":"unassigned","gateway":"not_provisioned","required_components":["identity","task_store","onboarding","capacity_telemetry","bridge_consume"],"deployment_allowed":False},
@@ -126,7 +126,9 @@ def build(req):
     profile["model_route"]="capability_aware_free_only"
     profile["prime_routing_authority"]="Javalin13/prime-vps-migration/RUNTIME-MODEL-ROUTING.yaml"
     profile["operational_acceptance"]={
-        "mandatory_before_owner_delivery":["verified_owner_identity","direct_native_channel_access","persisted_owner_binding","actual_owner_reply_delivered","isolated_roles_and_state","native_conversation","durable_session","authenticated_prime_bridge","recovery"],
+        "mandatory_before_link_handover":["authorized_scoped_operator_execution","effective_native_admission_store_verified","verified_owner_identity","persisted_owner_binding_or_exact_preauthorization","native_gateway_ready","authenticated_prime_reporting_ready"],
+        "first_owner_contact":{"ordinary_link":True,"natural_reply_required":True,"report_to_prime_automatically":True,"correlated_durable_nonprivate_receipt":True,"retry_report_without_replaying_conversation":True,"human_receipt_separate_from_transport_acceptance":True},
+        "mandatory_before_owner_delivery":["verified_owner_identity","direct_native_channel_access","persisted_owner_binding","actual_owner_reply_delivered","correlated_prime_activation_receipt","isolated_roles_and_state","native_conversation","durable_session","authenticated_prime_bridge","recovery"],
         "on_demand_capabilities":["local_voice","video_vision","hosted_connectors","reviewed_mcp","additional_channel_association"],
         "on_demand_failure_does_not_block_chat":True,
         "unknown_billing_blocks_affected_external_call":True,

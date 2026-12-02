@@ -20,6 +20,50 @@ def identity(channel, actor):
     return channel, actor
 
 
+def bind_verified_native_owner(db, actor, founder, arc_id, profile):
+    """Trusted provisioner only: exact verified identities, already-open real native store.
+
+    The caller must independently verify authorization, effective installed adapter,
+    service identity, database path/ownership/mode and protected backup. Never call
+    from model tools, public ingress or an unverified request. No DB creation here.
+    """
+    for value in (actor, founder):
+        if not isinstance(value, str) or not re.fullmatch(r"[1-9][0-9]{0,19}", value):
+            raise ValueError("invalid transport identity")
+    if actor == founder:
+        raise PermissionError("Founder excluded from Owner admission")
+    for value in (arc_id, profile):
+        if not isinstance(value, str) or not re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,63}", value):
+            raise ValueError("invalid ARC/profile")
+    expected = ["slot", "actor", "founder", "expires", "arc_id", "profile", "state"]
+    if [r[1] for r in db.execute("PRAGMA table_info(enrollment)")] != expected:
+        raise ValueError("native admission schema mismatch")
+    query = ("SELECT 1 FROM enrollment WHERE slot=1 AND actor=? "
+             "AND founder=? AND arc_id=? AND profile=? AND state='bound'")
+    params = (actor, founder, arc_id, profile)
+    if db.in_transaction:
+        raise ValueError("unexpected existing transaction")
+    db.execute("BEGIN IMMEDIATE")
+    try:
+        count = db.execute("SELECT COUNT(*) FROM enrollment").fetchone()[0]
+        if count:
+            if count != 1 or not db.execute(query, params).fetchone():
+                raise PermissionError("conflicting or non-active enrollment")
+            result = "already_bound"
+        else:
+            db.execute("INSERT INTO enrollment(slot,actor,founder,expires,arc_id,profile,state) "
+                       "VALUES(1,?,?,?,?,?,'bound')",
+                       (actor, founder, int(time.time()), arc_id, profile))
+            result = "bound"
+        if not db.execute(query, params).fetchone():
+            raise RuntimeError("native binding verification failed")
+        db.commit()
+        return result
+    except BaseException:
+        db.rollback()
+        raise
+
+
 class ChannelIdentity:
     def __init__(self, db, clock=time.time):
         self.db, self.clock = db, clock

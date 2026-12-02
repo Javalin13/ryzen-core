@@ -42,6 +42,9 @@ def main():
     first=json.loads(files["FACTORY-BIRTH-MANIFEST.json"])["first_contact_activation"]
     require(first["separate_activation_link_required"] is False and first["verified_transport_identity_required"] is True and first["public_first_sender_binding_allowed"] is False and first["actual_owner_reply_required_for_delivery"] is True,"birth manifest delivery policy drift")
     require({"persisted_owner_binding","actual_owner_reply_delivered"}.issubset(cfg["operational_acceptance"]["mandatory_before_owner_delivery"]),"delivery evidence gate omitted")
+    acceptance=cfg["operational_acceptance"]
+    require({"authorized_scoped_operator_execution","effective_native_admission_store_verified","persisted_owner_binding_or_exact_preauthorization","authenticated_prime_reporting_ready"}.issubset(acceptance["mandatory_before_link_handover"]),"pre-link readiness gate omitted")
+    require(all(acceptance["first_owner_contact"].values()) and "correlated_prime_activation_receipt" in acceptance["mandatory_before_owner_delivery"],"automatic PRIME activation evidence omitted")
     from jsonschema.exceptions import ValidationError
     for flag,bad in (("separate_activation_link_required",True),("verified_transport_identity_required",False),("public_first_sender_binding_allowed",True)):
         bad_req={**req,"onboarding":{**req["onboarding"],flag:bad}}
@@ -64,7 +67,7 @@ def main():
             mod=importlib.import_module("components."+name[:-3])
             require(all(hasattr(mod,n) for n in RUNTIME_SYMBOLS[name]),"missing reusable symbol")
             require(not any(x.startswith("install") for x in vars(mod)),"instance installer leaked")
-        from components.channel_identity import ChannelIdentity
+        from components.channel_identity import ChannelIdentity, bind_verified_native_owner
         from components.supervisory_protocol import SupervisoryEndpoint
         from components.mcp_connection import enable_native_hosted
         from components.message_receipt import receipt_language
@@ -83,6 +86,19 @@ def main():
             require(reg.claim(("telegram","fixture-secondary"),invite),"verified alias failed")
             require(reg.resolve("telegram","fixture-secondary")==reg.resolve("telegram","fixture-owner"),"principal continuity lost")
             require(not reg.claim(("telegram","fixture-secondary"),invite),"replay accepted")
+        with sqlite3.connect(":memory:") as native:
+            native.execute("CREATE TABLE enrollment(slot INTEGER PRIMARY KEY CHECK(slot=1), actor TEXT NOT NULL, founder TEXT NOT NULL, expires INTEGER NOT NULL, arc_id TEXT NOT NULL, profile TEXT NOT NULL, state TEXT NOT NULL)")
+            require(bind_verified_native_owner(native,"101","202","fixture","fixture")=="bound","native initial binding failed")
+            require(bind_verified_native_owner(native,"101","202","fixture","fixture")=="already_bound","native binding not idempotent")
+            for actor,founder,profile in (("202","202","fixture"),("303","202","fixture"),("101","202","other")):
+                try: bind_verified_native_owner(native,actor,founder,"fixture",profile)
+                except PermissionError: pass
+                else: raise RuntimeError("conflicting native binding accepted")
+            require(native.execute("SELECT COUNT(*) FROM enrollment WHERE actor=\u0027101\u0027 AND state=\u0027bound\u0027").fetchone()[0]==1,"native binding changed")
+        with sqlite3.connect(":memory:") as wrong:
+            try: bind_verified_native_owner(wrong,"101","202","fixture","fixture")
+            except ValueError: pass
+            else: raise RuntimeError("wrong native schema accepted")
         state_root=root/"supervisory-state"
         state_root.mkdir(mode=0o700)
         for role in ("prime","arc"):
@@ -100,7 +116,7 @@ def main():
         require("connections" in chosen["platform_toolsets"]["telegram"] and "terminal" in chosen["agent"]["disabled_toolsets"],"connector scope changed")
         require(receipt_language(N(text="Bonjour comment allez vous",from_user=N(language_code="en")))=="fr","local receipt language failed")
         require(payload(bytes.fromhex("000000186674797069736f6d"),has_audio=False)["mm_processor_kwargs"]["use_audio_in_video"] is False,"video audio not disabled")
-    print("PASS: deterministic package, schema, manifest, shared imports, direct access defaults, identity continuity, signed PRIME exchange, replay, MCP scope and media request")
+    print("PASS: deterministic package, schema, manifest, shared imports, direct access defaults, identity continuity, native admission transaction, signed PRIME exchange, replay, MCP scope and media request")
     print("OFFLINE SOURCE ACCEPTANCE ONLY; live provisioning, billing and Owner authorization are separate.")
 
 if __name__=="__main__":
