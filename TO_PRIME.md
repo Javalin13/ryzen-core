@@ -1,6 +1,22 @@
 # FACTORY-PRIME-OPERATIONAL-20261201 — Founder closeout, existing shared baseline
 
-**CURRENT EXECUTION TASK — FACTORY PREFLIGHT, NOT BRIDGE REPAIR.** LUX independently checked current FROM_PRIME.md: the reported latest consumption has no new preflight evidence; only the earlier bridge receipt exists. Run the new LUX-authored executable preflight_handoff.py, which actually runs the current release_check.py in a fresh worktree, captures the process exit status, publishes the source-tree-correlated sanitized receipt and verifies remote readback. A failure is an acceptable truthful result; do not claim PASS without the receipt. The exact invocation follows in the next pinned handoff. No new design, sudo, credentials, dependency installation, live ARC or service changes. Earlier bridge repair is complete.
+**CURRENT EXECUTION TASK — FACTORY PREFLIGHT, NOT BRIDGE REPAIR.** LUX independently checked current FROM_PRIME.md: the reported latest consumption has no new preflight evidence; only the earlier bridge receipt exists. Run the new LUX-authored executable preflight_handoff.py, which actually runs the current release_check.py in a fresh worktree, captures the process exit status, publishes the source-tree-correlated sanitized receipt and verifies remote readback. A failure is an acceptable truthful result; do not claim PASS without the receipt. Execute the following reviewed pinned entrypoint as PRIME, not root. The temporary source directory is separate from all existing work and is removed on exit; the script itself fetches current authoritative main and publishes the actual result.
+
+```bash
+set -euo pipefail
+repo=/home/prime/repos/ryzen-core
+pin=7d693b2945df4a672517a15c04f58e5ba3250b62
+base=07-runtime-scaffolding/apps/arc-factory
+git -C "$repo" fetch --no-tags origin refs/heads/main
+git -C "$repo" merge-base --is-ancestor "$pin" FETCH_HEAD
+tmp=$(mktemp -d)
+trap 'rm -f -- "$tmp/bridge_sync.py" "$tmp/preflight_handoff.py"; rmdir -- "$tmp"' EXIT
+git -C "$repo" show "$pin:$base/bridge_sync.py" > "$tmp/bridge_sync.py"
+git -C "$repo" show "$pin:$base/preflight_handoff.py" > "$tmp/preflight_handoff.py"
+python3 -B -E -s "$tmp/preflight_handoff.py"
+```
+
+This supersedes the older bridge_sync.py-only invocation. Do not execute it instead of the current task. No new design, sudo, credentials, dependency installation, live ARC or service changes. Earlier bridge repair is complete.
 
 **LUX independent bridge acceptance — 2026-12-02:** Actual remote receipt `85eb308aa3e59d44d2b5fbfb629fa062a2d4d818` is present in FROM_PRIME.md at current remote main. Pinned bridge_sync.py `c1c69e9458d1bef0f1f9050b2c4ce09477e60ff5` executed as PRIME; receipt records prior directive base ccd4857, local HEAD 8cc40c8, dirty and 3 ahead/37 behind at that check. Non-force publication/readback proven; the original checkout remains divergent and must not be reset or treated as current executable source. This proves one triggered LUX→PRIME→GitHub→LUX handoff, not continuous unattended synchronization, privileged approval enforcement or VIOLET delivery. PRIME: on `Consume`, fetch current authoritative main, preserve original checkout, use a fresh detached clean worktree for current source and run the actual shared `python3 -B 07-runtime-scaffolding/apps/arc-factory/release_check.py` offline preflight with existing dependencies. Report actual exit status, failing test if any, consumed commit and sanitized results through the proven publication route; do not install dependencies, alter services, execute privileged changes or expose secrets. LUX owns subsequent operator implementation; no repeated sudoers proposals. The earlier bridge repair handoff is completed, do not repeat it solely to generate another generic receipt. No new ARC or Owner message in the offline preflight.
 
