@@ -162,11 +162,19 @@ def main():
         try: accept_activation_report(p,tampered)
         except ValueError: pass
         else: raise RuntimeError("tampered activation event accepted")
+        try: ledger.record("first_task_completed")
+        except ValueError: pass
+        else: raise RuntimeError("premature first task milestone accepted")
         ledger.record("two_way_confirmed")
         states=asyncio.run(ledger.drain(prime_send,founder_send))
         require(all(v=="sent" for v in states.values()),"dual activation closeout failed")
+        task=ledger.record("first_task_completed")
+        require(task==ledger.record("first_task_completed"),"first task milestone not idempotent")
+        states=asyncio.run(ledger.drain(prime_send,founder_send))
+        require(all(v=="sent" for v in states.values()),"first task dual reporting failed")
+        require(len(states)==6,"missing activation destination")
         with sqlite3.connect(p.path) as received:
-            require(received.execute("SELECT COUNT(*) FROM received_activation_events").fetchone()[0]==2,"PRIME duplicate event stored")
+            require(received.execute("SELECT COUNT(*) FROM received_activation_events").fetchone()[0]==3,"PRIME duplicate event stored")
         uncertain=ActivationReports(state_root/"arc"/"uncertain.sqlite3")
         uncertain.record("channel_accepted")
         async def ambiguous(details): raise TimeoutError("unknown delivery")
