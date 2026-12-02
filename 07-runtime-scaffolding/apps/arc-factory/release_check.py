@@ -70,7 +70,7 @@ def main():
             require(all(hasattr(mod,n) for n in RUNTIME_SYMBOLS[name]),"missing reusable symbol")
             require(not any(x.startswith("install") for x in vars(mod)),"instance installer leaked")
         from components.channel_identity import ChannelIdentity, bind_verified_native_owner
-        from components.supervisory_protocol import SupervisoryEndpoint
+        from components.supervisory_protocol import SupervisoryEndpoint, ActivationReports, activation_confirmation, send_activation_report, accept_activation_report
         from components.mcp_connection import enable_native_hosted
         from components.message_receipt import receipt_language
         from components.video_intake import payload
@@ -113,12 +113,52 @@ def main():
         try: a.accept_request(req)
         except ValueError: pass
         else: raise RuntimeError("PRIME replay accepted")
+        import asyncio
+        ledger=ActivationReports(state_root/"arc"/"activation.sqlite3")
+        try: ledger.record("two_way_confirmed")
+        except ValueError: pass
+        else: raise RuntimeError("premature two-way activation accepted")
+        event=ledger.record("channel_accepted")
+        require(event==ledger.record("channel_accepted"),"activation event not idempotent")
+        report={"event_id":event,"stage":"channel_accepted"}
+        try: p.new_request("activation_report",details=report)
+        except PermissionError: pass
+        else: raise RuntimeError("wrong activation report direction accepted")
+        try: a.new_request("activation_report",details={**report,"text":"private"})
+        except ValueError: pass
+        else: raise RuntimeError("private activation payload accepted")
+        def exchange(request): return accept_activation_report(p,request)
+        attempts=[]
+        async def prime_send(details):
+            attempts.append(("prime",details["stage"]))
+            return send_activation_report(a,details,exchange)
+        async def founder_send(details):
+            attempts.append(("founder",details["stage"]))
+            require("private" not in activation_confirmation("fixture",details),"private Founder payload")
+            return "not_sent" if attempts.count(("founder","channel_accepted"))==1 else "accepted"
+        states=asyncio.run(ledger.drain(prime_send,founder_send))
+        require(states[("channel_accepted","prime")]=="sent" and states[("channel_accepted","founder")]=="pending","independent report status failed")
+        states=asyncio.run(ledger.drain(prime_send,founder_send))
+        require(states[("channel_accepted","founder")]=="sent" and attempts.count(("prime","channel_accepted"))==1,"report retry duplicated successful route")
+        require(send_activation_report(a,report,exchange)=="accepted","same event retry rejected")
+        ledger.record("two_way_confirmed")
+        states=asyncio.run(ledger.drain(prime_send,founder_send))
+        require(all(v=="sent" for v in states.values()),"dual activation closeout failed")
+        with sqlite3.connect(p.path) as received:
+            require(received.execute("SELECT COUNT(*) FROM received_activation_events").fetchone()[0]==2,"PRIME duplicate event stored")
+        uncertain=ActivationReports(state_root/"arc"/"uncertain.sqlite3")
+        uncertain.record("channel_accepted")
+        async def ambiguous(details): raise TimeoutError("unknown delivery")
+        async def confirmed(details): return "accepted"
+        states=asyncio.run(uncertain.drain(confirmed,ambiguous))
+        require(states[("channel_accepted","founder")]=="uncertain","ambiguous Founder delivery retried blindly")
+        require(asyncio.run(uncertain.drain(confirmed,confirmed))[("channel_accepted","founder")]=="uncertain","uncertain notification replayed")
         config={"platform_toolsets":{"telegram":["todo","no_mcp"]},"agent":{"disabled_toolsets":["connections","terminal"]}}
         chosen=enable_native_hosted(config,"telegram")
         require("connections" in chosen["platform_toolsets"]["telegram"] and "terminal" in chosen["agent"]["disabled_toolsets"],"connector scope changed")
         require(receipt_language(N(text="Bonjour comment allez vous",from_user=N(language_code="en")))=="fr","local receipt language failed")
         require(payload(bytes.fromhex("000000186674797069736f6d"),has_audio=False)["mm_processor_kwargs"]["use_audio_in_video"] is False,"video audio not disabled")
-    print("PASS: deterministic package, schema, manifest, shared imports, direct access defaults, identity continuity, native admission transaction, signed PRIME exchange, replay, MCP scope and media request")
+    print("PASS: deterministic package, schema, manifest, shared imports, direct access defaults, identity continuity, native admission transaction, signed PRIME exchange, activation report dedupe and independent delivery, replay, MCP scope and media request")
     print("OFFLINE SOURCE ACCEPTANCE ONLY; live provisioning, billing and Owner authorization are separate.")
 
 if __name__=="__main__":

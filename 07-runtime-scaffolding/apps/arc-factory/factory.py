@@ -38,7 +38,7 @@ RUNTIME_SYMBOLS = {
     "video_intake.py": {"media","external_url","has_video","download_external","_duration","fragments","allowed",
                         "payload","audio_track","separate_tracks","infer","analyze"},
     "replay_store.py": {"ReplayStore"},
-    "supervisory_protocol.py": {"validate_details","canonical","digest","SupervisoryEndpoint"},
+    "supervisory_protocol.py": {"validate_details","canonical","digest","SupervisoryEndpoint","ActivationReports","validate_activation_details","activation_confirmation","send_activation_report","accept_activation_report"},
 }
 
 def runtime_source(path):
@@ -127,7 +127,7 @@ def build(req):
     profile["prime_routing_authority"]="Javalin13/prime-vps-migration/RUNTIME-MODEL-ROUTING.yaml"
     profile["operational_acceptance"]={
         "mandatory_before_link_handover":["authorized_scoped_operator_execution","effective_native_admission_store_verified","verified_owner_identity","persisted_owner_binding_or_exact_preauthorization","native_gateway_ready","authenticated_prime_reporting_ready","verified_founder_reporting_ready"],
-        "first_owner_contact":{"ordinary_link":True,"natural_reply_required":True,"report_to_prime_automatically":True,"report_to_founder_automatically":True,"independent_reporting_outcomes_required":True,"reporting_failure_does_not_block_owner_chat":True,"first_confirmed_two_way_milestone_required":True,"correlated_durable_nonprivate_receipt":True,"retry_report_without_replaying_conversation":True,"human_receipt_separate_from_transport_acceptance":True},
+        "first_owner_contact":{"ordinary_link":True,"natural_reply_required":True,"report_to_prime_automatically":True,"report_to_founder_automatically":True,"independent_reporting_outcomes_required":True,"reporting_failure_does_not_block_owner_chat":True,"first_confirmed_two_way_milestone_required":True,"correlated_durable_nonprivate_receipt":True,"retry_report_without_replaying_conversation":True,"human_receipt_separate_from_transport_acceptance":True,"signed_activation_event_required":True,"ambiguous_founder_send_requires_reconciliation":True},
         "mandatory_before_owner_delivery":["verified_owner_identity","direct_native_channel_access","persisted_owner_binding","actual_owner_reply_delivered","correlated_prime_activation_receipt","founder_activation_confirmation","actual_owner_followup_observed","isolated_roles_and_state","native_conversation","durable_session","authenticated_prime_bridge","recovery"],
         "on_demand_capabilities":["local_voice","video_vision","hosted_connectors","reviewed_mcp","additional_channel_association"],
         "on_demand_failure_does_not_block_chat":True,
@@ -162,6 +162,7 @@ def build(req):
         "ryz3n_metered_spend_allowed":False,
         "owner_funded_external_services":"explicit_owner_choice_own_billing_only"
     }
+    profile["activation_reporting_integration"]={"source":"runtime/components/supervisory_protocol.py","state":"native_hooks_and_bridge_transport_pending","required_hooks":["trusted_owner_send_success","verified_subsequent_owner_inbound","durable_report_worker","authenticated_arc_bridge_sender","authenticated_prime_bridge_receiver","verified_founder_send_result"],"activation_report_operation":"activation_report"}
     profile["activation_evidence"]="pending_instance_specific_acceptance"
     docs["runtime/README.md"] += "\nShared modules are source candidates, not an active gateway. Set RYZ3N_LOCAL_STT_ROOT to the pre-staged offline speech environment. Use the authenticated PRIME envelope for health, status, capacity, recovery and pinned canon reference. The native adapter, channel binding, queued media, connector isolation and bridge transport need integration and actual acceptance. Historical VIOLET installers are not packaged.\n"
     files={k:(dump(v) if isinstance(v,dict) else v).encode("utf-8") for k,v in docs.items()}
