@@ -35,6 +35,13 @@ def main():
     require(manifest["files"]=={k:hashlib.sha256(v).hexdigest() for k,v in files.items()
         if k!="runtime/runtime-source-manifest.json"},"manifest hash mismatch")
     cfg=json.loads(files["runtime/profile-spec.json"])
+    briefing=files["runtime/ARC-ECOSYSTEM-BRIEFING.md"].decode()
+    orientation=cfg["ecosystem_briefing"]
+    require(orientation["required_in_effective_runtime_context"] is True and orientation["runtime_load_verified"] is False and orientation["live_cross_arc_exchange_verified"] is False and orientation["cross_arc_private_state_access"] is False,"ecosystem briefing policy drift")
+    require(set(orientation["roles"])=={"owner","founder"} and orientation["path"]=="runtime/ARC-ECOSYSTEM-BRIEFING.md","role briefing inheritance missing")
+    for term in ("Creator → RYZ3N → ARCs → Brains → Agents → Execution","BRAIN STEWARD","correlation_id","explicit scoped integration contract","Normal Brain communication does not traverse","never share private conversations"):
+        require(term in briefing,"missing canonical ecosystem invariant: "+term)
+    require("ARC-ECOSYSTEM-BRIEFING.md" in files["runtime/README.md"].decode(),"effective briefing loading requirement missing")
     defaults=cfg["capability_defaults"]
     require(not defaults["ryz3n_metered_spend_allowed"] and not defaults["separate_pairing_link_on_normal_access"],"wrong access/cost defaults")
     require(defaults["owner_funded_external_services"]=="explicit_owner_choice_own_billing_only","wrong payer policy")
