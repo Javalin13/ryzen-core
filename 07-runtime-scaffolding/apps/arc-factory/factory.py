@@ -30,7 +30,7 @@ def render(v, fields):
 
 # Package reusable runtime definitions only, not historical privileged installers.
 RUNTIME_SYMBOLS = {
-    "session_policy.py": {"requires_new_session"},
+    "session_policy.py": {"requires_new_session","request_prompt_refresh"},
     "channel_identity.py": {"identity","ChannelIdentity","bind_verified_native_owner"},
     "mcp_connection.py": {"prepare_remote_entry","enable_native_hosted"},
     "message_receipt.py": {"receipt_language","acknowledge","typing_progress"},
@@ -136,6 +136,8 @@ def build(req):
         "activation_evidence_required":True
     }
     profile["ecosystem_briefing"]={"path":"runtime/ARC-ECOSYSTEM-BRIEFING.md","required_in_effective_runtime_context":True,"roles":["owner","founder"],"runtime_load_verified":False,"cross_arc_private_state_access":False,"specialist_exchange":"existing_bounded_interconnect_and_prime_brain_steward","live_cross_arc_exchange_verified":False}
+    profile["ecosystem_briefing"]["update_policy"]={"native_refresh":"sessions refresh-prompts","after_validated_content_change":True,"retain_conversation_history":True,"no_gateway_restart_required":True,"next_turn_verification_required":True,"runtime_refresh_integration_verified":False}
+    docs["runtime/README.md"] += "\nAfter an authorized briefing update, verify exact installed bytes and request native profile-local prompt refresh via components/session_policy.py under the existing service identity. Use separately authorized role profiles; retain history, do not restart or clear sessions. A scheduled refresh is not proof of next-turn alignment. No-op when content has not changed.\n"
     docs["runtime/README.md"] += "\nLoad ARC-ECOSYSTEM-BRIEFING.md additively into each effective ARC role context before release; preserve persona and role isolation. Verify effective loading and do not claim unbuilt cross-ARC tools.\n"
     profile["included_source_modules"]=sorted(RUNTIME_SYMBOLS)
     profile["shared_host_prerequisites"]={

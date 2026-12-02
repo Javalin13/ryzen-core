@@ -42,6 +42,8 @@ def main():
     for term in ("Creator → RYZ3N → ARCs → Brains → Agents → Execution","BRAIN STEWARD","correlation_id","explicit scoped integration contract","Normal Brain communication does not traverse","never share private conversations","Serve the verified Owner directly, not through the Founder","without separate Founder approval for every Brain","PRIME is not a mandatory intermediary for every task"):
         require(term in briefing,"missing canonical ecosystem invariant: "+term)
     require("ARC-ECOSYSTEM-BRIEFING.md" in files["runtime/README.md"].decode(),"effective briefing loading requirement missing")
+    refresh=orientation["update_policy"]
+    require(refresh["native_refresh"]=="sessions refresh-prompts" and all(refresh[k] is True for k in ("after_validated_content_change","retain_conversation_history","no_gateway_restart_required","next_turn_verification_required")) and refresh["runtime_refresh_integration_verified"] is False,"native refresh policy drift")
     defaults=cfg["capability_defaults"]
     require(not defaults["ryz3n_metered_spend_allowed"] and not defaults["separate_pairing_link_on_normal_access"],"wrong access/cost defaults")
     require(defaults["owner_funded_external_services"]=="explicit_owner_choice_own_billing_only","wrong payer policy")
@@ -88,6 +90,25 @@ def main():
             mod=importlib.import_module("components."+name[:-3])
             require(all(hasattr(mod,n) for n in RUNTIME_SYMBOLS[name]),"missing reusable symbol")
             require(not any(x.startswith("install") for x in vars(mod)),"instance installer leaked")
+        from components.session_policy import request_prompt_refresh
+        from types import SimpleNamespace
+        fixture_home=root/"refresh-profile"
+        fixture_home.mkdir()
+        fixture_cli=root/"hermes"
+        fixture_cli.write_text("fixture, never executed")
+        calls=[]
+        def fake_refresh(args, **kw):
+            calls.append((args,kw))
+            return SimpleNamespace(returncode=0)
+        require(request_prompt_refresh(fixture_cli,fixture_home,previous_digest="a"*64,approved_digest="a"*64,runner=fake_refresh)=="unchanged" and not calls,"unchanged refresh invoked")
+        if os.geteuid()!=0:
+            require(request_prompt_refresh(fixture_cli,fixture_home,previous_digest="a"*64,approved_digest="b"*64,runner=fake_refresh)=="refresh_requested","refresh not requested")
+            require(calls[0][0]==[str(fixture_cli),"sessions","refresh-prompts"] and calls[0][1]["env"]["HERMES_HOME"]==str(fixture_home),"wrong refresh scope")
+            require(request_prompt_refresh(fixture_cli,fixture_home,previous_digest="a"*64,approved_digest="b"*64,runner=lambda *a,**k:SimpleNamespace(returncode=1))=="blocked","refresh failure not reported")
+        else:
+            try: request_prompt_refresh(fixture_cli,fixture_home,previous_digest="a"*64,approved_digest="b"*64,runner=fake_refresh)
+            except PermissionError: pass
+            else: raise RuntimeError("root refresh accepted")
         from components.channel_identity import ChannelIdentity, bind_verified_native_owner
         from components.supervisory_protocol import SupervisoryEndpoint, ActivationReports, activation_confirmation, send_activation_report, accept_activation_report
         from components.mcp_connection import enable_native_hosted
