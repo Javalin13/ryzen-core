@@ -232,3 +232,26 @@ Original checkout HEAD: 9400a5cc2f9e6998455aac060a08c860703f2bc5 (preserved).
 Both canonical documents read and their exact Git object hashes verified.
 Disposition: matched current alignment checkpoint.
 No model turn, historical directive replay, VIOLET change, or new privilege. General agent dispatch and continuous autonomous anti-drift enforcement are not yet proven.
+
+
+## MASTER-EXECUTION-RECEIPT 2c3abc764ab6cf277ae2e1387d7c070716261fa6 violet-todo-continuity-20261202-operator-recovery
+
+Consumed commit: 2c3abc764ab6cf277ae2e1387d7c070716261fa6
+Consumed TO_PRIME blob: 16ee54fc9fc67f13bc8379ad031f93e6f7e30fc0
+Disposition: BLOCKED
+Report SHA256: 9af8e45c3c71d33f416123a4f61c24f0d6b228b04f16bc035c23d5f4707ff9ab
+
+VIOLET-TODO-CONTINUITY-20261202
+
+Operator-mediated recovery of PRIME's missing remote receipt.
+Actual local execution commit: 0405fc3b40651263f3f7c31aa598d2420442c1f1
+Local commit and parent verified.
+Changed path: FROM_PRIME.md only.
+
+PRIME reported that the required profile diagnostic access
+was unavailable under its existing authorization.
+Task diagnosis remains blocked.
+No task persistence correction has been verified.
+
+This recovery does not establish autonomous PRIME publication.
+Existing checkout, permissions and privacy boundaries preserved.
