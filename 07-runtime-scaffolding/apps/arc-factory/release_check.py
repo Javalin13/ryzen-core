@@ -43,8 +43,10 @@ def main():
     require(first["separate_activation_link_required"] is False and first["verified_transport_identity_required"] is True and first["public_first_sender_binding_allowed"] is False and first["actual_owner_reply_required_for_delivery"] is True,"birth manifest delivery policy drift")
     require({"persisted_owner_binding","actual_owner_reply_delivered"}.issubset(cfg["operational_acceptance"]["mandatory_before_owner_delivery"]),"delivery evidence gate omitted")
     acceptance=cfg["operational_acceptance"]
-    require({"authorized_scoped_operator_execution","effective_native_admission_store_verified","persisted_owner_binding_or_exact_preauthorization","authenticated_prime_reporting_ready"}.issubset(acceptance["mandatory_before_link_handover"]),"pre-link readiness gate omitted")
-    require(all(acceptance["first_owner_contact"].values()) and "correlated_prime_activation_receipt" in acceptance["mandatory_before_owner_delivery"],"automatic PRIME activation evidence omitted")
+    require({"authorized_scoped_operator_execution","effective_native_admission_store_verified","persisted_owner_binding_or_exact_preauthorization","authenticated_prime_reporting_ready","verified_founder_reporting_ready"}.issubset(acceptance["mandatory_before_link_handover"]),"pre-link readiness gate omitted")
+    first_contact=acceptance["first_owner_contact"]
+    require(all(first_contact.values()) and all(first_contact.get(k) is True for k in ("report_to_prime_automatically","report_to_founder_automatically","independent_reporting_outcomes_required","reporting_failure_does_not_block_owner_chat","first_confirmed_two_way_milestone_required","retry_report_without_replaying_conversation","human_receipt_separate_from_transport_acceptance")),"dual activation reporting contract omitted")
+    require({"correlated_prime_activation_receipt","founder_activation_confirmation","actual_owner_followup_observed"}.issubset(acceptance["mandatory_before_owner_delivery"]),"dual activation closeout evidence omitted")
     from jsonschema.exceptions import ValidationError
     for flag,bad in (("separate_activation_link_required",True),("verified_transport_identity_required",False),("public_first_sender_binding_allowed",True)):
         bad_req={**req,"onboarding":{**req["onboarding"],flag:bad}}
