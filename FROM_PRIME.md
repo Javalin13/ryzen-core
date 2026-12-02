@@ -198,3 +198,20 @@ Executed under the PRIME Unix account.
 Canonical directive read and blob verification passed.
 This is not PRIME autonomous execution evidence.
 Hermes runtime integration remains unverified.
+
+
+## MASTER-EXECUTION-RECEIPT ea00cc282cdaa0243b85f9bdfd5a71fb19ce859b native-consume-5c32deef10634974824c81a3d93c1887
+
+Consumed commit: ea00cc282cdaa0243b85f9bdfd5a71fb19ce859b
+Consumed TO_PRIME blob: 16ee54fc9fc67f13bc8379ad031f93e6f7e30fc0
+Disposition: AMBER
+Report SHA256: cb21f83e1df11626ed8c8d099e164fcb0ff025d2838fb8df6d3d44151dc02a7f
+
+Native authenticated consume alignment diagnostic (fixed non-model operation).
+Actual remote base: ea00cc282cdaa0243b85f9bdfd5a71fb19ce859b
+Actual TO_PRIME blob: 16ee54fc9fc67f13bc8379ad031f93e6f7e30fc0
+Actual FROM_PRIME blob: 79908ed49b12a62326ce75d733b5dd8273750a5e
+Original checkout HEAD: 9400a5cc2f9e6998455aac060a08c860703f2bc5 (preserved).
+Both canonical documents read and their exact Git object hashes verified.
+Disposition: matched current alignment checkpoint.
+No model turn, historical directive replay, VIOLET change, or new privilege. General agent dispatch and continuous autonomous anti-drift enforcement are not yet proven.
