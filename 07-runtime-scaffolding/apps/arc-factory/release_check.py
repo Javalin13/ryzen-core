@@ -141,6 +141,15 @@ def main():
         states=asyncio.run(ledger.drain(prime_send,founder_send))
         require(states[("channel_accepted","founder")]=="sent" and attempts.count(("prime","channel_accepted"))==1,"report retry duplicated successful route")
         require(send_activation_report(a,report,exchange)=="accepted","same event retry rejected")
+        conflicting={**report,"event_id":"f"*32 if event!="f"*32 else "e"*32}
+        try: send_activation_report(a,conflicting,exchange)
+        except ValueError: pass
+        else: raise RuntimeError("conflicting activation milestone accepted")
+        tampered=a.new_request("activation_report",details=report)
+        tampered["details"]={"event_id":event,"stage":"two_way_confirmed"}
+        try: accept_activation_report(p,tampered)
+        except ValueError: pass
+        else: raise RuntimeError("tampered activation event accepted")
         ledger.record("two_way_confirmed")
         states=asyncio.run(ledger.drain(prime_send,founder_send))
         require(all(v=="sent" for v in states.values()),"dual activation closeout failed")
@@ -153,6 +162,12 @@ def main():
         states=asyncio.run(uncertain.drain(confirmed,ambiguous))
         require(states[("channel_accepted","founder")]=="uncertain","ambiguous Founder delivery retried blindly")
         require(asyncio.run(uncertain.drain(confirmed,confirmed))[("channel_accepted","founder")]=="uncertain","uncertain notification replayed")
+        interrupted=ActivationReports(state_root/"arc"/"interrupted.sqlite3")
+        interrupted.record("channel_accepted")
+        with sqlite3.connect(interrupted.path) as recovery_db:
+            recovery_db.execute("UPDATE activation_outbox SET state=\x27sending\x27")
+        interrupted.recover_interrupted()
+        require(interrupted.status()=={("channel_accepted","prime"):"pending",("channel_accepted","founder"):"uncertain"},"crash recovery unsafe")
         config={"platform_toolsets":{"telegram":["todo","no_mcp"]},"agent":{"disabled_toolsets":["connections","terminal"]}}
         chosen=enable_native_hosted(config,"telegram")
         require("connections" in chosen["platform_toolsets"]["telegram"] and "terminal" in chosen["agent"]["disabled_toolsets"],"connector scope changed")

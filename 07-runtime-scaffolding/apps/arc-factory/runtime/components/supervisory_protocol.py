@@ -270,7 +270,7 @@ class ActivationReports:
 
     def record(self, stage):
         """Trusted post-send/follow-up hook. Not a tool exposed to the model."""
-        if stage not in self.STAGES:
+        if not isinstance(stage,str) or stage not in self.STAGES:
             raise ValueError("invalid activation stage")
         with closing(sqlite3.connect(self.path, timeout=5)) as db, db:
             db.execute("BEGIN IMMEDIATE")
@@ -320,7 +320,7 @@ class ActivationReports:
                         if not earlier or earlier[0] != "sent":
                             continue
                     db.execute("UPDATE activation_outbox SET state='sending' WHERE stage=? AND destination=?",(stage,dest))
-                state = "uncertain"
+                state = "pending" if dest == "prime" else "uncertain"
                 try:
                     result = await asyncio.wait_for(callback({"event_id":row[0],"stage":stage}),timeout=timeout)
                     if result == "accepted":
