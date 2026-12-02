@@ -57,6 +57,11 @@ def main():
     require(flux["normal_founder_triggers"]=={"lux":"Sync","prime":"Consume","arc":"Consume"} and flux["manual_copy_paste_requires_exhausted_authorized_alternatives"] is True,"Founder relay contract drift")
     require(flux["full_operational_report_via_bridge_required"] is True and flux["founder_report_relay_allowed"] is False,"full bridge reporting contract drift")
     require(all(flux.get(k) is True for k in ("founder_telegram_status_required","report_every_cycle_including_noop_or_failure","fetch_authoritative_directive_every_consume")),"dual reporting and fresh consumption contract drift")
+    callwords=flux["callword_protocol"]
+    require((callwords["execution_trigger"],callwords["review_trigger"],callwords["publication_failure_signal"])==("consume","sync","BLOCKED"),"callword protocol drift")
+    require(all(callwords[k] is True for k in ("case_insensitive_exact","normal_directives_via_canonical_bridge","sync_requires_verified_remote_receipt","diagnostic_only_consume_is_not_general_dispatch")),"callword evidence or routing drift")
+    require(all(callwords[k] is False for k in ("founder_long_instruction_required","founder_progress_relay_required","typing_or_progress_is_execution_evidence","live_general_dispatch_verified")),"manual relay or unverified live dispatch claimed")
+    require("Normal Founder callwords (case insensitive): consume" in files["bridge/BRIDGE-ROUTING.md"].decode(),"callword inheritance missing")
     host=cfg["host_operations"]
     require(host["default_executor"]=="prime" and all(host[k] is True for k in ("use_existing_authorized_host_routes_first","verify_effective_live_service_context","inaccessible_is_not_absent","founder_terminal_only_for_unavoidable_authorized_bootstrap","scoped_operator_execution_required")) and host["credential_values_and_private_payload_disclosure_allowed"] is False and host["unrestricted_root_shell_allowed"] is False,"PRIME-first scoped VPS operation contract drift")
     governance=host["privileged_change_governance"]
