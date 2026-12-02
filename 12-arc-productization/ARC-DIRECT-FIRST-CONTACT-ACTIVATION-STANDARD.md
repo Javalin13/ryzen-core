@@ -4,6 +4,12 @@ Status: **CANONICAL — Founder directive 2026-09-12**
 
 Related canonical role standard: `ARC-ROLE-TAXONOMY-AND-ENTITLEMENT-LIMIT-MESSAGING-STANDARD.md`
 
+## Current Founder clarification — 2026-12-02
+
+For all new ARC deliveries and normal access, the Owner receives only the ordinary ARC channel link. Before delivery, the trusted provisioner must privately establish or pre-authorize the exact intended Owner transport identity using independently verified protected evidence. **Eligible** in the existing `armed_first_eligible_inbound_auto_bind` contract means specifically verified and authorized for that Owner slot, not merely the first non-Founder or first public sender. An armed slot, timestamp, display name, message text or public link alone is not proof of identity. Unknown or ambiguous senders fail closed. No separate activation/deep-link invitation, pairing code, screenshot, manual ID entry or enrollment ritual is required for ordinary delivery. Existing verified bindings and same-account access across devices remain intact. Exceptional account association or recovery is separate and must use existing trusted authorization; when no verified association exists, escalate the minimum necessary private verification rather than weakening admission. No secrets or transport identifiers in Git.
+
+F5 delivery closes only after verified persisted Owner admission AND an actual delivered Owner-aware reply through the ordinary channel; a healthy process, metadata edit, or Founder-only conversation is insufficient. Verify unknown-sender denial and Founder exclusion. Preserve earlier records and lifecycle meaning; this clarification governs interpretation of every historical 'first eligible' and one-click reference below.
+
 ## 1. Purpose
 
 ARCs must be directly usable by the intended Owner on the **first real contact**. The human onboarding flow must not depend on screenshots, pairing-code relays, candidate IDs, PIDs, manual chat-ID handling, or Founder copy-paste approval steps.

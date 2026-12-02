@@ -38,6 +38,19 @@ def main():
     defaults=cfg["capability_defaults"]
     require(not defaults["ryz3n_metered_spend_allowed"] and not defaults["separate_pairing_link_on_normal_access"],"wrong access/cost defaults")
     require(defaults["owner_funded_external_services"]=="explicit_owner_choice_own_billing_only","wrong payer policy")
+    require(defaults["separate_activation_link_required"] is False and defaults["verified_transport_identity_required"] is True and defaults["public_first_sender_binding_allowed"] is False,"unsafe or frictional delivery policy")
+    first=json.loads(files["FACTORY-BIRTH-MANIFEST.json"])["first_contact_activation"]
+    require(first["separate_activation_link_required"] is False and first["verified_transport_identity_required"] is True and first["public_first_sender_binding_allowed"] is False and first["actual_owner_reply_required_for_delivery"] is True,"birth manifest delivery policy drift")
+    require({"persisted_owner_binding","actual_owner_reply_delivered"}.issubset(cfg["operational_acceptance"]["mandatory_before_owner_delivery"]),"delivery evidence gate omitted")
+    from jsonschema.exceptions import ValidationError
+    for flag,bad in (("separate_activation_link_required",True),("verified_transport_identity_required",False),("public_first_sender_binding_allowed",True)):
+        bad_req={**req,"onboarding":{**req["onboarding"],flag:bad}}
+        try:
+            build(bad_req)
+        except ValidationError:
+            pass
+        else:
+            raise RuntimeError("contradictory onboarding accepted: "+flag)
     require("seamless_owner_handoff" in cfg["required_components"],"continuity omitted")
     require("authenticated_supervisory_transport" in cfg["required_components"],"PRIME omitted")
     require(cfg["deployment_allowed"] is False,"unverified deployment")
@@ -62,6 +75,9 @@ def main():
             reg=ChannelIdentity(db)
             reg.seed("telegram","fixture-owner","p-owner","owner")
             reg.seed("telegram","fixture-founder","p-founder","founder")
+            require(reg.resolve("telegram","fixture-owner")==("p-owner","owner"),"ordinary verified Owner access requires invitation")
+            require(reg.resolve("telegram","fixture-founder")==("p-founder","founder"),"Founder role drift")
+            require(reg.resolve("telegram","fixture-unknown") is None,"unknown public sender admitted")
             invite=reg.issue(("telegram","fixture-owner"),("telegram","fixture-secondary"))
             require(not reg.claim(("telegram","fixture-other"),invite),"wrong actor accepted")
             require(reg.claim(("telegram","fixture-secondary"),invite),"verified alias failed")

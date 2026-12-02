@@ -97,6 +97,10 @@
       ],
       "properties": {
         "mode":{"const":"armed_first_eligible_inbound_auto_bind"},
+        "separate_activation_link_required":{"const":false},
+        "verified_transport_identity_required":{"const":true},
+        "public_first_sender_binding_allowed":{"const":false},
+        "actual_owner_reply_required_for_delivery":{"const":true},
         "target_role":{"type":"string","minLength":1},
         "status":{"enum":["pre_runtime","armed","consumed","closed"]},
         "manual_pairing_code_required":{"const":false},

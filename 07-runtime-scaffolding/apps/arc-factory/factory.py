@@ -103,7 +103,7 @@ def build(req):
       "governance/COMMERCIAL-ENTITLEMENT.md":f"# Commercial entitlement\n\nDeclared tier: {tier}. Verify agreement externally. No autonomous billing, paid fallback or credit purchase.\n",
       "visual/ARC-VISUAL-IDENTITY.md":"# Visual identity\n\nForm unselected. No earned aura.\n",
       "visual/visual-identity.json":{"arc_id":ident,"founder_owner_approved":False,"current_asset_status":"unselected","maturity_aura":{"earned":False}},
-      "onboarding/FIRST-CONTACT.md":"# First contact\n\nPrivately establish the intended Owner's verified channel access before delivery. Use the existing ordinary ARC bot link for direct conversation; no separate pairing link or repeated enrollment for an admitted identity. Unknown identities fail closed; exceptional secure association is separate from normal use. Keep Founder and Owner access distinct. No generic pairing prompt, ID/code relay or screenshots. Follow OWNER-DISCOVERY-AND-DESIRE.md from the first Owner conversation.\n",
+      "onboarding/FIRST-CONTACT.md":"# First contact\n\nPrivately establish or pre-authorize the exact intended Owner transport identity before delivering the ordinary ARC bot link. No separate activation link, pairing or enrollment ritual for ordinary delivery. An armed slot is not identity proof; never bind the first public sender. Close delivery only after persisted verified Owner admission and an actual Owner-aware reply. Unknown identities fail closed; exceptional secure association is separate from normal use. Keep Founder and Owner access distinct. No generic pairing prompt, ID/code relay or screenshots. Follow OWNER-DISCOVERY-AND-DESIRE.md from the first Owner conversation.\n",
       "onboarding/OWNER-DISCOVERY-AND-DESIRE.md":(STD/"factory-template/OWNER-DISCOVERY-AND-DESIRE.template.md").read_text(encoding="utf-8"),
       "runtime/README.md":"# Runtime\n\nReuse verified shared Hermes adapter: identity, task store, onboarding, capacity telemetry, authenticated bridge, independent gateway. Load onboarding/OWNER-DISCOVERY-AND-DESIRE.md into the effective Owner runtime prompt. Adapter implementation and live tests are separate gates.\n",
       "runtime/profile-spec.json":{"arc_id":ident,"profile":ident,"model_route":"unassigned","gateway":"not_provisioned","required_components":["identity","task_store","onboarding","capacity_telemetry","bridge_consume"],"deployment_allowed":False},
@@ -126,7 +126,7 @@ def build(req):
     profile["model_route"]="capability_aware_free_only"
     profile["prime_routing_authority"]="Javalin13/prime-vps-migration/RUNTIME-MODEL-ROUTING.yaml"
     profile["operational_acceptance"]={
-        "mandatory_before_owner_delivery":["verified_owner_identity","direct_native_channel_access","isolated_roles_and_state","native_conversation","durable_session","authenticated_prime_bridge","recovery"],
+        "mandatory_before_owner_delivery":["verified_owner_identity","direct_native_channel_access","persisted_owner_binding","actual_owner_reply_delivered","isolated_roles_and_state","native_conversation","durable_session","authenticated_prime_bridge","recovery"],
         "on_demand_capabilities":["local_voice","video_vision","hosted_connectors","reviewed_mcp","additional_channel_association"],
         "on_demand_failure_does_not_block_chat":True,
         "unknown_billing_blocks_affected_external_call":True,
@@ -151,6 +151,9 @@ def build(req):
         "same_account_new_device":"transparent_no_reenrollment",
         "normal_channel_entry":"existing_public_bot_link_direct_conversation_for_admitted_identity",
         "separate_pairing_link_on_normal_access":False,
+        "separate_activation_link_required":False,
+        "verified_transport_identity_required":True,
+        "public_first_sender_binding_allowed":False,
         "additional_account_link":"verified_identity_association_only_when_needed_outside_normal_access",
         "arc_chat_credential_or_security_question_prompt":False,
         "prime_supervision":"required_authenticated_bidirectional",

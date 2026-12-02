@@ -112,6 +112,10 @@
   },
   "first_contact_activation": {
     "mode": "armed_first_eligible_inbound_auto_bind",
+    "separate_activation_link_required": false,
+    "verified_transport_identity_required": true,
+    "public_first_sender_binding_allowed": false,
+    "actual_owner_reply_required_for_delivery": true,
     "target_role": "owner",
     "status": "pre_runtime",
     "manual_pairing_code_required": false,
