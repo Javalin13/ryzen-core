@@ -255,3 +255,20 @@ No task persistence correction has been verified.
 
 This recovery does not establish autonomous PRIME publication.
 Existing checkout, permissions and privacy boundaries preserved.
+
+
+## MASTER-EXECUTION-RECEIPT 6a274d6fa3510cfa309201febd27111197ffc9ba native-consume-ef20164635c6449dba3ddf26d3e2afbf
+
+Consumed commit: 6a274d6fa3510cfa309201febd27111197ffc9ba
+Consumed TO_PRIME blob: 16ee54fc9fc67f13bc8379ad031f93e6f7e30fc0
+Disposition: AMBER
+Report SHA256: 38fe84e46d05ec7e616567a356245f8ee93b0ce6b69e1a2ace5ad8c75ad021cc
+
+Native authenticated consume alignment diagnostic (fixed non-model operation).
+Actual remote base: 6a274d6fa3510cfa309201febd27111197ffc9ba
+Actual TO_PRIME blob: 16ee54fc9fc67f13bc8379ad031f93e6f7e30fc0
+Actual FROM_PRIME blob: c1dfe09f21c41b27bdf4e368ead737197d21ccb9
+Original checkout HEAD: 0405fc3b40651263f3f7c31aa598d2420442c1f1 (preserved).
+Both canonical documents read and their exact Git object hashes verified.
+Disposition: matched current alignment checkpoint.
+No model turn, historical directive replay, VIOLET change, or new privilege. General agent dispatch and continuous autonomous anti-drift enforcement are not yet proven.
