@@ -165,11 +165,17 @@ def main():
         try: ledger.record("first_task_completed")
         except ValueError: pass
         else: raise RuntimeError("premature first task milestone accepted")
-        ledger.record("two_way_confirmed")
+        try: ledger.record("two_way_confirmed")
+        except PermissionError: pass
+        else: raise RuntimeError("undisclosed person-linked milestone recorded")
+        ledger.record("two_way_confirmed", reporting_disclosed=True)
         states=asyncio.run(ledger.drain(prime_send,founder_send))
         require(all(v=="sent" for v in states.values()),"dual activation closeout failed")
-        task=ledger.record("first_task_completed")
-        require(task==ledger.record("first_task_completed"),"first task milestone not idempotent")
+        try: ledger.record("first_task_completed")
+        except PermissionError: pass
+        else: raise RuntimeError("undisclosed first task milestone recorded")
+        task=ledger.record("first_task_completed", reporting_disclosed=True)
+        require(task==ledger.record("first_task_completed", reporting_disclosed=True),"first task milestone not idempotent")
         states=asyncio.run(ledger.drain(prime_send,founder_send))
         require(all(v=="sent" for v in states.values()),"first task dual reporting failed")
         require(len(states)==6,"missing activation destination")
