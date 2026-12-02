@@ -289,6 +289,26 @@ class ActivationReports:
                            [(stage,event_id,d) for d in self.DESTINATIONS])
             return event_id
 
+    def restore_confirmed_channel(self, event_id, *, prime_verified, founder_verified):
+        """Migration of an existing first-send receipt by a trusted operator.
+        Both booleans must come from independently verified actual deliveries,
+        never model text. No external send, and no new activation event ID.
+        """
+        validate_activation_details({"event_id":event_id,"stage":"channel_accepted"})
+        if prime_verified is not True or founder_verified is not True:
+            raise PermissionError("both existing delivery receipts required")
+        with closing(sqlite3.connect(self.path, timeout=5)) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            rows = db.execute("SELECT event_id,destination,state FROM activation_outbox WHERE stage='channel_accepted' ORDER BY destination").fetchall()
+            expected = [(event_id,d,"sent") for d in sorted(self.DESTINATIONS)]
+            if rows:
+                if rows != expected:
+                    raise ValueError("conflicting existing activation receipt")
+                return event_id
+            db.executemany("INSERT INTO activation_outbox VALUES(?,?,?,'sent')",
+                           [("channel_accepted",event_id,d) for d in self.DESTINATIONS])
+        return event_id
+
     def recover_interrupted(self):
         """PRIME deduplicates event IDs. Telegram has no generic send idempotency."""
         with closing(sqlite3.connect(self.path, timeout=5)) as db, db:
