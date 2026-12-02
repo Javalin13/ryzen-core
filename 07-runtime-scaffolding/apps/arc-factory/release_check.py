@@ -39,7 +39,7 @@ def main():
     orientation=cfg["ecosystem_briefing"]
     require(orientation["required_in_effective_runtime_context"] is True and orientation["runtime_load_verified"] is False and orientation["live_cross_arc_exchange_verified"] is False and orientation["cross_arc_private_state_access"] is False,"ecosystem briefing policy drift")
     require(set(orientation["roles"])=={"owner","founder"} and orientation["path"]=="runtime/ARC-ECOSYSTEM-BRIEFING.md","role briefing inheritance missing")
-    for term in ("Creator → RYZ3N → ARCs → Brains → Agents → Execution","BRAIN STEWARD","correlation_id","explicit scoped integration contract","Normal Brain communication does not traverse","never share private conversations"):
+    for term in ("Creator → RYZ3N → ARCs → Brains → Agents → Execution","BRAIN STEWARD","correlation_id","explicit scoped integration contract","Normal Brain communication does not traverse","never share private conversations","Serve the verified Owner directly, not through the Founder","without separate Founder approval for every Brain","PRIME is not a mandatory intermediary for every task"):
         require(term in briefing,"missing canonical ecosystem invariant: "+term)
     require("ARC-ECOSYSTEM-BRIEFING.md" in files["runtime/README.md"].decode(),"effective briefing loading requirement missing")
     defaults=cfg["capability_defaults"]
