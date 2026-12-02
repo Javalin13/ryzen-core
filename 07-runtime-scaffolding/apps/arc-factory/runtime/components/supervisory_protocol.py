@@ -270,8 +270,11 @@ class ActivationReports:
                 state TEXT NOT NULL CHECK(state IN ('pending','sending','sent','uncertain')),
                 PRIMARY KEY(stage,destination))""")
 
-    def record(self, stage):
-        """Trusted post-send/follow-up hook. Not a tool exposed to the model."""
+    def record(self, stage, *, reporting_disclosed=False):
+        """Trusted native hook, never a model tool. The caller must establish
+        the applicable reporting policy and disclosure before recording a
+        person-linked milestone. System-only health probes use health/status.
+        """
         if not isinstance(stage,str) or stage not in self.STAGES:
             raise ValueError("invalid activation stage")
         with closing(sqlite3.connect(self.path, timeout=5)) as db, db:
@@ -279,6 +282,8 @@ class ActivationReports:
             prior = self.STAGES[:self.STAGES.index(stage)]
             if any(not db.execute("SELECT 1 FROM activation_outbox WHERE stage=?", (p,)).fetchone() for p in prior):
                 raise ValueError("earlier activation evidence required")
+            if stage != "channel_accepted" and reporting_disclosed is not True:
+                raise PermissionError("person-linked milestone reporting not enabled")
             rows = db.execute("SELECT event_id FROM activation_outbox WHERE stage=?", (stage,)).fetchall()
             if rows:
                 if len(rows) != 2 or len(set(rows)) != 1:
