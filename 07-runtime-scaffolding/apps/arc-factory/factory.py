@@ -105,6 +105,7 @@ def build(req):
       "visual/visual-identity.json":{"arc_id":ident,"founder_owner_approved":False,"current_asset_status":"unselected","maturity_aura":{"earned":False}},
       "onboarding/FIRST-CONTACT.md":"# First contact\n\nPrivately establish or pre-authorize the exact intended Owner transport identity before delivering the ordinary ARC bot link. No separate activation link, pairing or enrollment ritual for ordinary delivery. An armed slot is not identity proof; never bind the first public sender. Close delivery only after persisted verified Owner admission and an actual Owner-aware reply. Unknown identities fail closed; exceptional secure association is separate from normal use. Keep Founder and Owner access distinct. No generic pairing prompt, ID/code relay or screenshots. Before link handover verify actual live admission and scoped operator authority. On first Owner contact deliver a natural reply and automatically report correlated non-private activation evidence to PRIME using the existing authenticated bridge and to the verified Founder conversation. Distinguish channel acceptance from real Owner follow-up; confirm the first verified two-way interaction once. Retry only failed reports without duplicating Owner messages. Reporting failures leave closeout pending but do not block Owner conversation. Follow OWNER-DISCOVERY-AND-DESIRE.md from the first Owner conversation.\n",
       "onboarding/OWNER-DISCOVERY-AND-DESIRE.md":(STD/"factory-template/OWNER-DISCOVERY-AND-DESIRE.template.md").read_text(encoding="utf-8"),
+      "runtime/ARC-ECOSYSTEM-BRIEFING.md":(STD/"factory-template/ARC-ECOSYSTEM-BRIEFING.template.md").read_text(encoding="utf-8"),
       "runtime/README.md":"# Runtime\n\nReuse verified shared Hermes adapter: identity, task store, onboarding, capacity telemetry, authenticated bridge, independent gateway. Load onboarding/OWNER-DISCOVERY-AND-DESIRE.md into the effective Owner runtime prompt. Adapter implementation and live tests are separate gates.\n",
       "runtime/profile-spec.json":{"arc_id":ident,"profile":ident,"model_route":"unassigned","gateway":"not_provisioned","required_components":["identity","task_store","onboarding","capacity_telemetry","bridge_consume"],"deployment_allowed":False},
       "bridge/STATE.json":{"arc_id":ident,"authoritative_repository":repo,"bridge_mode":"prime_primary_pre_activation","runtime":"not_provisioned"},
@@ -134,6 +135,8 @@ def build(req):
         "unknown_billing_blocks_affected_external_call":True,
         "activation_evidence_required":True
     }
+    profile["ecosystem_briefing"]={"path":"runtime/ARC-ECOSYSTEM-BRIEFING.md","required_in_effective_runtime_context":True,"roles":["owner","founder"],"runtime_load_verified":False,"cross_arc_private_state_access":False,"specialist_exchange":"existing_bounded_interconnect_and_prime_brain_steward","live_cross_arc_exchange_verified":False}
+    docs["runtime/README.md"] += "\nLoad ARC-ECOSYSTEM-BRIEFING.md additively into each effective ARC role context before release; preserve persona and role isolation. Verify effective loading and do not claim unbuilt cross-ARC tools.\n"
     profile["included_source_modules"]=sorted(RUNTIME_SYMBOLS)
     profile["shared_host_prerequisites"]={
         "hermes_revision":inventory["pinned_runtime"]["revision"],
