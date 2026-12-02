@@ -134,7 +134,7 @@ def master_bridge():
         raise SystemExit("BLOCKED: remote advanced during fetch; retry")
     if args.action == "read":
         blob = git(REPO, "rev-parse", head + ":TO_PRIME.md")
-        print("CONSUMED_BASE=" + head + " TO_PRIME_BLOB=" + blob, file=sys.stderr, flush=True)
+        print("DIRECTIVE_BASE=" + head + " TO_PRIME_BLOB=" + blob, file=sys.stderr, flush=True)
         raw = subprocess.check_output(
             ["git", "-C", str(REPO), "show", head + ":TO_PRIME.md"],
             stderr=subprocess.PIPE, timeout=90)
@@ -169,9 +169,8 @@ def master_bridge():
         prior = git(REPO, "show", head + ":" + RECEIPT)
         headings = prior.splitlines()
         if marker in headings:
-            start = headings.index(marker)
-            # Correlate the hash with this exact receipt, not another report.
-            if "Report SHA256: " + digest not in headings[start:start + 7]:
+            # Verify the full existing receipt, not merely its stored hash.
+            if receipt.strip() not in prior:
                 raise SystemExit("BLOCKED: report ID already exists with different content")
             if head != remote_head():
                 continue
@@ -205,6 +204,8 @@ def master_bridge():
             git(REPO, "merge-base", "--is-ancestor", published, verified)
             if receipt.strip() not in git(REPO, "show", verified + ":" + RECEIPT):
                 raise RuntimeError("remote report readback failed")
+            if verified != remote_head():
+                continue
             print("PUBLISHED_COMMIT=" + published + " VERIFIED_REMOTE_MAIN=" + verified
                   + " REPORT_SHA256=" + digest)
             return
