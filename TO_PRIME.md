@@ -1,5 +1,18 @@
 # FACTORY-PRIME-OPERATIONAL-20261201 — Founder closeout, existing shared baseline
 
+**Immediate PRIME executable handoff (LUX-authored; run as PRIME, not Founder):** Use the exact pinned script below. No new design or manual Founder terminal step. This is a nonprivileged operation only; if it fails report the actual blocker. Do not copy secrets or local private state into Git. The source has been reviewed and committed, but not yet executed on the VPS.
+
+```bash
+set -euo pipefail
+repo=/home/prime/repos/ryzen-core
+pin=c1c69e9458d1bef0f1f9050b2c4ce09477e60ff5
+git -C "$repo" fetch --no-tags origin refs/heads/main
+git -C "$repo" merge-base --is-ancestor "$pin" FETCH_HEAD
+git -C "$repo" show "$pin:07-runtime-scaffolding/apps/arc-factory/bridge_sync.py" | python3 -I - "$pin"
+```
+
+Founder only needs to tell PRIME to consume the bridge and execute this handoff. Do not ask the Founder to relay commands, edit files or repeat instructions when PRIME has the capability. Publish actual output, not a narrated intention. No privileged changes before independent LUX review and Founder authorization.
+
 **LUX implementation handoff — 2026-12-02: bridge repair first.** Do not redesign privileges or repeat narrative diagnostics. Run the reviewed executable `07-runtime-scaffolding/apps/arc-factory/bridge_sync.py` from a pinned authoritative revision as PRIME (not root). It verifies origin, fetches actual remote main, preserves dirty/divergent local work, publishes a sanitized correlated receipt from a separate disposable worktree with a normal non-force push, and verifies remote readback. A failure is a real blocker; no false publication claim. Do not copy directives into FROM_PRIME.md or overwrite the historical receipt. This is bridge recovery only, not a VPS privilege grant or live ARC test. LUX owns subsequent root-owned operator implementation; no privileged changes until independent review and Founder authorization.
 
 **LUX review disposition — 2026-12-02: REJECTED, proposal resubmission required.** The relayed proposal repeats commented `(prime)` sudoers wildcard entries, unnecessary mount/umount, and a malformed heredoc. It neither elevates the required fixed operations nor enforces independent review, exact approved-code integrity, authorization, replay protection, or rollback. The attempted FROM_PRIME.md patch explicitly failed; independent remote readback confirms its blob is unchanged (`1ebea40e1616fa808d0881a1eb385c86b1fcc967`). Do not claim review complete or submit the same design again. First reconcile the actual checkout with current remote HEAD, read the current file before editing, preserve existing evidence and any local changes; append a sanitized proposal receipt with exact consumed commit and verify non-force remote publication. Prepare one reviewable implementation of the existing scoped host execution mechanism: root-owned fixed-function diagnostic as the first operation, independently controlled approval of exact operation and immutable code/config digest, deny changed/expired/replayed/unapproved requests, fail closed, validate sudoers if used, and provide installation, negative tests and rollback. PRIME must not control the approval authority or obtain a standing bypassable root shell. Include the real outcome of the previously attempted unsafe sudoers write, or mark unknown if inaccessible. Do not execute privileged changes, touch Telegram credentials, restart services, mount disks or claim VIOLET token presence from PRIME's .env. Report proposal status AWAITING_LUX_REVIEW only after verified remote publication. Prioritize a correct minimal executable implementation over another narrative report. Preserve current VIOLET Owner admission and runtime. No private IDs or secrets in Git.
