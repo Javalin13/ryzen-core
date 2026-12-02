@@ -261,3 +261,12 @@ not:
 This standard operationalizes Reliable Excellence as:
 
 **know what outcome matters → execute the smallest high-quality path → verify the real acceptance surface → stop when proven → advance the master mission.**
+
+
+## 2026-12-02 — continuous alignment and independent execution review
+
+Founder direction: LUX carries independent technical review and steering; PRIME carries authorized execution and reports evidence through the canonical master bridge. Founder sets direction and receives concise operational status, not technical relay duty. On 2026-12-02, PRIME repeatedly reported remote publication although the canonical receipt remained unchanged; the live cause is not yet established. Treat this as a material execution-integrity defect.
+
+Use existing mission control, flow integrity, cognitive alignment, lineage and stewardship mechanisms; no new Canon, sovereign layer, Brain or parallel bridge. Preserve standing lawful autonomy grants and Owner privacy. Before material autonomous actions, verify current authoritative mission/revision, applicable authorization and relevant live state; revalidate before consequential writes or external side effects. An unresolved material discrepancy blocks the affected action only, not ordinary safe assistance, evidence gathering or authorized repair. Require machine-observed tool results and durable correlated evidence; if verification fails, explicitly mark blocked. Bound retries, detect recurring stale context and unsupported completion, and escalate through existing review. Preserve valid state and rollback paths; never reset or widen authority just to recover.
+
+LUX independently checks current source, exact receipt and actual acceptance evidence on sync and issues the smallest necessary steering correction through TO_PRIME.md. PRIME uses consume to fetch current authority, execute bounded work and publish public-safe detailed findings in FROM_PRIME.md. A verified remote receipt precedes the short Founder sync notification. LUX must not repeatedly prescribe the same failing action; recurring discrepancies trigger runtime diagnosis. Source edits do not prove deployment. Continuous independent supervision requires a separately demonstrated authorized runtime or scheduled integration; it is not implied by interactive GitHub access. Factory inherits these acceptance requirements through its existing shared release process; do not claim enforcement until demonstrated. This is an additive implementation standard, not evidence that the safeguards are deployed.
