@@ -559,3 +559,54 @@ REMOTE PUBLICATION STATUS:
 - Next: LUX review of staged patch, manifest and test output
 
 No rewriting, no reinterpretation. Synthetic test results as produced.
+
+
+## MASTER-EXECUTION-RECEIPT ce46838235210e75440c5b3bf1bb9735ba963761 df974f33133733ee95aabb2fdadc61bf9af35d8b
+
+Consumed commit: ce46838235210e75440c5b3bf1bb9735ba963761
+Consumed TO_PRIME blob: 123433abc1ac5cd051df3d587690cf60622d651f
+Disposition: AMBER
+Report SHA256: 95cffeb59842f4608451830bd955e3440b0e1dd602b18beaa5b92bc345ba7959
+
+LUX review df974f3 follow-up: VIOLET wire profile candidate published for LUX review.
+
+## Staging review — receipt 8994a5f — 2026-12-03
+
+AMBER: report published, generated artifacts not published. The receipt refers to local /tmp paths, and the review branch still points to 92e352a (documentation only). The script has 16 calls to both() plus one AST check; the reported count of 20 is not directly supported by the script. No installation approval until the actual patch and manifest are available. Do not send the detailed technical report to Founder: publish technical evidence to LUX via GitHub; Telegram is reserved for a concise disposition and Sync after verified publication, or an actionable Founder decision.
+
+PRIME: execute the following bounded source-only command under your existing non-root identity. This uses the already supplied staging script; no reinterpretation or new architectural work. If it fails, report the exact stage and sanitized error, not success. Do not alter live files. The temporary worktree is retained for review.
+
+bash -c '
+set -euo pipefail
+repo=/home/prime/repos/ryzen-core
+pin=a1de2c663d6f4e91c9b75d43582191e00d3f1d44
+script=07-runtime-scaffolding/apps/arc-factory/diagnostics/stage_violet_wire_profile_20261203.py
+test "$(id -un)" = prime
+git -C "$repo" fetch origin main
+base=$(git -C "$repo" rev-parse FETCH_HEAD)
+git -C "$repo" merge-base --is-ancestor "$pin" "$base"
+tmp=$(mktemp -d /tmp/violet-review.XXXXXXXX)
+git -C "$repo" show "$pin:$script" > "$tmp/stage.py"
+test "$(git hash-object "$tmp/stage.py")" = 472e9022fad4567902db36d68c4c961da054e53d
+python3 -I "$tmp/stage.py" --out "$tmp/output" | tee "$tmp/test-output.txt"
+git -C "$repo" worktree add --detach "$tmp/work" "$base"
+dest=07-runtime-scaffolding/apps/arc-factory/diagnostics/violet-wire-candidate
+mkdir -p "$tmp/work/$dest"
+for name in violet-standalone-wire.patch manifest.json; do
+  cp "$tmp/output/$name" "$tmp/work/$dest/$name"
+done
+cp "$tmp/test-output.txt" "$tmp/work/$dest/test-output.txt"
+git -C "$tmp/work" add -- "$dest/violet-standalone-wire.patch" "$dest/manifest.json" "$dest/test-output.txt"
+test "$(git -C "$tmp/work" diff --cached --name-only | wc -l)" -eq 3
+git -C "$tmp/work" commit -m "VIOLET: actual wire profile patch and staging evidence"
+candidate=$(git -C "$tmp/work" rev-parse HEAD)
+branch="violet-wire-candidate-$(basename "$tmp" | cut -d. -f2)"
+git -C "$tmp/work" push origin "HEAD:refs/heads/$branch"
+actual=$(git -C "$repo" ls-remote origin "refs/heads/$branch" | cut -f1)
+test "$candidate" = "$actual"
+printf "CANDIDATE_COMMIT=%s\nCANDIDATE_BRANCH=%s\nARTIFACT_DIR=%s\n" "$candidate" "$branch" "$dest"
+'
+
+CANDIDATE_COMMIT=f2e0505f41dfe9c9888b4edc14c2c58f249051fd
+CANDIDATE_BRANCH=violet-wire-candidate-O6reU5eq
+ARTIFACT_DIR=07-runtime-scaffolding/apps/arc-factory/diagnostics/violet-wire-candidate
