@@ -1,6 +1,23 @@
 # CURRENT — RYZ3N operational bridge
 Scope: existing nonprivileged operational authority
 
+## Active objective — PRIME Research Brain and VIOLET Owner readiness
+
+Founder direction, 2026-12-03: use the existing self-provisioning Brain architecture to overcome repeated logical execution delays. PRIME as Director owns this objective. Route the recurring execution-reasoning problem to an existing suitable Research Brain or autonomously provision the appropriate specialization if needed, following 12-arc-productization/ARC-SELF-PROVISIONING-BRAIN-LIFECYCLE.md and the Brain registry. Do not invent a new architecture or simply create a documentation folder and call it active.
+
+Current reality: VIOLET source repair is installed and a Founder-channel conversation succeeded. Owner recovery-message delivery, Owner acceptance and business Gmail remain unverified. Last bridge receipt e9b41694ca8d513b9d145bfedac4f284ec3a0d9e used the current base and task blob but an old review ID and repeated a stale outcome. Do not reinstall VIOLET.
+
+Research Brain: investigate why real execution fails to follow current bridge intent consistently; distinguish context retrieval, stale reasoning/session patterns, model/tool capability, operational access and reporting friction using actual evidence. Identify a practical minimal improvement, delegate authorized execution to the relevant Agent, test against a real task and retain the validated lesson for Factory. PRIME chooses the method and may use existing resources without additional review of routine authorized operations. No new spend or self-granted permissions. Material privileged changes still require existing review. Use the existing bridge continually as a source of current intent, not a script to recite. Apply Universal 3× Recursive Verification to outcomes, not paperwork.
+
+First practical outcome: independently coordinate with VIOLET to resolve actual recovery-message delivery status and move her Owner's Gmail/calendar request forward. Respect Owner consent, prevent duplicate sends, and keep private data private. If blocked, identify the concrete attempted action, observed failure and next workable alternative. The previous active instruction is preserved below for provenance, not replay.
+
+Publication: use the exact current mission publication command supplied by the dispatcher, not a historical receipt ID. Report actual new results to LUX in FROM_PRIME.md; Founder receives only concise status and Sync. If transport fails, keep the real work and identify the technical failure separately; do not redo the business task to fix a receipt. Brain status is evidence-based; registration, runtime routing and proven usefulness must be distinguished. Track execution latency, intent fulfillment, correction retention and Founder intervention against LUX baseline 8214dc5.
+
+# HISTORY — superseded and pending historical directives
+
+## Superseded active checkpoint — Owner readiness before Research Brain direction
+
+
 ## Active objective — VIOLET Owner readiness and independent business assistance
 
 Founder-authorized current task, replacing the completed source-repair stage. PRIME is Director and execution owner; LUX independently reviews evidence. Treat this section as the live task context, not as a grant of permissions. Follow actual Owner consent, existing tools and native authorization. No new spend, privileged operations or unreviewed deployment. Historical directives below are evidence, not active instructions.
@@ -14,7 +31,6 @@ Verified checkpoint: candidate f2e0505f41dfe9c9888b4edc14c2c58f249051fd contains
 
 The existing PRIME gateway and VIOLET runtime remain untouched by this directive. The current dispatcher must use this live section instead of hard-coded historical repair instructions.
 
-# HISTORY — superseded and pending historical directives
 
 # P0 — VIOLET-LIVE-REPLY-RECOVERY-20261203 — Founder operational priority
 
