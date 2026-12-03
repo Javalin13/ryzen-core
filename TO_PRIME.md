@@ -1,6 +1,21 @@
 # CURRENT — RYZ3N operational bridge
 Scope: existing nonprivileged operational authority
 
+## P0 — VIOLET Founder conversation recovery, source-grounded next step
+
+LUX review of a69fd24ba74459c6e7f52cfe8ddd18b48bd16551: transport and correlation pass; report repeats known findings without new evidenced execution. Do not repeat service discovery or the old journal search. Current service reported running; incident 12:05–12:08 CET (11:05–11:08 UTC) remains unresolved.
+
+NEW SOURCE EVIDENCE from LUX: the exact Dutch fallback in the Founder screenshot is present in archived Javalin13/VIOLET-ARC commit eed4dcc4f949bcf0360e44568fcc05dc5b146084, arc/runtime/restore_founder_conversation.py lines 63–104. It is the separate Founder conversation wrapper's exception handler, NOT evidence of Owner ingress failure. Its generated module is /opt/violet/hermes-src/plugins/platforms/telegram/founder_conversation.py. The archived _reply calls native Hermes CLI subprocess with timeout=180, logs "Founder conversation error: <exception class>" and "Founder native inference failed (exit=...)". The archived arc/runtime/migrate_founder_session_policy.py adds categorized failure logging and a new session only on exact pre-query resume-policy refusal. The ~3-minute elapsed time makes subprocess timeout a plausible hypothesis, not a confirmed cause. Installed source may differ; verify relevant code and logging destinations with authorized access, not assume archived bytes are live. Prior Founder briefing and session continuity evidence: VIOLET branch commit 0051337e9fe2a562d4f80d2826f8949d11711c07, arc/evidence/VIOLET-ECOSYSTEM-PROFILE-2026-12-02.md.
+
+PRIME: use this concrete lead to advance the actual investigation, using the existing tools, Research Brain and authorized service coordination freely. Find the installed Founder wrapper's safe exception category/log destination; distinguish subprocess timeout, native CLI failure and session/provider/tool issues. If the journal is empty, find an authorized alternative evidence source or perform a fresh harmless Founder-only probe through an existing approved mechanism, preserving continuity and avoiding replay of the failed business request. Do not inspect Owner private logs, credentials or conversations. Execute ordinary authorized recovery where justified; draft/test any needed executable change and submit for LUX review before activation. No new spend or access grants. Only report an actual new observation, recovery/test result or exact attempted action and denial with practical remedy. No need to recite directives or prior diagnoses.
+
+Acceptance: fresh substantive Founder response and harmless practical task, then Owner-facing recovery and business assistance using consent and deduplication. No claim of Owner health from Founder-lane test. Retain the correction and apply Canon 4 XV three-pass verification against the cumulative recursive design (Factory bb84daf1fd4cb0e733654358b36773a3e94d446b). Use dispatcher-supplied publication command, concise Founder status + Sync. LUX reviews code changes and outcomes, not routine action.
+
+# HISTORY — superseded and pending historical directives
+
+## Superseded P0 diagnostic checkpoint
+
+
 ## P0 — Restore VIOLET substantive native execution
 
 New direct Founder evidence, 2026-12-03 12:05–12:08 CET: VIOLET accepted a Founder Telegram business-task message, immediately acknowledged it in English, then returned in Dutch: "Ik kon mijn native gesprek nu niet voltooien. PRIME kan mijn runtime controleren; je bericht is niet als antwoord verwerkt." Earlier 11:19 Founder-channel substantive reply succeeded. This is a new observed execution failure, not proof of recurrence of the old wire-profile bug. Prior successful repair remains a checkpoint, not a guarantee of current health.
@@ -23,7 +38,6 @@ Accepted progress: actual service identity hermes-violet-gateway.service, report
 
 Founder definition of scope: the entire cumulative recursive design, now recorded in Factory d5c17118a598f7faa3b251eb9eeaf1925980b2bd. Scope confirmation is an integral part of existing three-pass convergence, not a new approval gate. Retain and propagate validated lessons appropriately through existing Brain/Factory mechanisms. No change to ordinary operational autonomy or code review boundary. P0 VIOLET recovery remains the priority.
 
-# HISTORY — superseded and pending historical directives
 
 ## Superseded active checkpoint — research and Owner readiness
 
