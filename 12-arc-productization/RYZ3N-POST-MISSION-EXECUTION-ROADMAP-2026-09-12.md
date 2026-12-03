@@ -288,3 +288,7 @@ Before scaling the family/friend ARC wave materially, use the Capacity Dashboard
 - whether Standard / Pro / Business pricing and usage limits still produce sustainable margins under real Owner behavior.
 
 No autonomous plan upgrades, top-ups, additional paid accounts, billing changes, public price changes or entitlement changes are authorized by this roadmap.
+
+## Founder priority update — 2026-12-03
+
+JARVIS-class interaction, Obsidian-compatible cognitive knowledge continuity and the gamified ecosystem are now mandatory shared Factory build tracks for every ARC and organization, not merely deferred optional Step 22 polish. Resume and clean up their historical implementations using the shared `factory-template/ARC-EXPERIENCE-CAPABILITIES.template.md` contract; preserve the roadmap history and prioritize actual task/bridge reliability first. Source contracts do not establish live product readiness.

@@ -139,6 +139,20 @@ def build(req):
     profile["ecosystem_briefing"]["update_policy"]={"native_refresh":"sessions refresh-prompts","after_validated_content_change":True,"retain_conversation_history":True,"no_gateway_restart_required":True,"next_turn_verification_required":True,"runtime_refresh_integration_verified":False}
     docs["runtime/README.md"] += "\nAfter an authorized briefing update, verify exact installed bytes and request native profile-local prompt refresh via components/session_policy.py under the existing service identity. Use separately authorized role profiles; retain history, do not restart or clear sessions. A scheduled refresh is not proof of next-turn alignment. No-op when content has not changed.\n"
     docs["runtime/README.md"] += "\nLoad ARC-ECOSYSTEM-BRIEFING.md additively into each effective ARC role context before release; preserve persona and role isolation. Verify effective loading and do not claim unbuilt cross-ARC tools.\n"
+    docs["runtime/ARC-EXPERIENCE-CAPABILITIES.md"]=(STD/"factory-template/ARC-EXPERIENCE-CAPABILITIES.template.md").read_text(encoding="utf-8")
+    profile["experience_capabilities"]={
+        "mandatory_build":["jarvis","obsidian","gamified_ecosystem"],
+        "inherited_by_every_arc":True,"organization_tenant_scoped":True,
+        "reuse_existing_architecture":True,"separate_agent_or_truth_store":False,
+        "automatic_legacy_install":False,"owner_private_state_shared_by_default":False,
+        "new_metered_spend_allowed":False,"gamification_grants_authority":False,
+        "contract_path":"runtime/ARC-EXPERIENCE-CAPABILITIES.md",
+        "jarvis":{"state":"source_contract_live_integration_pending","owner_opt_in_schedule":True,"scoped_approval":True,"local_execution_first":True,"verified_results":True},
+        "obsidian":{"state":"source_contract_live_integration_pending","portable_knowledge":True,"single_authoritative_source":True,"scoped_graph":True,"safe_sync":True},
+        "gamified_ecosystem":{"state":"source_contract_live_integration_pending","real_verified_missions":True,"idempotent_xp":True,"tenant_scoped_visualization":True},
+        "live_acceptance":{"jarvis":False,"obsidian":False,"gamified_ecosystem":False}
+    }
+    docs["runtime/README.md"] += "\nLoad ARC-EXPERIENCE-CAPABILITIES.md alongside the existing ecosystem briefing. JARVIS, Obsidian-compatible knowledge and gamification are mandatory Factory build capabilities, not live-certified features. Recover and validate one implementation per function before migration; do not auto-install legacy prototypes.\n"
     profile["included_source_modules"]=sorted(RUNTIME_SYMBOLS)
     profile["shared_host_prerequisites"]={
         "hermes_revision":inventory["pinned_runtime"]["revision"],

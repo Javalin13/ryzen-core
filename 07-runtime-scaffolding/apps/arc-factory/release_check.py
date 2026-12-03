@@ -44,6 +44,17 @@ def main():
     require("ARC-ECOSYSTEM-BRIEFING.md" in files["runtime/README.md"].decode(),"effective briefing loading requirement missing")
     refresh=orientation["update_policy"]
     require(refresh["native_refresh"]=="sessions refresh-prompts" and all(refresh[k] is True for k in ("after_validated_content_change","retain_conversation_history","no_gateway_restart_required","next_turn_verification_required")) and refresh["runtime_refresh_integration_verified"] is False,"native refresh policy drift")
+    experience=cfg["experience_capabilities"]
+    require(experience["mandatory_build"]==["jarvis","obsidian","gamified_ecosystem"],"mandatory experience capabilities drift")
+    require(all(experience[k] is True for k in ("inherited_by_every_arc","organization_tenant_scoped","reuse_existing_architecture")),"experience inheritance drift")
+    require(not any(experience[k] for k in ("separate_agent_or_truth_store","automatic_legacy_install","owner_private_state_shared_by_default","new_metered_spend_allowed","gamification_grants_authority")),"experience boundaries drift")
+    require(set(experience["live_acceptance"])==set(experience["mandatory_build"]) and not any(experience["live_acceptance"].values()),"unverified experience marked live")
+    for capability in experience["mandatory_build"]:
+        require(experience[capability]["state"]=="source_contract_live_integration_pending" and all(v is True for k,v in experience[capability].items() if k!="state"),"experience contract drift: "+capability)
+    experience_doc=files[experience["contract_path"]].decode()
+    for invariant in ("JARVIS","Obsidian","Gamified ecosystem","Acceptance:","Consolidation order","Factory"):
+        require(invariant in experience_doc,"experience contract missing: "+invariant)
+    require("ARC-EXPERIENCE-CAPABILITIES.md" in briefing and "ARC-EXPERIENCE-CAPABILITIES.md" in files["runtime/README.md"].decode(),"effective experience context missing")
     defaults=cfg["capability_defaults"]
     require(not defaults["ryz3n_metered_spend_allowed"] and not defaults["separate_pairing_link_on_normal_access"],"wrong access/cost defaults")
     require(defaults["owner_funded_external_services"]=="explicit_owner_choice_own_billing_only","wrong payer policy")

@@ -204,3 +204,7 @@ The [runtime component inventory](runtime-components.json) now records pinned so
 
 ## 2026-12-01 — Collective recursive Brain MCP capability
 Every generated ARC source package now includes the generic runtime/components/mcp_connection.py configuration preparation helper. It creates a disabled, explicit-tool-allowlisted native Hermes remote OAuth MCP entry using a reviewed catalog input; no network, credentials, consent, runtime installation or account binding occurs in the helper. This is a source candidate supporting the existing collective recursive Brain lifecycle, not a new Brain or standalone architecture. The live integration must qualify Hermes manage_connections, catalog review, egress and tool isolation, Owner-only OAuth and approvals, native tool refresh and execution, and revocation, without copying accounts across ARCs. Reference pinned Hermes a428f5344f777ccafe389c79d5b09384abef1437. VIOLET's current runtime explicitly suppresses connections/no_mcp, so no live MCP activation is implied. See ../../../12-arc-productization/ARC-SELF-PROVISIONING-BRAIN-LIFECYCLE.md.
+
+## 2026-12-03 — mandatory experience capability continuation
+
+Every generated ARC includes the JARVIS, Obsidian and gamified ecosystem contracts in `runtime/ARC-EXPERIENCE-CAPABILITIES.md` and `experience_capabilities` in its profile. Recover prior prototypes; consolidate rather than fork. Source inheritance is not runtime completion. The release check asserts the three requirements and unverified status. Actual behavioral qualification and migration remain required.
