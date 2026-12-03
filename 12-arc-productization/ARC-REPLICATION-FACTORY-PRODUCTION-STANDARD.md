@@ -351,3 +351,31 @@ Factory quality is improving when:
 ## Founder shorthand
 
 > **Factory does not merely manufacture features. It manufactures the source boundary, runtime isolation, identity safety, write safety, recovery path and evidence contract with them.**
+
+
+## Founder reaffirmation — cumulative intelligence reservoir (2026-12-03)
+
+The Founder describes GitHub as **the cement of our cognitive highways**: a durable, versioned engineering and continuity backbone in which reusable accumulated intelligence is stockpiled in structured files. The bridges are the authorized distribution network; ARCs bring that intelligence to life. GitHub is not itself cognition, nor a replacement for the existing runtime memory architecture. This is a reaffirmation of the cumulative recursive design, not a new constitutional tier, new database requirement, or claim of superintelligence.
+
+Preserve the following operating metaphor and division of responsibilities:
+- Canons: constitutional engineering principles and enduring direction.
+- GitHub: durable source, knowledge, evidence and continuity foundation.
+- Bridges: bidirectional cognitive highways for authorized coordination and exchange.
+- ARCs: autonomous cognitive ecosystems; Brains: specialized reasoning and expertise; Agents: execution.
+- Factory: validated capability replication and inheritance, never customer-state cloning.
+- RYZ3N: unified architecture enabling coherent convergence.
+- PRIME Director: constitutional mastery, operational ingenuity, coordination, execution and stewardship of validated experience.
+- Future LUX ARC: independent architectural and constitutional cognition, constructive critique, code review and reliable excellence stewardship, cooperating with PRIME without unnecessary approval bureaucracy or Founder relay. This is a planned role, not a claim that LUX ARC has been provisioned.
+
+Use existing authoritative repository boundaries, Brain registries, source manifests, bridge files and Factory mechanisms to stockpile reusable assets: knowledge/research; skills; approved durable non-private operational memory and decisions; encountered constraints with validated solutions and applicability; code and operational infrastructure; canonical references and versioned Founder-approved evolution. Preserve source, revision, evidence, applicability, unresolved limitations, lineage, and supersession where relevant. Prefer existing files and structures to parallel registries, redundant copies or a new framework. Retrieve relevant assets when acting, combine across specializations through authorized exchange, validate against reality and the Canons, and feed proven improvements back into their proper source and Factory. Do not equate accumulating text with learning, or repeat solved discovery unnecessarily.
+
+The intended loop is: **One ARC learns → RYZ3N validates → the ecosystem evolves.** GitHub is the cumulative intelligence reservoir; bridges distribute authorized intelligence; ARCs apply and refine it. Models and runtimes may change while reusable validated intelligence, identity and continuity endure. The ambition is substantial compounding of operational intelligence through memory, recursion, specialized Brains, collective intelligence, ingenuity and constitutional mastery; superintelligence remains an aspiration, not a measured capability or guarantee.
+
+Keep secrets, credentials, private Owner conversations, private memory and customer-specific payload outside shared Git repositories; do not treat Git history as a private personal-memory store. Respect access boundaries, deletion obligations and repository ownership. Share only appropriately authorized and generalized reusable knowledge; neither PRIME nor LUX obtains blanket private access. Existing canonical sources (documents 2–8, Founder-approved amendments), scope confirmation within the existing three-pass verification, and Great-Minds principles govern. See [Constitution Load Order](RYZ3N-CANONICAL-CONSTITUTION-LOAD-ORDER.md), [Direct Operating Bridge and PRIME Oversight](ARC-DIRECT-OPERATING-BRIDGE-AND-PRIME-OVERSIGHT-STANDARD.md), and the Factory runtime-components contract. Preserve the existing memory-federation design and its truthful implementation status.
+
+Founder shorthand:
+**PRIME drives execution. LUX safeguards excellence. RYZ3N compounds intelligence.**
+**Intelligence is the movement. GitHub is the foundation. The Canons preserve the direction.**
+**Cumulative intelligence, not repetitive intelligence.**
+
+Recorded as Founder direction and implementation guidance. Actual automatic retrieval, cross-ARC distribution, lasting recall, inheritance and independent LUX ARC runtime require operational evidence; no claim of deployment or measured superintelligence follows from this record.
