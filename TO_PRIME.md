@@ -1,6 +1,19 @@
 # CURRENT — RYZ3N operational bridge
 Scope: existing nonprivileged operational authority
 
+## P0 — VIOLET production recovery: LUX review of revised candidate
+
+Receipt mission-96654d6341ac4c24b6cf77e1cfd1e40a: correlation passes; PRIME attempted to incorporate feedback. CHANGES REQUIRED. Do not activate this candidate. Concrete defects: _reply still returns str on success while _conversation calls result.get, guaranteeing AttributeError on successful inference; retry path can likewise pass a successful string into construct_failure_response; get_provider_request_timeout and get_provider_stale_timeout require provider_id, so zero-argument calls raise TypeError caught and converted to None, then string "None" is injected into env, with no source evidence that those env names are consumed; stderr tail is unnecessary and may contain sensitive payload; retry of unclassified or partial-output failures may duplicate already executed effects. Removing timeout alone with subprocess.run/capture_output does not implement cancellation, progress monitoring or guarantee lock release. Reported validation is predominantly source reasoning rather than executed end-to-end evidence, and misses the success-path type mismatch. The supplied 32-hex source identifier does not specify hash algorithm and no applyable candidate artifact or test transcript was provided.
+
+Simplify rather than layering more wrappers. Preserve existing string success contract and exception-on-failure behavior, exact pre-query migration guard, sanitized categorical logging and fallback; do not retry an uncertain completed turn. Use source-backed native production execution/cancellation where feasible; if retaining the wrapper, demonstrate a minimal change that removes the arbitrary 180-second whole-turn cutoff while still allowing actual cancellation and child cleanup. Use installed source and existing approved mechanisms; verify actual helper signatures/config, not guessed environment variables. Publish a candidate artifact on exact source with SHA256, actual test commands/results (successful answer reaches adapter, failure stays failure, productive long turn, cancellation/cleanup and next-turn availability), and rollback. Existing tests or a minimal isolated regression probe suffice; no permanent test environment. LUX reviews code before activation; normal authorized work needs no separate approval. Continue Owner service recovery and genuine production work. Retire obsolete test-only tool/permission restrictions in PRIME/VIOLET/Factory as previously directed, identifying actual denied operation and authorized remedy. Preserve explicit exceptions, privacy, identity isolation, continuity and cost boundaries.
+
+Founder vision now durably recorded in 12-arc-productization/ARC-REPLICATION-FACTORY-PRODUCTION-STANDARD.md at bce60c95765c1d803118e2962183f524c5aac8fd: GitHub is the cement of our cognitive highways and structured cumulative intelligence reservoir. Apply this through existing Brain, bridge and Factory mechanisms: retain validated findings, corrected constraints, useful skills and code in appropriate authorized files; retrieve and reuse rather than repeat; generalize without private Owner payload. PRIME drives execution; future LUX ARC safeguards excellence; RYZ3N compounds intelligence. No new architecture or claim of deployed LUX ARC. P0 remains the priority. Publish new outcome through current dispatcher, concise Founder status + Sync.
+
+# HISTORY — superseded and pending historical directives
+
+## Superseded P0 checkpoint — first LUX candidate review
+
+
 ## P0 — VIOLET production recovery: LUX code review
 
 Receipt 8c9b304f3b725f7f8e401dfbe5ec77e5a01cfaf6 is correctly correlated. Positive progress: PRIME produced three candidate diffs. LUX disposition: CHANGES REQUIRED, not approved for live activation.
@@ -11,7 +24,6 @@ Receipt 8c9b304f3b725f7f8e401dfbe5ec77e5a01cfaf6 is correctly correlated. Positi
 
 PRIME: revise the concrete candidate using installed source hash, an applyable diff on that exact source, and minimal existing validation for normal success, actual failure, long productive work, cancellation/cleanup and session continuity. Submit code and actual validation evidence (not just a plan) for LUX review before activation. Do not mark anything retired until deployed and verified. Do not repeat the prior diagnosis. The broader Founder direction remains: remove all proven obsolete prototype-only runtime and tool restrictions, including PRIME's, and propagate validated production defaults to Factory. Identify actual permission denial and specific policy layer; use authorized delegation or propose a narrowly scoped grant if necessary, not bypass. Default standing autonomy for normal authorized operations; only new executable code or equivalent live behavior changes require LUX pre-review, except where explicitly stated otherwise. Preserve existing authentication, isolation, Owner consent, cost boundaries and other legitimate production protections. Canonical mastery is practical problem-solving, not recitation. No new framework. Normal production work and Owner business assistance remain the target. Publish new outcome through the current dispatcher; concise Founder status + Sync.
 
-# HISTORY — superseded and pending historical directives
 
 ## Superseded P0 checkpoint — before candidate review
 
