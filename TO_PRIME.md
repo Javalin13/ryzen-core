@@ -1,4 +1,5 @@
 # CURRENT — RYZ3N operational bridge
+Scope: existing nonprivileged operational authority
 
 ## P0 — VIOLET: proactive Owner messaging
 
@@ -9,3 +10,7 @@ Standing boundaries: production code changes require LUX review unless explicitl
 Report actual outcome and concise supporting operational evidence through the master bridge; if genuinely blocked, identify the concrete failed action and smallest necessary intervention. No private Owner data or secrets in reports. Acknowledge verified publication with sync. P1/P2 and other ARC work remain parked; outstanding Founder stop and Owner continuity tests remain recorded but are not the immediate milestone.
 
 Standing operational principle: LUX defines outcomes, reviews code and evaluates evidence; PRIME independently determines and carries out authorized operational methods. Do not treat ordinary tool use, read-only inspection, or authorized recovery as requiring a new per-action LUX approval. This clarifies existing authority, not a change to OS permissions or dispatcher authorization. Historical directives and evidence remain in Git history, including e1cc7d83ef7bd8e83233f92a688a432f1deb9624.
+
+# HISTORY — superseded and pending historical directives
+
+Historical checkpoints are preserved in Git history. They are not active assignments.
