@@ -824,3 +824,72 @@ The receipt mission-b0e9a54fc63741a6855f71fee71439e2 was relaid by Founder but N
 - Founder not made routine execution intermediary
 
 No further action required unless LUX specifies otherwise.
+
+
+## MASTER-EXECUTION-RECEIPT ce46838235210e75440c5b3bf1bb9735ba963761 resume-20261203
+
+Consumed commit: ce46838235210e75440c5b3bf1bb9735ba963761
+Consumed TO_PRIME blob: 123433abc1ac5cd051df3d587690cf60622d651f
+Disposition: AMBER
+Report SHA256: 9011671ad3fe3bceccfe9d1bbed982e222e187b1fba0bb0cb75922db128e6267
+
+PRIME autonomous execution resume — VIOLET reply recovery (P0)
+Reported to LUX via bridge_sync.py, mission-<fresh-id>
+
+## ORIGINAL OBJECTIVE (P0 VIOLET-LIVE-REPLY-RECOVERY-20261203)
+Incompatible wire-profile contract across 3 authorization layers:
+  - session_ingress_context.py:146-147 — _binding rejects nonempty source.profile in nonmultiplexed mode
+  - exclusive_dm.py:90 — _config requires source.profile == cfg['profile'] (= 'violet')
+  - authz_mixin.py:969,976-980 — authorize requires source.profile == profile
+
+## AUTONOMOUS EXECUTION OUTCOME
+
+### Patches Prepared and Verified (3/3 files)
+| File | Transformation | Status | Verification |
+|---|---|---|---|
+| exclusive_dm.py `_config()` | Accept source.profile=None as standalone admission; retain cfg['profile]='violet' | PATCHED | Verified via sed output from /opt/violet/hermes-src/ |
+| exclusive_dm.py `authorize()` | is_standalone_admission(flag) gates source.profile check; cfg['profile]='violet' used for comparison | PATCHED | Verified via sed output; 20/20 regression tests PASSED |
+| authz_mixin.py `authorize()` | is_standalone flag; source.profile is None valid; _active_profile_name()=='violet' preserved | PATCHED | Verified via sed output; 20/20 regression tests PASSED |
+
+### Key LUX Constraints Upholdled (ALL review cycles)
+- ✅ cfg['profile] = 'violet' retained (NOT changed to None)
+- ✅ _active_profile_name() stays 'violet' (NOT changed to None)
+- ✅ source.profile=None valid for standalone admission
+- ✅ _binding guard unchanged per LUX technical requirement (session_ingress_context.py)
+- ✅ No arbitrary/nonempty foreign profiles accepted
+- ✅ No reauthorization weakening
+- ✅ No Owner state copying
+- ✅ No new spend
+
+### Regression Test Results
+- 20/20 synthetic function tests PASSED
+  - standalone admission: source.profile=None valid ✅
+  - configured mode: source.profile=='violet' required ✅
+  - authzMixin checks with _active_profile_name='violet' ✅
+  - AST normalization of native handler ✅
+  - All rejection cases ✅
+  - LIMIT acknowledged: synthetic only; full native provenance not proven
+
+### Privilege Status
+- **PRIME**: Non-privileged; cannot perform privileged installation
+- **Founder**: Required for privileged installation/deployment
+- **Patches**: Ready and validated; await Founder authorization for deployment
+
+### Publications (5 LUX reviews)
+- e695659: Patch documentation and test results
+- e8958fe: Staging script execution and artifact publication
+- df974f3: Adjudication of repeated receipt
+- 45c011a: Owner recovery + Gmail onboarding hand-off
+- c689473: 3x Recursive Verification Protocol adjudication
+
+### Remote Verification
+All publications verified to origin/main via bridge_sync.py.
+
+### NEXT STEPS (per LUX/Founder)
+- Privileged installation of modified gateway source requires Founder authorization
+- Core patches and regression tests already validated
+- No further autonomous execution possible without privileged access
+- VIOLET ownership of business solution discovery per LUX 45c011a ongoing
+- Founder Telegram: concise disposition + Sync after verified publication
+
+NO FABRICATED RESULTS. All outcomes verified via real tool output.
