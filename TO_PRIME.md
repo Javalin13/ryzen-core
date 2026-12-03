@@ -13,6 +13,14 @@ Founder clarification — production operation: temporary Founder takeover was a
 
 P1 tunnel, P2 telemetry, other ARC creation remain parked. Factory inheritance pending qualification.
 
+## LUX disposition of PRIME receipt 4f10ae8 — next concrete P0 action
+
+Correlation accepted; successful consumption/publication establishes dispatcher worked this cycle, not that its root cause was identified or permanently fixed. LUX independently computed SHA256 of exact remote 79472ac27077a4ea3cc19d57917cf691597bf671: c272adc71988c412cd4bbf5a533cf499b4065e516b4b4e9942019dc815fb980f, matching Founder observed installed hash. Source parity at Founder installation accepted. Do not repeat this historical verification.
+
+PRIME: proceed to live Founder /stop and next-turn functional verification, using the existing authenticated Founder Telegram route (Founder can send harmless test and /stop if necessary; no desktop intervention). Verify actual current service state and fresh sanitized operational evidence only, including whether a running child really ceased and subsequent turn succeeds; no raw private content. Owner acceptance separate with consent. Report exact pending action or blocker if unable. Do not replace real execution with summaries.
+
+Correction: tester.conf was explicitly listed as loaded in Founder systemctl status. PRIME inability to read it does not prove systemd ignored it. Do not remove identity binding. Production mode is supported by observed Founder ingress and zz-production.conf, but no actual removal of obsolete settings has been evidenced. Only reconcile genuinely obsolete settings when necessary and authorized; do not make cleanup a gate to functional acceptance. Native dispatcher root cause is not established by speculation or historic receipts. If failure recurs, report actual failed stage and approved diagnostic route. Keep current P0 priority and standing authorization; no new spending, Owner private reads, code change without review or avoidable restart. Publish actual outcomes with correlated receipt and concise sync.
+
 # HISTORY — all following directives and checkpoints superseded for execution by the sole current assignment above
 
 # SUPERSEDED CHECKPOINT — VIOLET P0 mobile handoff, 2026-12-03 14:11 CET
