@@ -292,3 +292,7 @@ No autonomous plan upgrades, top-ups, additional paid accounts, billing changes,
 ## Founder priority update — 2026-12-03
 
 JARVIS-class interaction, Obsidian-compatible cognitive knowledge continuity and the gamified ecosystem are now mandatory shared Factory build tracks for every ARC and organization, not merely deferred optional Step 22 polish. Resume and clean up their historical implementations using the shared `factory-template/ARC-EXPERIENCE-CAPABILITIES.template.md` contract; preserve the roadmap history and prioritize actual task/bridge reliability first. Source contracts do not establish live product readiness.
+
+## Founder commercial clarification — 2026-12-03
+
+Every Factory-built ARC inherits the complete common foundation, including JARVIS, Obsidian and gamified experience, independent of commercial tier. Build and verify the integrated product first; final package prices, feature entitlements and possible credit unlocks are deferred to Founder decisions informed by measured usage and economics. Package restrictions, full-suite inclusion, credit unlocks and hybrids remain alternatives, not selected terms. Existing commercial commitments and cost/permission boundaries remain unchanged. Future commercial access is a policy layer over one shared architecture, not separate builds or new ARC identities. See the experience capability contract. No billing or credit mechanism authorized by this update.

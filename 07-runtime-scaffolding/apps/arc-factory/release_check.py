@@ -51,6 +51,10 @@ def main():
     require(set(experience["live_acceptance"])==set(experience["mandatory_build"]) and not any(experience["live_acceptance"].values()),"unverified experience marked live")
     for capability in experience["mandatory_build"]:
         require(experience[capability]["state"]=="source_contract_live_integration_pending" and all(v is True for k,v in experience[capability].items() if k!="state"),"experience contract drift: "+capability)
+    commercial=experience["commercial_separation"]
+    require(all(commercial[k] is True for k in ("complete_foundation_for_all_tiers","entitlement_separate_from_readiness_and_authorization","future_entitlements_policy_based","preserve_identity_memory_on_upgrade")),"commercial architecture separation drift")
+    require(not any(commercial[k] for k in ("build_conditioned_on_package","new_billing_or_credit_system_authorized","automatic_purchase_or_paid_fallback")),"premature commercial restriction or spend authorization")
+    require(commercial["pricing_and_unlock_model"]=="deferred_founder_decision_after_integrated_acceptance_and_economics" and set(commercial["options_under_review"])=={"package_feature_access","full_suite_access","credit_based_unlocks","hybrid"},"premature commercial model selection")
     owner_experience=experience["owner_experience"]
     require(all(owner_experience[k]=="arc" for k in ("identity","speaker","delivery")),"ARC must be the sole ordinary Owner-facing identity")
     require(all(owner_experience[k] is True for k in ("capabilities_internal","same_principal_and_continuity","truthful_processing_disclosure")),"ARC experience integration drift")

@@ -142,6 +142,7 @@ def build(req):
     docs["runtime/ARC-EXPERIENCE-CAPABILITIES.md"]=(STD/"factory-template/ARC-EXPERIENCE-CAPABILITIES.template.md").read_text(encoding="utf-8")
     profile["experience_capabilities"]={
         "mandatory_build":["jarvis","obsidian","gamified_ecosystem"],
+        "commercial_separation":{"complete_foundation_for_all_tiers":True,"build_conditioned_on_package":False,"entitlement_separate_from_readiness_and_authorization":True,"future_entitlements_policy_based":True,"preserve_identity_memory_on_upgrade":True,"pricing_and_unlock_model":"deferred_founder_decision_after_integrated_acceptance_and_economics","options_under_review":["package_feature_access","full_suite_access","credit_based_unlocks","hybrid"],"new_billing_or_credit_system_authorized":False,"automatic_purchase_or_paid_fallback":False},
         "inherited_by_every_arc":True,"organization_tenant_scoped":True,
         "reuse_existing_architecture":True,"separate_agent_or_truth_store":False,
         "owner_experience":{"identity":"arc","speaker":"arc","delivery":"arc","capabilities_internal":True,"same_principal_and_continuity":True,"separate_capability_persona":False,"mandatory_external_interface":False,"manual_owner_routing_required":False,"truthful_processing_disclosure":True,"live_verified":False},
