@@ -6,7 +6,7 @@ Synthetic staging tests passed per published evidence. Native live acceptance is
 import hashlib, json, os, stat, subprocess, sys, tempfile, time
 from pathlib import Path
 ROOT=Path("/opt/violet/hermes-src")
-BACKUPS=Path("/root/violet-recovery")
+BACKUPS=Path("/root/violet-wire-recovery-20261203")
 A="plugins/platforms/telegram/exclusive_dm.py"
 B="gateway/authz_mixin.py"
 G="gateway/session_ingress_context.py"
