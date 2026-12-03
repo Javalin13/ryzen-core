@@ -11,6 +11,10 @@ PRIME: use this concrete lead to advance the actual investigation, using the exi
 
 Acceptance: fresh substantive Founder response and harmless practical task, then Owner-facing recovery and business assistance using consent and deduplication. No claim of Owner health from Founder-lane test. Retain the correction and apply Canon 4 XV three-pass verification against the cumulative recursive design (Factory bb84daf1fd4cb0e733654358b36773a3e94d446b). Use dispatcher-supplied publication command, concise Founder status + Sync. LUX reviews code changes and outcomes, not routine action.
 
+### Founder clarification — retire obsolete test scaffolding
+
+VIOLET is a production personal ARC, not a prototype or test persona. The Founder rejects an ongoing artificial test framework that constrains ordinary ARC cognition and execution. Investigate whether the separate Founder CLI wrapper and fixed 180-second whole-turn deadline are obsolete transitional implementation artifacts rather than necessary production mechanisms. Prefer existing native Hermes production conversation, task continuity and progress-aware execution mechanisms wherever they satisfy the canonical design. Preserve distinct authenticated Founder and Owner contexts, private memory isolation, actual tool authorization, cancellation and bounded resource use; do not conflate removal of artificial test constraints with removal of these protections. No arbitrary extension/removal of timeout without verifying the actual failure and native alternatives. PRIME owns the investigation and candidate design; reuse native capabilities, retire only redundant scaffolding, submit any executable/runtime migration for LUX review before activation. Normal real authorized work is the objective; minimal regression/acceptance verification is part of the existing canonical three-pass process, not a permanent test mode or an additional approval gate. Do not make a new framework.
+
 # HISTORY — superseded and pending historical directives
 
 ## Superseded P0 diagnostic checkpoint
