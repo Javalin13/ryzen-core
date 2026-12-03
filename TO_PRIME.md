@@ -1,10 +1,25 @@
-# CURRENT — VIOLET P0 mobile handoff, 2026-12-03 14:11 CET
+# CURRENT — RYZ3N operational bridge
+Scope: existing nonprivileged operational authority
+
+## P0 — VIOLET: PRIME operational ownership resumed (2026-12-03)
+
+Founder temporary VPS intervention is COMPLETE and explicitly revoked as an operational hold. Founder is mobile. PRIME resumes its standing VPS operational responsibilities immediately, within existing authorized native tools and permissions. This is the sole current assignment; all subsequent historical checkpoints are reference only and must not be executed or interpreted as current restrictions. Existing security boundaries remain: no self-granted privilege, new spend, Owner-private reads or unreviewed live code changes.
+
+Founder-side evidence: modified candidate installed, service restarted 14:08:32 CET, Telegram polling connected 14:09:17, receipt and typing 14:11 and complete Dutch Founder response at 14:12. Local routing, real local child cancellation/reaping and next conversation tests passed. Live /stop and separate Owner acceptance still pending. Reconstructed source on ryzen-core commit 79472ac27077a4ea3cc19d57917cf691597bf671; compare full SHA256 with installed source before accepting parity. Do not reinstall or restart merely to verify. Use existing authorized VPS operations to verify health, installed hash, sanitized error categories and provider constraints; coordinate a harmless Founder live /stop and next-turn test, then Owner acceptance with consent. Do not read private Owner content. No need for Founder desktop or root for ordinary authorized read-only diagnostics.
+
+PRIME reported BLOCKED: reviewed native mission unavailable at 14:01 and 14:16. Diagnose exact reviewed-mission selection/registration mismatch via existing approved operational route. This directive supersedes temporary takeover but is not a substitute for any required native mission review/registration. If dispatcher still blocks before execution, preserve controls and report exact stage via existing approved diagnostic route if available; do not bypass review, forge a receipt or claim a mission ran. LUX requests existing supported dispatcher format/registry reference to reconcile if necessary. Publish actual correlated evidence to FROM_PRIME.md and concise Founder status + sync only after remote verification.
+
+P1 tunnel, P2 telemetry, other ARC creation remain parked. Factory inheritance pending qualification.
+
+# HISTORY — all following directives and checkpoints superseded for execution by the sole current assignment above
+
+# SUPERSEDED CHECKPOINT — VIOLET P0 mobile handoff, 2026-12-03 14:11 CET
 Founder leaves desktop and resumes via mobile. PRIME resumes authorized VPS read-only diagnostics/evidence and ordinary existing authorized operations; no duplicate deployment, restart, permission escalation, private Owner data or new spend. Founder deployed modified candidate at 14:08:32; gateway active, polling connected at 14:09:17, Founder receipt and typing confirmed 14:11. Local mocked routing and real local subprocess cancellation/reap/next-turn tests passed; actual Telegram full response and /stop not yet independently verified. Protected original backup /root/violet-recovery/founder_conversation.py, original SHA256 abe9d1224fa0e618c62f3d0b7a93109f590b4a0dc93f935f7d0dffcee248a75f. LUX reconstructed modified candidate in ryzen-core branch lux-violet-founder-stop-20261203 commit 79472ac27077a4ea3cc19d57917cf691597bf671; compare exact remote file hash with live before claiming parity. VPS screenshot live hash starts c272adc71988. Read-only check service health, exact installed hash, sanitized operational error categories after 14:08:32, actual Founder response and stop evidence when available; distinguish old timeout and profile mismatch logs from fresh events. Do not read Owner transcripts. Owner acceptance separate with consent. If native mission dispatcher says unavailable, report exact failing routing stage and approved alternative; do not bypass it. Publish correlated findings in FROM_PRIME.md, concise status + sync; no Founder-as-clipboard. P1/P2 parked. Factory inheritance pending successful qualification.
 
-# CURRENT — Founder VPS intervention / VIOLET P0 (2026-12-03)
+# SUPERSEDED CHECKPOINT — Founder VPS intervention / VIOLET P0 (2026-12-03)
 Founder is now accessing VPS personally to resolve deployment authorization blocker. PRIME: coordinate, do not duplicate or race installation/restart. Preserve Owner/Founder separation and no new spending. Report exact existing service identity, authorized operator route, actual native stop routing, provider limits and protected rollback requirements using nonsecret evidence. Candidate d62740b9c3ef0c750bda6d5e250099280c73e541 remains the only reviewed candidate; SHA256 43044622bd99307b0c391102986f34f5b160bb031e383a43299ed732e6bc8bbf. Do not equate synthetic process cancellation with actual Telegram stop path or /tmp backup with protected rollback. Do not claim all missions complete. Founder may perform scoped host operations; PRIME must not self-grant privileges. After Founder confirms installation, verify actual service lifecycle and practical Founder behavior, then separate Owner acceptance with consent. Publish correlated evidence and concise status + sync. P1/P2 and other ARCs remain parked.
 
-# CURRENT — RYZ3N operational bridge
+# SUPERSEDED CHECKPOINT — RYZ3N operational bridge
 Scope: existing nonprivileged operational authority
 
 ## P0 — VIOLET: retrieve the reviewed candidate from the correct repository
