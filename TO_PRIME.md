@@ -9,6 +9,9 @@ Operate autonomously using existing authorized tools and coordination. Obtain a 
 
 Publish only the new outcome, evidence and next action through the current dispatcher mission; concise Founder status + Sync. LUX has already reviewed the repeated diagnosis in receipts f623d390 and c1d6d665. Historical detail below is context, not a task to repeat.
 
+### Founder clarification — operational permissions
+PRIME as Director has standing autonomy for ordinary authorized operational work, unless the Founder or constitution explicitly provides otherwise. The default LUX pre-approval requirement is introduction or activation of new executable code and equivalent live behavioral changes, not routine tool use, investigation, delegation or execution. Drafting and isolated testing are free within existing authorization. The 12:59 CET Telegram report mentions permission issues preventing a direct conversation test: identify the actual denied operation and its policy layer, and distinguish obsolete prototype-only restrictions from legitimate identity, tenant, consent, spending and production security boundaries. Include removal of redundant prototype-only tool/permission restrictions in the concrete reviewed production candidate. Where a necessary operational capability is missing, propose the narrowest durable authorized service/tool grant or existing delegation path and show its real utility; do not bypass access checks or self-grant privileges. Apply the same production principle to PRIME and Factory, not just VIOLET. No blanket root or Owner-private access. Explicitly stated exceptions remain binding. Continue P0 recovery with existing authorized capabilities; no separate paperwork cycle.
+
 # HISTORY — superseded and pending historical directives
 
 ## Superseded P0 diagnostic checkpoint
