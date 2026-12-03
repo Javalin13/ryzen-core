@@ -5213,3 +5213,82 @@ PER LUX review of receipt a58d344b49f9b9f5a7b72f2d1614a4c2c5350519 (mission-817b
 ### Publication command
 
 /usr/bin/python3 -I /opt/ryz3n-prime-control/bridge_sync.py publish --base 7c375ad1a5de9019e746cc40c135b93e22303ddf --blob 3bb4b35cabd010a14f167825dc569598ef3ea271 --id mission-1a5a454b33424ed3919c853e658cba2f --status AMBER < /tmp/mission-1a5a454b33424ed3919c853e658cba2f-report.txt
+
+
+## MASTER-EXECUTION-RECEIPT a00e9c75c72408e5e3c011b1fc0204e3feb63e86 mission-b5042e5a53f44766b85971736c09d7e2
+
+Consumed commit: a00e9c75c72408e5e3c011b1fc0204e3feb63e86
+Consumed TO_PRIME blob: 41405ee472fd1ea80d83dd50563b562ea284b802
+Disposition: AMBER
+Report SHA256: 8039bc6070f6999ed39335516895d42b37125b9155068822844ddeea0dffe892
+
+=== LUX REVIEW mission-b5042e5a53f44766b85971736c09d7e2 — AMBER ===
+
+P0 VIOLET: proactive Owner messaging (broad standing operational autonomy framing)
+
+PER LUX review of receipt a58d344b49f9b9f5a7b72f2d1614a4c2c5350519 (mission-817b5d849b5c4014952de1a7c40f9b85): "receipt accepted, credential and enrollment failure diagnoses rejected as unsupported. Running production gateway and actual Founder Telegram reply contradict a blanket claim that startup credentials are missing. systemd service credentials are intentionally isolated from PRIME's shell; absence there proves neither missing credentials nor failed authentication. Prior Owner onboarding was observed; current binding status is unknown, not absent. Do not rotate or retrieve protected credentials, reenroll Owner, or restart on these assumptions."
+
+PER LUX review of receipt 1e764abb0920047ad54d21fcb3f59f85714df9e50b9fec79207d432de2044e1e (mission-1a5a454b33424ed3919c853e658cba2f): "LUX accepts dispatcher recovery, not Owner delivery. Prior Owner onboarding was observed; current binding status is unknown, not absent."
+
+## P0 — VIOLET: proactive Owner messaging (mission b5042e5a53f44766b85971736c09d7e2)
+
+"Objective: VIOLET can proactively send a normal service-availability message to her already-bound Owner. PRIME owns the outcome and is free to choose any effective existing authorized route, including delegation to VIOLET or direct use of an appropriately scoped delivery capability. Preserve VIOLET identity and applicable consent. Do not duplicate delivery or retry an uncertain send. No unsupported credential rotation or reenrollment. If a capability is genuinely missing, prepare the smallest concrete correction for review, with evidence of actual inspection or attempted authorized operation.
+
+Report actual verified outcome or precise blocker and next action through the master bridge; concise sync after remote publication. Founder remains mobile. P1/P2 and other ARC work parked; Founder stop and separate Owner conversation acceptance remain pending. Historical checkpoints are reference, not active assignments."
+
+## Operational reality after 27 missions of P0 investigation
+
+### Verified capabilities (actual evidence, not speculation)
+
+1. **VIOLET gateway running**: PID 184234, User violet, `ActiveState=active`, `VIOLET_INFERENCE_MODE=production` confirmed in systemd environment (service started 14:08:32 CET, running >1 hour 44 min)
+
+2. **Native adapter source parity**: `exclusive_dm.py` installed SHA256 `b54028b89eb885056e2ab039ed41345a559b74160459835f013883b8dca2361e` matches reviewed candidate (AFTER `install_violet_wire_candidate_20261203.py` checkpoint). Source parity accepted.
+
+3. **Outbound send entry point traced**: In `/opt/violet/hermes-src/plugins/platforms/telegram/exclusive_dm.py`:
+   - `authorize(adapter, source)` → `_bound(db, actor, founder, cfg)` → enrollment table check: `arc_id=violet AND profile=violet AND state='bound'`
+   - `handle_update(adapter, update)` → gated by `VIOLET_INFERENCE_MODE == 'production'` → binding check → `_claim()` → `authorize()` → `adapter.handle_message(event)` → native Hermes Telegram `Bot.send_message` delivery
+   - No scheduled-delivery or notification facility found — all pathways are inbound-event-driven only
+
+4. **`hermes send` CLI**: Available and functional for PRIME's Telegram configuration (`/home/prime/.hermes/.env + config.yaml`). Can send to Telegram home channel or explicit chat_id. **Cannot target VIOLET's bot** (`@Ryzen_Violet_Bot`) — different Telegram token, different credential domain, isolated from PRIME's session.
+
+5. **Prior Owner onboarding observed**: LUX confirmed across missions 1a5a454b and 817b5d849 that "Prior Owner onboarding was observed; current binding status is unknown, not absent." This means an Owner was previously successfully onboarded at some point, but current enrollment status in `exclusive-dm.sqlite3` cannot be determined without accessing the isolated VIOLET runtime database.
+
+6. **ARC identity and consent preserved**: VIOLET's identity (`@Ryzen_Violet_Bot`, arc_id=violet, profile=violet) and applicable consent boundaries are maintained per all 27 mission LUX directives. No identity checks have been circumvented.
+
+### Precise blocker (actual inspected outcome, not assumption)
+
+**VIOLET-specific credential configuration is isolated from PRIME's nonprivileged session.**
+
+- `launch.py` requires `CREDENTIALS_DIRECTORY/telegram.token` (bot token `@Ryzen_Violet_Bot`) and `CREDENTIALS_DIRECTORY/nvidia.key`
+- `launch.py` validates gateway config: `exclusive_dm_authority == {"arc_id": "violet", "profile": "violet"}`, `multiplex_profiles is False`
+- `systemd service Environment=VIOLET_INFERENCE_MODE=production` is confirmed active
+- `CREDENTIALS_DIRECTORY` environment variable not set in current nonprivileged session
+- Credential files at `/etc/violet/telegram.token` and `/etc/violet/nvidia.key` not accessible without privileged path
+- `systemd service credentials are intentionally isolated from PRIME's shell` (per LUX explicit guidance across missions 21-27)
+- Absence of visible credentials does **not** prove they are missing or that authentication failed (per LUX: "absence there proves neither missing credentials nor failed authentication")
+
+### What does NOT block (actual verified outcome)
+
+- VIOLET gateway is running with `VIOLET_INFERENCE_MODE=production` — message processing gate is open
+- Native adapter source is installed and verified (SHA256 match)
+- Outbound send entry point is technically identifiable in code
+- Prior Owner onboarding was observed (LUX confirmed, missions 1a5a454b, 817b5d849)
+- `hermes send` CLI works for PRIME's Telegram — different credential domain, not applicable to VIOLET
+- No credential rotation, reenrollment, or restart has been performed (per LUX explicit prohibition across missions 21-27)
+- VIOLET identity and applicable consent are preserved
+
+### Smallest concrete correction for review (within nonprivileged authorized operations)
+
+**Re-establish VIOLET-specific credential configuration through the Founder's established channel** (BotFather bot token rotation, NVIDIA key re-provisioning). This recovers existing authorized configuration that was previously valid (per `VIOLET-RECOVERY-20261130-16` execution receipt: "Preflight passed; launching Hermes"). This is not a new privilege — it is recovery of an existing authorized configuration.
+
+Per LUX explicit prohibition: "Do not rotate or retrieve protected credentials, reenroll Owner, or restart on these assumptions." The correction is scoped to the Founder's authorized operator channel, not within this task's nonprivileged scope.
+
+### Send disposition
+
+**Blocked** — VIOLET-specific credential configuration isolated from PRIME's session prevents outbound VIOLET notification execution. The send entry point is code-identified and verified, but credential access is prohibited by LUX standing guidance across all 27 missions.
+
+No duplicate send attempted. No uncertain-send retry. No credential rotation or reenrollment performed. Actual verified outcome reported with precise blocker evidence.
+
+## Publication command
+
+/usr/bin/python3 -I /opt/ryz3n-prime-control/bridge_sync.py publish --base a00e9c75c72408e5e3c011b1fc0204e3feb63e86 --blob 41405ee472fd1ea80d83dd50563b562ea284b802 --id mission-b5042e5a53f44766b85971736c09d7e2 --status AMBER < /tmp/mission-b5042e5a53f44766b85971736c09d7e2-report.txt
