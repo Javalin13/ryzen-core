@@ -1,0 +1,31 @@
+--- a/plugins/platforms/telegram/exclusive_dm.py
++++ b/plugins/platforms/telegram/exclusive_dm.py
+@@ -87,7 +87,7 @@
+         ref = getattr(source, '_transport_adapter_ref', None)
+         actor = source.user_id
+         if (not callable(ref) or ref() is not adapter
+-                or source.platform != Platform.TELEGRAM or source.profile != cfg['profile']
++                or source.platform != Platform.TELEGRAM or source.profile is not None
+                 or source.chat_type != 'dm' or getattr(source, 'is_bot', False)
+                 or getattr(source, 'profile_route_rejected', False)
+                 or not isinstance(actor, str) or not actor.isascii() or not actor.isdecimal()
+@@ -154,7 +154,7 @@
+                                   message_id=str(msg.message_id))
+     if source.profile not in (None, cfg['profile']) or source.profile_route_rejected:
+         return
+-    source.profile = cfg['profile']
++    source.profile = None
+     if not authorize(adapter, source):
+         return
+     from .message_receipt import acknowledge
+--- a/gateway/authz_mixin.py
++++ b/gateway/authz_mixin.py
+@@ -966,7 +966,7 @@
+             if not all(type(v) is str and v for v in (arc, profile)) or self._active_profile_name() != profile:
+                 return False
+             actor, chat = source.user_id, source.chat_id
+-            if (source.platform != Platform.TELEGRAM or source.profile != profile
++            if (source.platform != Platform.TELEGRAM or source.profile is not None
+                     or source.chat_type != 'dm' or getattr(source, 'is_bot', False)
+                     or type(actor) is not str or not actor.isascii() or not actor.isdecimal() or chat != actor):
+                 return False

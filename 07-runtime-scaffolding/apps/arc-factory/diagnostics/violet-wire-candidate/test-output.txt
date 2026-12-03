@@ -1,0 +1,19 @@
+PASS bound Owner standalone
+PASS nonempty configured wire rejected in standalone
+PASS foreign wire rejected
+PASS unknown actor
+PASS Founder excluded
+PASS wrong chat
+PASS group denied
+PASS bot denied
+PASS other platform denied
+PASS forged adapter ref denied
+PASS rejected route denied
+PASS revoked Owner denied
+PASS multiplex denied
+PASS wrong runtime denied
+PASS wrong ARC config denied
+PASS restored fixture
+PASS native handler source.profile normalization AST
+LIMIT: synthetic function tests only; full native provenance, FIFO, commands and live acceptance not proven.
+STAGED /tmp/violet-review.O6reU5eq/output; publish patch, manifest and actual output for LUX review.

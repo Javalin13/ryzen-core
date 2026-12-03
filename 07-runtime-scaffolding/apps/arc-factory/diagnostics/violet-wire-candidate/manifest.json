@@ -1,0 +1,15 @@
+{
+  "input_sha256": {
+    "plugins/platforms/telegram/exclusive_dm.py": "b232df2f1b73ec4598a0834e8716d0d9e6c1a0a2a9dd27dcbcecabeb8a4bb9fe",
+    "gateway/authz_mixin.py": "7da28d2780465e038c6faf3d99302bf183b48883f0e5261bc9879187063db8e0"
+  },
+  "candidate_sha256": {
+    "plugins/platforms/telegram/exclusive_dm.py": "b54028b89eb885056e2ab039ed41345a559b74160459835f013883b8dca2361e",
+    "gateway/authz_mixin.py": "6aa024d8e1c4d71667b8ef22cf894f3dbf2776f2a4c9646daff4915cae2c09e7"
+  },
+  "native_ingress_unchanged_sha256": "7bff76166aadd4e0f215c001bb4b6f8cadd33ff7e06db3701635f559aa87b9f6",
+  "compile": "PASS",
+  "synthetic_candidate_function_tests": "PASS",
+  "native_integration_and_live_tests": "PENDING",
+  "installation": "NOT PERFORMED"
+}
