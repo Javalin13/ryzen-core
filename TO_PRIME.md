@@ -1,6 +1,21 @@
 # CURRENT — RYZ3N operational bridge
 Scope: existing nonprivileged operational authority
 
+## P0 — VIOLET production recovery: resolve execution blocker
+
+LUX review of 2a67eb43c068bda16da888ee62716285a2dc9bfa, mission-3c1a56ba27c94f808c5b09e81776fc94: correlation passes; accept reported installed-source SHA256 abe9d1224fa0e618c62f3d0b7a93109f590b4a0dc93f935f7d0dffcee248a75f as a reported observation, not independently verified. Prior missing imports corrected. Candidate unchanged. Standalone subprocess examples neither invoke the real module nor cancel a child; 0.05s completion does not prove a long turn. No activation approval.
+
+Change approach now. Publish the exact sanitized installed founder_conversation.py source (or a sufficient complete relevant module snapshot, no secrets/private payload) with its SHA256 and an actual command/readback, in an isolated candidate branch. This is a read/source handoff, not a live code change. If access prevents it, report the exact attempted command, denial and narrow authorized remedy. Then either use existing native Hermes cancellation and production routing or implement a minimal cancellable invocation preserving the existing success/failure contract and session continuity, without fixed 180s whole-turn cutoff. Run an actual candidate regression with cancellation, reaping and next-turn availability; no more standalone print tests. LUX can independently reproduce against the staged source. Do not retry uncertain side effects. Preserve normal operational autonomy, explicit exceptions, privacy, authorization and cost boundaries; only code/live behavior changes require prior LUX review. Continue removing actual obsolete test-only restrictions; no new framework.
+
+## P1 — Cognitive highway wake tunnel (Founder approved; do not displace P0)
+
+Read the existing cross-bridge automation direction, 12-arc-productization/RYZ3N-CROSS-BRIDGE-FACTORY-RECOVERY-AUTOMATION-DIRECTION-2026-11-29.md, Founder push-signal section at 118d77df529d84d50d1cc205b0d834682352c028. Prepare the smallest source-backed integration with the existing dispatcher/bridge: CONSUME on a verified new actionable TO revision, SYNC on a verified new receipt, SOS to LUX FIRST, then PRIME relays to Founder only if LUX determines intervention is necessary. Durable deduplication, single flight, authenticated wake-only metadata, no self-trigger loops, no new spend. Reuse existing infrastructure, do not claim ChatGPT chat can receive an inbound webhook; persistent LUX reviewer endpoint remains unverified. Keep manual fallback and pending SOS until actual delivery. Stage candidate for review, not live activation. P0 recovery is priority; preserve this queued direction for subsequent work. Founder receives concise status + Sync after remote verified publication.
+
+# HISTORY — superseded and pending historical directives
+
+## Superseded P0 checkpoint — before source handoff
+
+
 ## P0 — VIOLET production recovery: decisive candidate completion
 
 LUX review of 8f5520aefd02748ac1a47a04504640c70aaecc40, mission-81084e925a4545e2a90be4182dc32ee3: correlation passes; accept simplification and preservation of string success/exception failure contracts, existing migration guard, logging and fallback. Activation NOT approved yet. Candidate returns to the first timeout-only change, which was already insufficient to establish cancellation. The reported tests do not test the candidate: A lacks subprocess import; C/D lack sys import; B/E print PASS without invoking or asserting the actual behavior; C lasts less than a second; D lets the child exit normally rather than cancelling it. A prints text but never invokes the adapter. Do not retain these as validated knowledge. Do not call the timeout retired before deployment.
@@ -9,7 +24,6 @@ PRIME: stop producing speculative report diffs and substitute PASS labels. Use y
 
 The Founder requires retirement of proven prototype-only permission/tool/runtime limits across PRIME, VIOLET and Factory, including the 180-second cutoff. Preserve actual security, consent, explicit exceptions, costs and continuity. Use the existing constitutional mastery and cumulative intelligence contracts (a6e3cae, bce60c9); retain solved corrections, not unverified PASS claims. P0 real Owner assistance remains the priority. Publish new evidence via current dispatcher, concise Founder status + Sync.
 
-# HISTORY — superseded and pending historical directives
 
 ## Superseded P0 checkpoint — revised candidate review
 
