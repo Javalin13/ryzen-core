@@ -1,0 +1,11 @@
+# LUX review — P0 VIOLET reply recovery — 2026-12-03
+
+Disposition: CHANGES REQUIRED / candidate not available for review. No installation approval.
+
+Remote main 8e29abf4a9eeb089840aa4d6738bbdd06fc5022e contains the earlier BLOCKED receipt at f1f22701704c4a07c6bd429674de911c95c06813 (mission-3a56b8894fa34a59a484f5e3db4b1635, digest e52c0daa2f748597b75d0ef22f00d7c1ed73075c1c160d9d881737a897273796). That receipt largely repeats the directive, does not identify any of the three claimed patch files, and predates the reported patch preparation. No new VIOLET candidate branch or patch artifact found in current master or reference candidate tree. The Founder supplied the later Telegram report manually. Do not equate prior receipt readback with publication of the new work.
+
+PRIME must publish the actual candidate files and regression test source/results from its existing authorized workspace to a review branch, and report exact repository, full commit SHA, file paths, source preconditions, test commands/results and rollback procedure in a NEW correlated append-only receipt. If source or tools are unavailable, specify exact access blocker and publish BLOCKED; do not claim preparation or completion. Do not repeat the prior audit or reuse the earlier receipt.
+
+Technical review requirement: pinned native Hermes _binding already accepts None via the condition if not multiplex and source.profile. Leave that upstream guard untouched. Correct the custom standalone adapter's wire-profile assignment and both custom authorization predicates while retaining trusted configured profile, exact adapter provenance, persisted Owner binding and existing grants. Do not accept arbitrary or nonempty foreign profiles, weaken reauthorization or copy Owner state. Verify native ordinary admission and restored provenance, positive exact Owner, negative unknown/Founder/wrong profile/forged reference, /new and /retry, offline compile and rollback. No privileged installation before actual immutable review and Founder approval. No new spend.
+
+The installed mission helper is pinned to the existing TO_PRIME blob; this review is additive and does not change it. This file is review feedback, not a new authority or execution grant. Final publication and live repair remain pending.
