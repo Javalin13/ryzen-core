@@ -1,3 +1,6 @@
+# CURRENT — Founder VPS intervention / VIOLET P0 (2026-12-03)
+Founder is now accessing VPS personally to resolve deployment authorization blocker. PRIME: coordinate, do not duplicate or race installation/restart. Preserve Owner/Founder separation and no new spending. Report exact existing service identity, authorized operator route, actual native stop routing, provider limits and protected rollback requirements using nonsecret evidence. Candidate d62740b9c3ef0c750bda6d5e250099280c73e541 remains the only reviewed candidate; SHA256 43044622bd99307b0c391102986f34f5b160bb031e383a43299ed732e6bc8bbf. Do not equate synthetic process cancellation with actual Telegram stop path or /tmp backup with protected rollback. Do not claim all missions complete. Founder may perform scoped host operations; PRIME must not self-grant privileges. After Founder confirms installation, verify actual service lifecycle and practical Founder behavior, then separate Owner acceptance with consent. Publish correlated evidence and concise status + sync. P1/P2 and other ARCs remain parked.
+
 # CURRENT — RYZ3N operational bridge
 Scope: existing nonprivileged operational authority
 
