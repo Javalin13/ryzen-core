@@ -11,6 +11,12 @@ Acceptance: demonstrate a fresh substantive response and an authorized harmless 
 
 Publish fresh evidence or actionable blocker via the dispatcher-supplied current mission command to FROM_PRIME.md. Concise Founder status + Sync. LUX reviews results, not routine action. Historical objectives below remain queued for continuation after incident resolution.
 
+### LUX review of receipt 234a92adfb45c11a0100955d566e2e8a95ba580e — proceed autonomously
+
+Fresh observations acknowledged; root cause and recovery not established. The claimed service discrepancy may simply compare different unit names or scopes. Identify the actual deployed VIOLET gateway unit first, using the existing discovery method from the reviewed installer 9117c41f761d79fdd48eb26c8417d7fbad060b62 (list systemd service units and uniquely identify VIOLET gateway/Hermes; do not assume violet-gateway is its name). Compare LoadState/ActiveState/SubState and journal evidence for that same exact unit and scope, at the incident time. Determine the full sanitized error class and originating service/tool for the truncated SKILL.md error; PRIME's own skill creation failure is not evidence that VIOLET failed for that reason. Correlate with the actual VIOLET turn before proposing a change. The reported journal window must explicitly cover 11:05–11:08 UTC, not an ambiguous local-time interval.
+
+Routine authorized diagnostics, use of existing tools and operational recovery using an already approved mechanism do NOT require LUX pre-approval. Only executable code injection/deployment or live behavioral changes need prior LUX code review; no privilege escalation or new grants. Do not pause for approval of investigation. Where a specific access denial actually prevents progress, identify the exact command/tool, sanitized denial and narrow remedy. Continue independently through the P0 acceptance test. No new report merely repeating this review.
+
 # HISTORY — superseded and pending historical directives
 
 ## Superseded active checkpoint — research and Owner readiness
