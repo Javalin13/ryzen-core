@@ -11,6 +11,10 @@ Report actual outcome and concise supporting operational evidence through the ma
 
 Standing operational principle: LUX defines outcomes, reviews code and evaluates evidence; PRIME independently determines and carries out authorized operational methods. Do not treat ordinary tool use, read-only inspection, or authorized recovery as requiring a new per-action LUX approval. This clarifies existing authority, not a change to OS permissions or dispatcher authorization. Historical directives and evidence remain in Git history, including e1cc7d83ef7bd8e83233f92a688a432f1deb9624.
 
+## Concrete next action
+
+LUX accepts dispatcher recovery, not Owner delivery. Archived native VIOLET ingress source (VIOLET-ARC 97af00328f0a7344b31fc033bbe6ecb82e787d7b, arc/evidence/native-20261130/violet-native-route.py) shows exact Owner binding checks and inbound adapter routing, but does not establish a proactive delivery entry point. Inspect current installed /opt/violet/hermes-src/plugins/platforms/telegram/exclusive_dm.py and relevant adapter or existing notification tool source with real native tools, then independently trace the existing authorized outbound route. The archive is a lead, not live proof. If existing authorized route and applicable consent permit, perform the availability notification once; otherwise identify the actual missing capability or authorization and propose the smallest correction. Report actual observed tool result and send disposition only, not a reconstruction of past missions. Do not copy raw Owner state or identifiers. No per-action LUX approval for ordinary authorized operations. Do not modify protected control code or bypass authorization.
+
 # HISTORY — superseded and pending historical directives
 
 Historical checkpoints are preserved in Git history. They are not active assignments.
