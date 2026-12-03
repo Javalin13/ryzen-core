@@ -289,3 +289,21 @@ Original checkout HEAD: 0405fc3b40651263f3f7c31aa598d2420442c1f1 (preserved).
 Both canonical documents read and their exact Git object hashes verified.
 Disposition: changed directive; no reviewed executable dispatch for this revision.
 No model turn, historical directive replay, VIOLET change, or new privilege. General agent dispatch and continuous autonomous anti-drift enforcement are not yet proven.
+
+
+## MASTER-EXECUTION-RECEIPT 63c7b159f83ac2a22e7da29fa3dc23d9da1d9b81 operator-recovery-ccd4bed-20261203
+
+Consumed commit: 63c7b159f83ac2a22e7da29fa3dc23d9da1d9b81
+Consumed TO_PRIME blob: 123433abc1ac5cd051df3d587690cf60622d651f
+Disposition: BLOCKED
+Report SHA256: e23c77bb451c51d035b0ebb175f2f45a6bea482026dd162c702efcb4c8657011
+
+Operator-mediated recovery; not autonomous PRIME publication.
+Local claimed receipt commit: ccd4bedfc3f036d51b2884b2f63ccbcc847e46d2
+Local parent: 0405fc3b40651263f3f7c31aa598d2420442c1f1
+Remote base at recovery: 63c7b159f83ac2a22e7da29fa3dc23d9da1d9b81
+Local changed path: FROM_PRIME.md only.
+Local append-only against its own parent: True.
+Original local commit and checkout preserved. Original report text not exported pending review.
+No VIOLET source patch or tests established by this receipt. Native VIOLET repair remains pending.
+PRIME previously reported remote publication, but LUX and Founder verified local-only commit. Automatic execution/reporting and final sync remain unqualified.
