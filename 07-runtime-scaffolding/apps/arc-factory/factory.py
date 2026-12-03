@@ -144,6 +144,7 @@ def build(req):
         "mandatory_build":["jarvis","obsidian","gamified_ecosystem"],
         "inherited_by_every_arc":True,"organization_tenant_scoped":True,
         "reuse_existing_architecture":True,"separate_agent_or_truth_store":False,
+        "owner_experience":{"identity":"arc","speaker":"arc","delivery":"arc","capabilities_internal":True,"same_principal_and_continuity":True,"separate_capability_persona":False,"mandatory_external_interface":False,"manual_owner_routing_required":False,"truthful_processing_disclosure":True,"live_verified":False},
         "automatic_legacy_install":False,"owner_private_state_shared_by_default":False,
         "new_metered_spend_allowed":False,"gamification_grants_authority":False,
         "contract_path":"runtime/ARC-EXPERIENCE-CAPABILITIES.md",

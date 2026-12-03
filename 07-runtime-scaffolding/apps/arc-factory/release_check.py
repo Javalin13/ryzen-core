@@ -51,7 +51,12 @@ def main():
     require(set(experience["live_acceptance"])==set(experience["mandatory_build"]) and not any(experience["live_acceptance"].values()),"unverified experience marked live")
     for capability in experience["mandatory_build"]:
         require(experience[capability]["state"]=="source_contract_live_integration_pending" and all(v is True for k,v in experience[capability].items() if k!="state"),"experience contract drift: "+capability)
+    owner_experience=experience["owner_experience"]
+    require(all(owner_experience[k]=="arc" for k in ("identity","speaker","delivery")),"ARC must be the sole ordinary Owner-facing identity")
+    require(all(owner_experience[k] is True for k in ("capabilities_internal","same_principal_and_continuity","truthful_processing_disclosure")),"ARC experience integration drift")
+    require(not any(owner_experience[k] for k in ("separate_capability_persona","mandatory_external_interface","manual_owner_routing_required","live_verified")),"fragmented or unverified ARC experience")
     experience_doc=files[experience["contract_path"]].decode()
+    require("The ARC is the sole ordinary Owner-facing identity" in experience_doc and "JARVIS is technology the ARC uses" in briefing,"single ARC identity requirement missing")
     for invariant in ("JARVIS","Obsidian","Gamified ecosystem","Acceptance:","Consolidation order","Factory"):
         require(invariant in experience_doc,"experience contract missing: "+invariant)
     require("ARC-EXPERIENCE-CAPABILITIES.md" in briefing and "ARC-EXPERIENCE-CAPABILITIES.md" in files["runtime/README.md"].decode(),"effective experience context missing")
