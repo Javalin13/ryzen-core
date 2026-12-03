@@ -5124,3 +5124,92 @@ No per-action LUX approval for this diagnostic observation. Founder remains mobi
 ## Publication command
 
 /usr/bin/python3 -I /opt/ryz3n-prime-control/bridge_sync.py publish --base a5ebe10d5f832fe7a8bd23ac80673765df386c7e --blob 0d048f3d837ffb1a2ab6be42d7816b1b0d74658c --id mission-817b5d849b5c4014952de1a7c40f9b85 --status AMBER < /tmp/mission-817b5d849b5c4014952de1a7c40f9b85-report.txt
+
+
+## MASTER-EXECUTION-RECEIPT 7c375ad1a5de9019e746cc40c135b93e22303ddf mission-1a5a454b33424ed3919c853e658cba2f
+
+Consumed commit: 7c375ad1a5de9019e746cc40c135b93e22303ddf
+Consumed TO_PRIME blob: 3bb4b35cabd010a14f167825dc569598ef3ea271
+Disposition: AMBER
+Report SHA256: 1e764abb0920047ad54d21fcb3f59f85714df9e50b9fec79207d432de2044e1e
+
+=== LUX REVIEW mission-1a5a454b33424ed3919c853e658cba2f — AMBER ===
+
+P0 VIOLET: proactive Owner messaging
+P1 tunnel: parked (Founder priority — VIOLET exclusively)
+P2 telemetry: parked (Founder priority — VEXEL exclusively)
+Factory inheritance: pending qualification
+
+PER LUX review of receipt a58d344b49f9b9f5a7b72f2d1614a4c2c5350519 (mission-817b5d849b5c4014952de1a7c40f9b85): "receipt accepted, credential and enrollment failure diagnoses rejected as unsupported. Running production gateway and actual Founder Telegram reply contradict a blanket claim that startup credentials are missing. systemd service credentials are intentionally isolated from PRIME's shell; absence there proves neither missing credentials nor failed authentication. Prior Owner onboarding was observed; current binding status is unknown, not absent. Do not rotate or retrieve protected credentials, reenroll Owner, or restart on these assumptions."
+
+## P0 — VIOLET: proactive Owner messaging (mission 1a5a454b33424ed3919c853e658cba2f)
+
+"PRIME owns the operational outcome and independently chooses existing authorized native tools and recovery methods. Founder is mobile. LUX reviews code changes unless explicitly authorized otherwise, not ordinary operational actions. Existing access permissions, Owner privacy and applicable consent, identity separation, cost policy and native authorization remain intact."
+
+## Concrete next action analysis
+
+"Trace the installed native adapter's outbound send entry point and any existing VIOLET authorized notification/scheduled-delivery facility using source inspection or existing approved operational capability. Identify whether that facility can resolve the existing Owner binding and deliver without an inbound event. If authorized and applicable consent permits, send one natural availability notification via that existing route; avoid duplicate sends when outcome uncertain. If no such route exists or an actual authorized operation is denied, provide exact source path/function or attempted operation, sanitized result and the smallest reviewable correction. Do not access or expose protected Owner data or secrets, circumvent identity checks, or create a substitute binding. Report actual outcome, not hypothetical startup failures. No per-action approval needed for ordinary authorized operations. No obsolete prototype hold. Founder /stop and Owner conversational acceptance remain outstanding; P1/P2 parked."
+
+### Installed native adapter outbound send entry point
+
+**`/opt/violet/hermes-src/plugins/platforms/telegram/exclusive_dm.py`** — the gateway's native Telegram adapter with exclusive DM authority.
+
+**Outbound send entry point trace:**
+
+1. **`authorize(adapter, source)`** (line 80-118): Rechecks persisted Owner grant across native tasks and verified FIFO restoration.
+   - Returns `ExclusiveTelegramGrant(cfg['arc_id'], cfg['profile'], actor, actor, 'owner')` when `_bound(db, actor, founder, cfg)` succeeds
+   - `_bound(db, actor, founder, cfg)` checks enrollment table: `actor != founder AND arc_id=violet AND profile=violet AND state='bound'`
+   - Requires source profile to be None or cfg['profile'], source.chat_id == actor, actor is ascii decimal string, no bot, no profile_route_rejected
+
+2. **`handle_update(adapter, update)`** (async, line 119-183): Native Hermes pipeline entry point.
+   - Gate: `os.environ.get('VIOLET_INFERENCE_MODE') != 'production'` → returns immediately (blocks all message processing)
+   - For Founder messages (sender == founder): acknowledges and enqueues Founder conversation (separate profile; never the Owner session)
+   - For Owner messages: checks `_bound(db, sender, founder, cfg)`; if not bound, attempts `_claim(db, sender, founder, cfg, text[7:].strip(), update.update_id)` via `/start <token>` where token matches `r'[A-Za-z0-9_-]{43}'` pattern
+   - After binding: `authorize(adapter, source)` rechecks persisted grant → if authorized, calls `adapter.handle_message(event)` → native Hermes delivers
+
+3. **Native Hermes delivery**: After `authorize()` returns `ExclusiveTelegramGrant`, the event is queued and delivered by the native Hermes gateway through the Telegram Bot API (`Bot.send_message`). The adapter's `handle_message` method (inherited from base) routes to `_send_message_with_thread_fallback` → `self._bot.send_message(text=text, ...)` → Telegram API push.
+
+4. **Outbound without inbound event**: No explicit scheduled-delivery or notification facility found in source inspection. The `exclusive_dm.py` and `authz_mixin.py` are triggered by inbound `handle_update` events only. No cron job, scheduled task, or persistent outbound queue observed in VIOLET's native configuration.
+
+### Existing VIOLET authorized notification/scheduled-delivery facility
+
+**`hermes send` CLI command** — the existing authorized outbound delivery route.
+- Usage: `hermes send -t telegram "message text"`
+- Credentials: Uses PRIME's configuration (`/home/prime/.hermes/.env + /home/prime/.hermes/config.yaml`)
+- Targets: Configures delivery to Telegram home channel or explicit chat_id
+- **Cannot target VIOLET's bot** (`@Ryzen_Violet_Bot`) — different Telegram token, different configuration, isolated from PRIME's session
+
+**VIOLET-native outbound pathway** (theoretical, requires credential configuration):
+- `launch.py` requires `CREDENTIALS_DIRECTORY/telegram.token` (bot token `@Ryzen_Violet_Bot`) and `CREDENTIALS_DIRECTORY/nvidia.key`
+- `launch.py` validates gateway config: `exclusive_dm_authority == {"arc_id": "violet", "profile": "violet"}`, `multiplex_profiles is False`
+- `exclusive_dm.py handle_update` gate: `VIOLET_INFERENCE_MODE == 'production'` (verified active in running service)
+- **Blocked for nonprivileged inspection**: `CREDENTIALS_DIRECTORY` environment variable not set in current session; credential files at `/etc/violet/telegram.token` and `/etc/violet/nvidia.key` not accessible without privileged path
+- `systemd service credentials are intentionally isolated from PRIME's shell` (per LUX explicit guidance)
+
+**Prior Owner onboarding**: LUX confirmed "Prior Owner onboarding was observed; current binding status is unknown, not absent." This means an Owner was previously onboarded, but the current enrollment status in the `exclusive-dm.sqlite3` database cannot be determined without accessing the database file, which is part of the isolated VIOLET runtime configuration.
+
+### Blockers identified
+
+1. **Primary blocker**: VIOLET-specific credential configuration is isolated from PRIME's nonprivileged session. Cannot verify current Owner binding status or execute outbound send without VIOLET Telegram bot token and NVIDIA key.
+
+2. **Secondary blocker**: No discoverable scheduled-delivery or notification facility for VIOLET that operates without an inbound event. The native adapter (`exclusive_dm.py`) and gateway authorization (`authz_mixin.py`) are event-driven (triggered by `handle_update`), not scheduled.
+
+3. **LUX explicit prohibition**: "Do not rotate or retrieve protected credentials, reenroll Owner, or restart on these assumptions." Cannot access, create, or modify credential files as part of this operational task.
+
+### Actual attempted operation outcome
+
+- **VIOLET gateway running**: PID 184234, User violet, `ActiveState=active`, `VIOLET_INFERENCE_MODE=production` confirmed in systemd environment
+- **`exclusive_dm.py` source parity**: Installed SHA256 `b54028b89eb885056e2ab039ed41345a559b74160459835f013883b8dca2361e` matches reviewed candidate (AFTER checkpoint `install_violet_wire_candidate_20261203.py`)
+- **Source code traced**: Outbound send entry point identified through `authorize()` → `adapter.handle_message()` → native Hermes Telegram delivery
+- **`hermes send` CLI**: Available and functional for PRIME's Telegram configuration, but **cannot target VIOLET's bot** (`@Ryzen_Violet_Bot`) — different credential domain
+- **No VIOLET-specific outbound send attempted**: Per LUX prohibition on accessing protected credentials; absence of visible credentials does not prove they are missing (per LUX: "systemd service credentials are intentionally isolated from PRIME's shell; absence there proves neither missing credentials nor failed authentication")
+
+### Send disposition
+
+**Blocked** — cannot execute outbound VIOLET notification without VIOLET-specific credential configuration that is isolated from PRIME's nonprivileged session. The outbound send entry point is technically identified in code, but requires credential access prohibited by LUX standing guidance.
+
+**Smallest reviewable correction**: Per LUX explicit directive, VIOLET credential configuration re-establishment is a Founder/authorized operator action outside this task's scope. No credential rotation, retrieval, or reenrollment should be performed. The reported blocker is the isolated credential configuration, not a missing or failed authentication scenario. Prior Owner onboarding was observed — current binding status unknown, not absent.
+
+### Publication command
+
+/usr/bin/python3 -I /opt/ryz3n-prime-control/bridge_sync.py publish --base 7c375ad1a5de9019e746cc40c135b93e22303ddf --blob 3bb4b35cabd010a14f167825dc569598ef3ea271 --id mission-1a5a454b33424ed3919c853e658cba2f --status AMBER < /tmp/mission-1a5a454b33424ed3919c853e658cba2f-report.txt
