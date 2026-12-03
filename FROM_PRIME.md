@@ -272,3 +272,20 @@ Original checkout HEAD: 0405fc3b40651263f3f7c31aa598d2420442c1f1 (preserved).
 Both canonical documents read and their exact Git object hashes verified.
 Disposition: matched current alignment checkpoint.
 No model turn, historical directive replay, VIOLET change, or new privilege. General agent dispatch and continuous autonomous anti-drift enforcement are not yet proven.
+
+
+## MASTER-EXECUTION-RECEIPT b3753ed88ee518e85de047c44d704385f00929cd native-consume-794af396d0db4e53a79bc622a0b8850a
+
+Consumed commit: b3753ed88ee518e85de047c44d704385f00929cd
+Consumed TO_PRIME blob: 0ebaba00c2be9f448652d417ff37f98cf11210d4
+Disposition: BLOCKED
+Report SHA256: 0331ba5035d535422b1a618850496d7281acff74215cdba643db16a3552b71da
+
+Native authenticated consume alignment diagnostic (fixed non-model operation).
+Actual remote base: b3753ed88ee518e85de047c44d704385f00929cd
+Actual TO_PRIME blob: 0ebaba00c2be9f448652d417ff37f98cf11210d4
+Actual FROM_PRIME blob: 20eb7e602233e6c8d13eb5c5b30000fb389386c5
+Original checkout HEAD: 0405fc3b40651263f3f7c31aa598d2420442c1f1 (preserved).
+Both canonical documents read and their exact Git object hashes verified.
+Disposition: changed directive; no reviewed executable dispatch for this revision.
+No model turn, historical directive replay, VIOLET change, or new privilege. General agent dispatch and continuous autonomous anti-drift enforcement are not yet proven.
