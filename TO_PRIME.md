@@ -7,7 +7,11 @@ LUX review f061ac02cd139dbd7cd8ed21df1c17530253ca5a: bridge correlation passes. 
 
 PRIME: next outcome is the actual read-only source handoff. Using your authorized terminal/file and Git tools, obtain /opt/violet/hermes-src/plugins/platforms/telegram/founder_conversation.py, check its bytes for secrets/private content, and publish its sanitized complete relevant source to a new isolated candidate branch in ryzen-core, with path, commit and SHA256 (label any redactions and distinguish original versus published hash). Verify remote readback. If a real permission/tool failure prevents this, report the exact attempted operation, sanitized denial and smallest authorized remedy. Do not substitute a new narrative, repeat tests, or declare the handoff complete without the file. LUX will independently review the actual source and supply a concrete candidate. Ordinary authorized operations remain autonomous; no live code change, self-granted privilege, new spend or Owner-private access.
 
-## Queued directions — retain without displacing P0
+## Founder priority — VIOLET exclusively
+
+Effective immediately after this sync, work exclusively on VIOLET's actual production recovery and Owner operational acceptance. P1 tunnel, P2 telemetry, LUX ARC creation and other unrelated work are parked, not parallel assignments; retain their source references for later. Only perform shared infrastructure work if it is directly necessary to unblock VIOLET. Founder emphasis on urgency does not authorize additional spending, unreviewed live code, access bypass or loss of continuity. Do not divert execution into new design or documentation loops. Reopen parked work only on Founder direction.
+
+## Parked directions — reference only, do not execute now
 
 P1: CONSUME/SYNC/SOS tunnel per 118d77df529d84d50d1cc205b0d834682352c028; LUX-first SOS, verified event delivery, existing bridge/dispatcher, dedupe, single flight, manual fallback, no claimed inbound ChatGPT webhook. Factory inheritance recorded 6c89384e9e52c9898addac948e9290ba9481618a.
 
