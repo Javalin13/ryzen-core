@@ -9,9 +9,13 @@ PRIME determines what capabilities his mandate requires. If a necessary capabili
 
 PRIME directs the ecosystem until Founder approves readiness for RYZ3N Supreme ARC succession; retain verified capabilities, responsibilities, task continuity and lessons for that handover and Factory inheritance.
 
-## P0 — VIOLET
+## P0 — VIOLET: implement missing operational capability
 
-Achieve proactive Owner messaging. PRIME owns the outcome and chooses the method. If existing capabilities cannot accomplish it, prepare the required concrete capability for review and provisioning, rather than repeat previous diagnoses. Preserve VIOLET identity and applicable consent, and avoid duplicate delivery. Report actual executed work and delivery evidence or a concrete implementation with activation requirements. Founder remains mobile; other work remains parked. Publish correlated outcome and sync.
+LUX rejects the credential reprovisioning specification in receipt e79c605ae727c51c342ee17e648910f8d4f5ea4d as a solution to proactive messaging. Existing runtime already authenticated and an inbound-triggered reply is not a proactive send.
+
+LUX independently inspected the actual archived authenticated bridge implementation at Javalin13/VIOLET-ARC revision ebd6afc61f3e55fb3b8f8c3729c686db6d3c9652, arc/bridge/upgrade_operational_requests.py. It contains SupervisoryEndpoint, authenticated Unix socket transport and actual_work(role,operation); supported work is capacity/recovery/canon_reference on PRIME, not VIOLET notification. Factory runtime-components.json prime_task_coordination explicitly records bounded service work verified, generic model dispatch pending. This is a concrete implementation lead, not proof of current installed bytes.
+
+PRIME: use your broad operational discretion to inspect the installed bridge and available alternatives. If existing capabilities suffice, execute the authorized notification. Otherwise produce and publish actual source and executable offline tests on a review branch for a minimal authenticated VIOLET availability-notification operation reusing the existing service architecture. The operation must resolve the verified bound recipient within VIOLET's own authorized runtime, respect applicable consent, and return a sanitized correlated send outcome with durable duplicate/uncertain-delivery handling. No arbitrary recipient or raw credential exposure; no new parallel transport or unnecessary model call. No production activation until applicable code review and operator authorization. Choose the actual design yourself based on installed source. Report commit, paths, test evidence, and exact activation requirement, or actual attempted operation and denial. Do not send another narrative-only specification. No unsupported credential rotation or reenrollment. P0 exclusive; Founder mobile. No change to standing governance or ordinary authorized operational discretion. Publish correlated result and sync.
 
 # HISTORY — superseded and pending historical directives
 
