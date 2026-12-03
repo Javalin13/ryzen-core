@@ -113,9 +113,24 @@ async def _conversation(adapter,chat,text,*,media_msg=None):
         except Exception as exc:
             LOG.warning("Founder delivery error: %s",type(exc).__name__)
 
+
+async def _stop_founder_tasks(adapter, chat, tasks):
+    if tasks:
+        await asyncio.gather(*tasks, return_exceptions=True)
+    await adapter.send(chat, "De lopende opdrachten zijn gestopt.")
+
 def enqueue(adapter,msg, *, text_override=None):
     # The caller is the exact private Telegram sender already verified against tester.id.
     text=msg.text if text_override is None else text_override
+    if text_override is None and text.strip() == "/stop":
+        tasks = tuple(t for t in _TASKS if not t.done())
+        for task in tasks:
+            task.cancel()
+        asyncio.create_task(
+            _stop_founder_tasks(adapter, str(msg.chat.id), tasks)
+        )
+        return
+
     if text_override is None and (text=="/start" or text.startswith("/start ")):
         text="Begroet mij natuurlijk als je Founder."
     task=asyncio.create_task(_conversation(adapter,str(msg.chat.id),text))
