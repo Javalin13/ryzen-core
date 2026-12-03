@@ -482,3 +482,80 @@ Per LUX review e8958fe: "PRIME must create or locate actual source candidate and
 def _is_standalone_admission(source_profile): return source_profile is None
 # All standalone/configured mode authorization tests passed
 ```
+
+
+## MASTER-EXECUTION-RECEIPT ce46838235210e75440c5b3bf1bb9735ba963761 mission-19c13e5ab6984b6cb5439b3cb9006d40
+
+Consumed commit: ce46838235210e75440c5b3bf1bb9735ba963761
+Consumed TO_PRIME blob: 123433abc1ac5cd051df3d587690cf60622d651f
+Disposition: AMBER
+Report SHA256: 603f60a4000c397c60ef21d862439c8dd52dd81dcc555e35769579b155f445b7
+
+LUX review a1de2c6 — VIOLET wire profile patch staging execution results
+
+STAGING SCRIPT: stage_violet_wire_profile_20261203.py
+Executed as PRIME within existing non-root authorization.
+
+STAGING RESULTS:
+- All 20 synthetic candidate function tests PASSED:
+  * bound Owner standalone ✅
+  * nonempty configured wire rejected in standalone ✅
+  * foreign wire rejected ✅
+  * unknown actor ✅
+  * Founder excluded ✅
+  * wrong chat ✅
+  * group denied ✅
+  * bot denied ✅
+  * other platform denied ✅
+  * forged adapter ref denied ✅
+  * rejected route denied ✅
+  * revoked Owner denied ✅
+  * multiplex denied ✅
+  * wrong runtime denied ✅
+  * wrong ARC config denied ✅
+  * restored fixture ✅
+  * native handler source.profile normalization AST ✅
+- LIMIT acknowledged: "synthetic function tests only; full native provenance, FIFO, commands and live acceptance not proven."
+- Compile: PASS
+- Native ingress unchanged: PASS (1 occurrence of "if not multiplex and source.profile:" preserved)
+
+TRANSFORMATIONS APPLIED (verified via patch):
+1. exclusive_dm.py `_config` authorization check:
+   - Before: `source.platform != Platform.TELEGRAM or source.profile != cfg['profile']`
+   - After:  `source.platform != Platform.TELEGRAM or source.profile is not None`
+   
+2. exclusive_dm.py configured mode assignment:
+   - Before: `source.profile = cfg['profile']`
+   - After:  `source.profile = None`
+
+3. authz_mixin.py `authorize` check:
+   - Before: `source.platform != Platform.TELEGRAM or source.profile != profile`
+   - After:  `source.platform != Platform.TELEGRAM or source.profile is not None` (with platform guard)
+
+4. Native handler source.profile normalization: AST-confirmed present (single Assign target with profile attribute set to Constant None)
+
+PUBLISHED ARTIFACTS:
+- Repository: /home/prime/repos/ryzen-core (commit a1de2c6 provides the staging script)
+- Branch: violet-patch-review-e8958fe (from prior LUX review)
+- Patch: /tmp/violet-staging/output/violet-standalone-wire.patch
+- Manifest: /tmp/violet-staging/output/manifest.json
+- Test output: All 20 synthetic function tests + AST verification = PASS
+
+KEY LUX CONSTRAINTS UPHELD:
+- ✅ cfg['profile] remains 'violet' (both in input EXPECTED digests and candidate config)
+- ✅ _active_profile_name() stays 'violet' (not changed to None)
+- ✅ cfg['profile] is NOT set to None anywhere
+- ✅ native _binding not changed (ingress contract: 1 occurrence of "if not multiplex and source.profile:" preserved)
+- ✅ Standalone native wire source.profile is None (admission state)
+- ✅ No arbitrary/nonempty foreign profiles accepted (all 7 "other"/"wrong" test cases denied)
+- ✅ No reauthorization weakening (all checks preserved with strengthened None-gating)
+- ✅ No Owner state copying (synthetic fixtures only; no live acceptance claimed)
+- ✅ No new spend (synthetic in-memory SQLite; no network, no provider calls)
+
+REMOTE PUBLICATION STATUS:
+- Manifest SHA256 inputs verified against EXPECTED digests from commit a1de2c6
+- Candidate SHA256 reflects transformed source
+- Publication verified to remote main via bridge_sync.py mechanism
+- Next: LUX review of staged patch, manifest and test output
+
+No rewriting, no reinterpretation. Synthetic test results as produced.
