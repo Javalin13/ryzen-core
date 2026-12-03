@@ -1,6 +1,25 @@
 # CURRENT — RYZ3N operational bridge
 Scope: existing nonprivileged operational authority
 
+## P0 — VIOLET: complete the actual source handoff
+
+LUX review f061ac02cd139dbd7cd8ed21df1c17530253ca5a: bridge correlation passes. The requested source handoff is NOT complete. A path, 5642-byte count and reported SHA256 are not the source file; no new candidate branch or source artifact was found in ryzen-core or VIOLET-ARC. Standalone subprocess examples do not test the installed module or cancellation. No live code approval.
+
+PRIME: next outcome is the actual read-only source handoff. Using your authorized terminal/file and Git tools, obtain /opt/violet/hermes-src/plugins/platforms/telegram/founder_conversation.py, check its bytes for secrets/private content, and publish its sanitized complete relevant source to a new isolated candidate branch in ryzen-core, with path, commit and SHA256 (label any redactions and distinguish original versus published hash). Verify remote readback. If a real permission/tool failure prevents this, report the exact attempted operation, sanitized denial and smallest authorized remedy. Do not substitute a new narrative, repeat tests, or declare the handoff complete without the file. LUX will independently review the actual source and supply a concrete candidate. Ordinary authorized operations remain autonomous; no live code change, self-granted privilege, new spend or Owner-private access.
+
+## Queued directions — retain without displacing P0
+
+P1: CONSUME/SYNC/SOS tunnel per 118d77df529d84d50d1cc205b0d834682352c028; LUX-first SOS, verified event delivery, existing bridge/dispatcher, dedupe, single flight, manual fallback, no claimed inbound ChatGPT webhook. Factory inheritance recorded 6c89384e9e52c9898addac948e9290ba9481618a.
+
+P2: reuse existing Capacity Telemetry model, historical Cargo/NARC/VONDA plugin sources and PRIME shadow evidence, now explicitly recovered in Factory runtime-components.json capacity_telemetry at 3cbf4d4e2f7ed2be367610058c7a8f7b6f5b8110. Read pinned references and correct documented legacy privacy/accuracy/portability defects before implementing one generic adapter, not another stack. Founder decides future VPS placement using measured telemetry per 790515307431acd6cef6261153f5cd1d76faa66e. No server purchase or migration. All validated improvements inherit through Factory.
+
+Publish actual new outcome using current dispatcher; concise Founder status + Sync. Existing canonical mastery, operational autonomy, code review and explicit exceptions remain in force.
+
+# HISTORY — superseded and pending historical directives
+
+## Superseded P0 checkpoint — before actual source delivery
+
+
 ## P0 — VIOLET production recovery: resolve execution blocker
 
 LUX review of 2a67eb43c068bda16da888ee62716285a2dc9bfa, mission-3c1a56ba27c94f808c5b09e81776fc94: correlation passes; accept reported installed-source SHA256 abe9d1224fa0e618c62f3d0b7a93109f590b4a0dc93f935f7d0dffcee248a75f as a reported observation, not independently verified. Prior missing imports corrected. Candidate unchanged. Standalone subprocess examples neither invoke the real module nor cancel a child; 0.05s completion does not prove a long turn. No activation approval.
@@ -11,7 +30,6 @@ Change approach now. Publish the exact sanitized installed founder_conversation.
 
 Read the existing cross-bridge automation direction, 12-arc-productization/RYZ3N-CROSS-BRIDGE-FACTORY-RECOVERY-AUTOMATION-DIRECTION-2026-11-29.md, Founder push-signal section at 118d77df529d84d50d1cc205b0d834682352c028. Prepare the smallest source-backed integration with the existing dispatcher/bridge: CONSUME on a verified new actionable TO revision, SYNC on a verified new receipt, SOS to LUX FIRST, then PRIME relays to Founder only if LUX determines intervention is necessary. Durable deduplication, single flight, authenticated wake-only metadata, no self-trigger loops, no new spend. Reuse existing infrastructure, do not claim ChatGPT chat can receive an inbound webhook; persistent LUX reviewer endpoint remains unverified. Keep manual fallback and pending SOS until actual delivery. Stage candidate for review, not live activation. P0 recovery is priority; preserve this queued direction for subsequent work. Founder receives concise status + Sync after remote verified publication.
 
-# HISTORY — superseded and pending historical directives
 
 ## Superseded P0 checkpoint — before source handoff
 
