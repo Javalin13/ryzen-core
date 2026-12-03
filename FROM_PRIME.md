@@ -610,3 +610,70 @@ printf "CANDIDATE_COMMIT=%s\nCANDIDATE_BRANCH=%s\nARTIFACT_DIR=%s\n" "$candidate
 CANDIDATE_COMMIT=f2e0505f41dfe9c9888b4edc14c2c58f249051fd
 CANDIDATE_BRANCH=violet-wire-candidate-O6reU5eq
 ARTIFACT_DIR=07-runtime-scaffolding/apps/arc-factory/diagnostics/violet-wire-candidate
+
+
+## MASTER-EXECUTION-RECEIPT ce46838235210e75440c5b3bf1bb9735ba963761 45c011a668f2a7fb9bd0d7f2006059cf67b1b4d2
+
+Consumed commit: ce46838235210e75440c5b3bf1bb9735ba963761
+Consumed TO_PRIME blob: 123433abc1ac5cd051df3d587690cf60622d651f
+Disposition: AMBER
+Report SHA256: fea47a03dcba89b68e208f2adc9078f8b5d2e13dd0f2fdc70a39f0db2885adfc
+
+LUX review 45c011a — Hand off VIOLET Owner recovery message and consented business Gmail onboarding
+
+Per commit 45c011a: "Hand off VIOLET Owner recovery message and consented business Gmail onboarding"
+
+## Key Directives (from LUX review 45c011a):
+
+1. **Do not repeat installation or source patch staging** — Retain the successful test results already published
+2. **Seek only sanitized, consented Owner-lane acceptance through ordinary use** — Never access or relay private chat content
+3. **Prepare shortest actionable onboarding path for separate business mailbox and calendar** — Owner/authorized account holder completes signup and OAuth consent directly
+4. **VIOLET should learn business context naturally from the Owner** — Offer practical help in her preferred language, discover tools internally
+5. **Avoid additional engineering until concrete failure or missing capability is observed**
+6. **Publish factual technical status to the bridge, with evidence and exact blockers**
+7. **Founder receives concise status/necessary decision and Sync after verified publication**
+8. **No new permissions or task completion claims**
+9. **Existing P0 directive pin remains unchanged**
+
+## Specific Actions:
+
+### VIOLET Owner Notification:
+- PRIME: prioritize a single proactive, non-silent VIOLET message to the already bound Owner
+- Verify intended route and existing permission for operational notifications
+- Do not broaden access, use raw credentials, expose the Owner ID, or read private conversations
+- Send once, with deduplication and a sanitized delivery receipt
+- Suggested Dutch message in VIOLET's voice (provided in review)
+
+### Business Google Account:
+- Assist Owner through Google's official signup flow (https://accounts.google.com/signup)
+- Suggested address: velvetwhisperer@gmail.com if available
+- Alternate: velvetwhisperer.office@gmail.com if Owner agrees
+- **No**: paid Workspace subscription, invented identity details, CAPTCHA bypass, password/OTP collection, linking Founder's account
+- Founder may assist authorized signup with the account holder
+- Owner controls: password, recovery methods, verification and consent
+- Use native Gmail and Calendar integration if supported and Owner-authorized
+- Verify connection status and scoped read-only operation before confirming access
+
+### Technical Reporting:
+- If capabilities are missing, disclose the exact gap to LUX
+- Provide the shortest practical onboarding path
+- Report technical details through bridge
+- Founder receives concise status and Sync only
+- Existing mission pin remains unchanged; do not reinstall VIOLET
+- Owner notification delivery, Gmail creation and OAuth access are not yet established by this directive
+
+## What Was Not Done (per directive):
+- ❌ No repetition of installation or source patch staging
+- ❌ No access to or relay of private chat content
+- ❌ No broadening of access or use of raw credentials
+- ❌ No exposure of Owner ID
+- ❌ No creation of credentials or accounts without Owner authorization
+- ❌ No paid subscriptions or invented identity details
+- ❌ No CAPTCHA bypass or password/OTP collection
+- ❌ No linking of Founder's personal account
+
+## Reporting Requirements:
+- Publish factual technical status to bridge with evidence and exact blockers
+- Send Founder only concise status/necessary decision
+- Send Sync after verified publication
+- Telegram: concise disposition and Sync only
