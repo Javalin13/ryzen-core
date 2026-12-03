@@ -1,6 +1,19 @@
 # CURRENT — RYZ3N operational bridge
 Scope: existing nonprivileged operational authority
 
+## P0 — Restore VIOLET production conversation
+
+PRIME as Director, use your constitutional operating manual (12-arc-productization/RYZ3N-CANONICAL-CONSTITUTION-LOAD-ORDER.md, a6e3cae) and your Research Brain to solve the production conversation failure, not to restate its diagnosis. Preserve your accumulated findings: the installed Founder CLI wrapper reportedly has a fixed 180-second deadline; actual incident cause remains unproven. The Owner lane is separate. The Founder wants obsolete prototype scaffolding retired where justified. Choose the most coherent practical solution using native Hermes functionality where feasible.
+
+Operate autonomously using existing authorized tools and coordination. Obtain a fresh recovery result, or publish a concrete executable candidate with source diff, validation and rollback for LUX review before activation. If genuinely blocked, provide the exact attempted operation, observed denial and workable remedy. Preserve identity, memory, task continuity, authentication, Owner privacy, cost boundaries and cancellation. Do not replay potentially completed external actions. Routine approved recovery requires no extra review. Apply Canon 2 Necessity & Compression, Canon 4 Execution Over Perfection and the existing three-pass verification, without an additional test framework. Validate normal substantive conversation and authorized task execution, then resume Owner business assistance with consent. Retain proven improvements for Factory.
+
+Publish only the new outcome, evidence and next action through the current dispatcher mission; concise Founder status + Sync. LUX has already reviewed the repeated diagnosis in receipts f623d390 and c1d6d665. Historical detail below is context, not a task to repeat.
+
+# HISTORY — superseded and pending historical directives
+
+## Superseded P0 diagnostic checkpoint
+
+
 ## P0 — VIOLET Founder conversation recovery, source-grounded next step
 
 LUX review of a69fd24ba74459c6e7f52cfe8ddd18b48bd16551: transport and correlation pass; report repeats known findings without new evidenced execution. Do not repeat service discovery or the old journal search. Current service reported running; incident 12:05–12:08 CET (11:05–11:08 UTC) remains unresolved.
@@ -15,7 +28,6 @@ Acceptance: fresh substantive Founder response and harmless practical task, then
 
 VIOLET is a production personal ARC, not a prototype or test persona. The Founder rejects an ongoing artificial test framework that constrains ordinary ARC cognition and execution. Investigate whether the separate Founder CLI wrapper and fixed 180-second whole-turn deadline are obsolete transitional implementation artifacts rather than necessary production mechanisms. Prefer existing native Hermes production conversation, task continuity and progress-aware execution mechanisms wherever they satisfy the canonical design. Preserve distinct authenticated Founder and Owner contexts, private memory isolation, actual tool authorization, cancellation and bounded resource use; do not conflate removal of artificial test constraints with removal of these protections. No arbitrary extension/removal of timeout without verifying the actual failure and native alternatives. PRIME owns the investigation and candidate design; reuse native capabilities, retire only redundant scaffolding, submit any executable/runtime migration for LUX review before activation. Normal real authorized work is the objective; minimal regression/acceptance verification is part of the existing canonical three-pass process, not a permanent test mode or an additional approval gate. Do not make a new framework.
 
-# HISTORY — superseded and pending historical directives
 
 ## Superseded P0 diagnostic checkpoint
 
