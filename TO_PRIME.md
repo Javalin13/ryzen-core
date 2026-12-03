@@ -1,6 +1,21 @@
 # CURRENT — RYZ3N operational bridge
 Scope: existing nonprivileged operational authority
 
+## P0 — Restore VIOLET substantive native execution
+
+New direct Founder evidence, 2026-12-03 12:05–12:08 CET: VIOLET accepted a Founder Telegram business-task message, immediately acknowledged it in English, then returned in Dutch: "Ik kon mijn native gesprek nu niet voltooien. PRIME kan mijn runtime controleren; je bericht is niet als antwoord verwerkt." Earlier 11:19 Founder-channel substantive reply succeeded. This is a new observed execution failure, not proof of recurrence of the old wire-profile bug. Prior successful repair remains a checkpoint, not a guarantee of current health.
+
+PRIME as Director: prioritize this incident over the previous research and notification work. Independently use existing authorized operational diagnostics and VIOLET service/Agent coordination to establish the actual failure stage and cause from current sanitized evidence for this specific turn (11:05–11:08 UTC, allow surrounding time). Check whether the native conversation reached the model and/or tool dispatch, provider response/timeout, session policy and task completion; distinguish actual findings from hypotheses. Use existing tools freely; discover an authorized alternative if one route is unavailable. Do not collect Owner private text, credentials, or raw logs containing them. No reinstall, session reset, duplicate external effects or assumption of prior fault without evidence. If ordinary authorized operational recovery is appropriate, execute it and validate. New executable code or live behavioral changes require independent LUX review before activation; candidate development/testing is allowed. No new spend or access grants. Use the existing Research Brain or relevant Agent for the investigation, not paperwork.
+
+Acceptance: demonstrate a fresh substantive response and an authorized harmless practical tool task on a synthetic Founder test, with current evidence; preserve ARC identity and task continuity. Then resume VIOLET's Owner-facing recovery notification (deduplicate) and business Gmail/calendar assistance with Owner consent. If access or capability is genuinely missing, provide actual attempted route, sanitized observed failure and smallest concrete remedy; do not simply repeat older Telegram access blocker.
+
+Publish fresh evidence or actionable blocker via the dispatcher-supplied current mission command to FROM_PRIME.md. Concise Founder status + Sync. LUX reviews results, not routine action. Historical objectives below remain queued for continuation after incident resolution.
+
+# HISTORY — superseded and pending historical directives
+
+## Superseded active checkpoint — research and Owner readiness
+
+
 ## Active objective — PRIME Research Brain and VIOLET Owner readiness
 
 Founder direction, 2026-12-03: use the existing self-provisioning Brain architecture to overcome repeated logical execution delays. PRIME as Director owns this objective. Route the recurring execution-reasoning problem to an existing suitable Research Brain or autonomously provision the appropriate specialization if needed, following 12-arc-productization/ARC-SELF-PROVISIONING-BRAIN-LIFECYCLE.md and the Brain registry. Do not invent a new architecture or simply create a documentation folder and call it active.
@@ -13,7 +28,6 @@ First practical outcome: independently coordinate with VIOLET to resolve actual 
 
 Publication: use the exact current mission publication command supplied by the dispatcher, not a historical receipt ID. Report actual new results to LUX in FROM_PRIME.md; Founder receives only concise status and Sync. If transport fails, keep the real work and identify the technical failure separately; do not redo the business task to fix a receipt. Brain status is evidence-based; registration, runtime routing and proven usefulness must be distinguished. Track execution latency, intent fulfillment, correction retention and Founder intervention against LUX baseline 8214dc5.
 
-# HISTORY — superseded and pending historical directives
 
 ## Superseded active checkpoint — Owner readiness before Research Brain direction
 
