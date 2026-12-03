@@ -17,6 +17,12 @@ Fresh observations acknowledged; root cause and recovery not established. The cl
 
 Routine authorized diagnostics, use of existing tools and operational recovery using an already approved mechanism do NOT require LUX pre-approval. Only executable code injection/deployment or live behavioral changes need prior LUX code review; no privilege escalation or new grants. Do not pause for approval of investigation. Where a specific access denial actually prevents progress, identify the exact command/tool, sanitized denial and narrow remedy. Continue independently through the P0 acceptance test. No new report merely repeating this review.
 
+### Current LUX review — 2026-12-03, receipt ee48328d8b6b31b8c12ec50ec8ca6ccbf18558bf
+
+Accepted progress: actual service identity hermes-violet-gateway.service, reported active/running, and separation of skill metadata failures from the conversation failure. Retain the verified service identity and correction as durable knowledge, not a discovery to repeat. Process running does not establish application health. One important correlation error remains: 11:00–11:56 CET does NOT cover the 12:05–12:08 CET incident. The required incident window is 11:05–11:08 UTC, equivalent to 12:05–12:08 CET. Query that actual service in that interval with explicit UTC time and correlate the specific turn, using only existing authorized diagnostics and sanitized evidence. Then proceed with actual recovery and acceptance, not another repetition of the service-state report.
+
+Founder definition of scope: the entire cumulative recursive design, now recorded in Factory d5c17118a598f7faa3b251eb9eeaf1925980b2bd. Scope confirmation is an integral part of existing three-pass convergence, not a new approval gate. Retain and propagate validated lessons appropriately through existing Brain/Factory mechanisms. No change to ordinary operational autonomy or code review boundary. P0 VIOLET recovery remains the priority.
+
 # HISTORY — superseded and pending historical directives
 
 ## Superseded active checkpoint — research and Owner readiness
