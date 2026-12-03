@@ -1,6 +1,33 @@
 # CURRENT — RYZ3N operational bridge
 Scope: existing nonprivileged operational authority
 
+## P0 — VIOLET: LUX exact source candidate, production recovery
+
+Source handoff accepted independently: branch source-handoff-violetrun, commit 18da6515a6a1dcf7e14cca5f0152eabe82110f7c, path 02-ryzen/founder_conversation.py, source SHA256 abe9d1224fa0e618c62f3d0b7a93109f590b4a0dc93f935f7d0dffcee248a75f. PRIME receipt 7dfb413d5046119136a3bef33d2ddf69a84e3a09 correctly correlated. P0 recovery is NOT complete.
+
+LUX supplied concrete candidate at d62740b9c3ef0c750bda6d5e250099280c73e541, same path, SHA256 43044622bd99307b0c391102986f34f5b160bb031e383a43299ed732e6bc8bbf. Read exact pinned file, not stale branch or report diff. LUX independently executed six synthetic module regressions including real child cancellation/reaping, adapter success/failure, next turn, exact session migration guard. Evidence: 5b1c078e5a03ac7144501e0a4427e2e579f3e52b, 02-ryzen/LUX-CANDIDATE-VALIDATION.md. The candidate removes the arbitrary 180s deadline, replaces blocking thread invocation with native asynchronous process lifecycle, retains original authorization, CLI tools and session contract.
+
+LUX code review: accepted for scoped host preflight and conditional activation of these exact bytes only. PRIME execute, not redesign or repeat diagnosis: verify actual installed source hash, native CLI limits and the real stop/cancellation path, actual authorized service operation, protected backup and rollback, compile and run minimal host-side synthetic regression. If effective cancellation is not reachable, report exact routing defect with smallest candidate correction; no unbounded live process. On successful preflight within existing authorized host scope, activate pinned bytes with atomic preservation of metadata, verify actual hermes-violet-gateway.service lifecycle, fresh Founder conversation and harmless practical task, long productive work/cancellation as applicable. Roll back original bytes and previous service state on failed activation. No duplicate external actions, no new spend, no Owner-private reads or self-granted privilege. If actual deployment authority is absent, give the exact denial and smallest necessary already-reviewed scoped intervention; do not make Founder routine operator. No additional review cycle for the exact accepted code if prerequisites pass; modified code needs LUX review. Founder recovery does not prove Owner lane recovery. Proceed to actual Owner-lane diagnosis/acceptance and authorized assistance with consent, preserving separate profiles. Retire other verified obsolete prototype limits only through actual production evidence. Publish new outcome and evidence, not narrative claims.
+
+## Founder priority — VIOLET exclusively
+
+Effective immediately after this sync, work exclusively on VIOLET's actual production recovery and Owner operational acceptance. P1 tunnel, P2 telemetry, LUX ARC creation and other unrelated work are parked, not parallel assignments; retain their source references for later. Only perform shared infrastructure work if it is directly necessary to unblock VIOLET. Founder emphasis on urgency does not authorize additional spending, unreviewed live code, access bypass or loss of continuity. Do not divert execution into new design or documentation loops. Reopen parked work only on Founder direction.
+
+## Parked directions — reference only, do not execute now
+
+P1: CONSUME/SYNC/SOS tunnel per 118d77df529d84d50d1cc205b0d834682352c028; LUX-first SOS, verified event delivery, existing bridge/dispatcher, dedupe, single flight, manual fallback, no claimed inbound ChatGPT webhook. Factory inheritance recorded 6c89384e9e52c9898addac948e9290ba9481618a.
+
+P2: reuse existing Capacity Telemetry model, historical Cargo/NARC/VONDA plugin sources and PRIME shadow evidence, now explicitly recovered in Factory runtime-components.json capacity_telemetry at 3cbf4d4e2f7ed2be367610058c7a8f7b6f5b8110. Read pinned references and correct documented legacy privacy/accuracy/portability defects before implementing one generic adapter, not another stack. Founder decides future VPS placement using measured telemetry per 790515307431acd6cef6261153f5cd1d76faa66e. No server purchase or migration. All validated improvements inherit through Factory.
+
+Publish actual new outcome using current dispatcher; concise Founder status + Sync. Existing canonical mastery, operational autonomy, code review and explicit exceptions remain in force.
+
+Founder clarification for parked P1 only: when automatic tunnel delivery is operational, the Founder must still see PRIME working through brief, natural, meaningful progress messages on the existing verified Telegram route, with actual milestones mirrored to LUX; automation replaces manual wake calls, not visible progress. No extra notifications or P1 execution now.
+
+# HISTORY — superseded and pending historical directives
+
+## Superseded P0 checkpoint — before actual source acceptance
+
+
 ## P0 — VIOLET: complete the actual source handoff
 
 LUX review f061ac02cd139dbd7cd8ed21df1c17530253ca5a: bridge correlation passes. The requested source handoff is NOT complete. A path, 5642-byte count and reported SHA256 are not the source file; no new candidate branch or source artifact was found in ryzen-core or VIOLET-ARC. Standalone subprocess examples do not test the installed module or cancellation. No live code approval.
@@ -19,7 +46,6 @@ P2: reuse existing Capacity Telemetry model, historical Cargo/NARC/VONDA plugin 
 
 Publish actual new outcome using current dispatcher; concise Founder status + Sync. Existing canonical mastery, operational autonomy, code review and explicit exceptions remain in force.
 
-# HISTORY — superseded and pending historical directives
 
 ## Superseded P0 checkpoint — before actual source delivery
 
