@@ -3,6 +3,7 @@ import asyncio
 import logging
 import os
 import subprocess
+import signal
 from pathlib import Path
 
 HOME=Path("/var/lib/violet/founder-conversation")
@@ -10,7 +11,7 @@ _LOCK=None
 _TASKS=set()
 LOG=logging.getLogger(__name__)
 
-def _reply(text):
+async def _reply(text):
     key=os.environ.get("NVIDIA_API_KEY")
     if not key:
         raise RuntimeError("model credential unavailable")
@@ -24,17 +25,50 @@ def _reply(text):
     marker=HOME/".founder-session-started"
     if marker.exists():
         args+=["--resume","latest"]
-    def invoke(argv):
-        return subprocess.run(argv,input=prompt,cwd=HOME,env=env,capture_output=True,
-                              text=True,timeout=180,check=False)
-    result=invoke(args)
+    async def invoke(argv):
+        # Preserve the native CLI, but let the owning asyncio task cancel it.
+        # Shield spawn and pipe draining so cancellation cannot orphan the child.
+        spawn=asyncio.create_task(asyncio.create_subprocess_exec(
+            *argv,cwd=HOME,env=env,stdin=asyncio.subprocess.PIPE,
+            stdout=asyncio.subprocess.PIPE,stderr=asyncio.subprocess.PIPE,
+            start_new_session=True))
+        process=None
+        exchange=None
+        try:
+            process=await asyncio.shield(spawn)
+            exchange=asyncio.create_task(process.communicate(prompt.encode("utf-8")))
+            stdout,stderr=await asyncio.shield(exchange)
+        except asyncio.CancelledError:
+            async def cleanup():
+                child=process if process is not None else await spawn
+                try:
+                    os.killpg(child.pid,signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+                if exchange is None:
+                    await child.communicate()
+                else:
+                    await exchange
+                await child.wait()
+            closing=asyncio.create_task(cleanup())
+            while not closing.done():
+                try:
+                    await asyncio.shield(closing)
+                except asyncio.CancelledError:
+                    continue
+            closing.result()
+            raise
+        return subprocess.CompletedProcess(argv,process.returncode,
+                                           stdout.decode("utf-8",errors="replace"),
+                                           stderr.decode("utf-8",errors="replace"))
+    result=await invoke(args)
     if (result.returncode!=0 and "--resume" in args
             and "Resume retains gateway session policy; creation overrides are unsupported on resume." in result.stderr
             and "--toolsets" in result.stderr):
         # Hermes freezes tools on session creation. Refusal occurs before the query is sent.
         # Start a new session under the new policy without deleting the old transcript.
         LOG.info("Founder session policy migration: retained old history; creating new tool-enabled session")
-        result=invoke(args[:-2])
+        result=await invoke(args[:-2])
     if result.returncode!=0 or not result.stdout.strip():
         err=result.stderr.lower()
         category=next((label for needle,label in (
@@ -68,7 +102,7 @@ async def _conversation(adapter,chat,text,*,media_msg=None):
             text=await analyze(adapter,media_msg,show_typing=False)
             if text is None: return
         try:
-            answer=await asyncio.to_thread(_reply,text)
+            answer=await _reply(text)
         except Exception as exc:
             LOG.warning("Founder conversation error: %s",type(exc).__name__)
             answer="Ik kon mijn native gesprek nu niet voltooien. PRIME kan mijn runtime controleren; je bericht is niet als antwoord verwerkt."
