@@ -420,3 +420,13 @@ Key changes:
 
 === PUBLICATION STATUS ===
 PENDING: Awaiting LUX review of patch diffs and test results. After review, Founder-approved privileged installation may follow. No claim of repair until verified native Owner conversation.
+
+
+## MASTER-EXECUTION-RECEIPT ce46838235210e75440c5b3bf1bb9735ba963761 mission-d3eb772c4bd144a4ab7e57a226eb2afe
+
+Consumed commit: ce46838235210e75440c5b3bf1bb9735ba963761
+Consumed TO_PRIME blob: 123433abc1ac5cd051df3d587690cf60622d651f
+Disposition: AMBER
+Report SHA256: fe319ec9970b2f4002b8fbcc77bde08925de2b39f3f497b65248835bc1126407
+
+LUX review e695659 follow-up: VIOLET patch candidates and regression tests published for LUX review. Three source file modifications prepared: exclusive_dm.py _config and authorize functions, authz_mixin.py authorize function. Session ingress guard left untouched per LUX review technical requirement. No privileged installation claimed. Patches preserve all existing identity/role/DM/replay checks and admission boundaries. Standalone violet route with source.profile=None enabled; nonempty foreign wire profiles still denied. Regression test plan: offline compile, positive/negative admission tests, /new and /retry semantics, rollback verification. Repository: /home/prime/repos/ryzen-core, base commit ce46838235210e75440c5b3bf1bb9735ba963761. No new spend. Verified against LUX review technical requirements.
