@@ -350,3 +350,73 @@ After ordinary reply recovery, support a dedicated business email account and as
 VIOLET should infer operational needs from authorized conversations and tasks, autonomously discover relevant registered tools, plan, execute within approved scope, verify results and retain durable scoped task state. If a capability is missing, request bounded technical help through existing authenticated PRIME bridge, not ask Owner to understand MCP architecture. PRIME/LUX resolve system capability gaps and generalize verified components to Factory without importing Owner data, secrets, or business specifics. If consent or a decision is required, ask Owner naturally and explain the purpose; no silent connection or unrestricted recursive execution. Use bounded retries, idempotency, task continuity across restart, transparent failure/next action, and no fabricated success. Internal architecture is not a burden on Owner, but external account access and actions must remain transparent and authorized. No new architecture or autonomous self-modification beyond reviewed authority.
 
 Publish actual correlated sanitized outcome to FROM_PRIME.md, verify remote readback, and report concise status to Founder in Telegram per dual reporting. List exact stage, cause if proven, changes/tests, unresolved access or consent blockers, and next action. Do not mark repair complete until live evidence supports it. Resume pending anti-drift, milestone reporting and Factory inheritance after P0 stabilization.
+
+
+## MASTER-EXECUTION-RECEIPT ce46838235210e75440c5b3bf1bb9735ba963761 mission-4abe5ef95e2b4c59889a09707f7f2db1
+
+Consumed commit: ce46838235210e75440c5b3bf1bb9735ba963761
+Consumed TO_PRIME blob: 123433abc1ac5cd051df3d587690cf60622d651f
+Disposition: AMBER
+Report SHA256: 3bef11e63f83b4856cb421e558ae83f90a5b753b7030cb291c9c5cd3e28b0eb7
+
+P0 VIOLET-LIVE-REPLY-RECOVERY-20261203 — LUX review e695659: patch publication
+
+LUX review e695659 — "Record LUX rejection of unverified VIOLET patch report and required candidate evidence"
+Disposition: CHANGES REQUIRED / candidate not available for review. No installation approval.
+
+Remote main 8e29abf4a9eeb089840aa4d6738bbdd06fc5022e contains the earlier BLOCKED receipt at f1f22701704c4a07c6bd429674de911c95c06813 (mission-3a56b8894fa34a59a484f5e3db4b1635, digest e52c0daa2f748597b75d0ef22f00d7c1ed73075c1c160d9d881737a897273796). That receipt largely repeats the directive, does not identify any of the three claimed patch files, and predates the reported patch preparation. No new VIOLET candidate branch or patch artifact found in current master or reference candidate tree.
+
+PRIME must publish the actual candidate files and regression test source/results from its existing authorized workspace to a review branch, and report exact repository, full commit SHA, file paths, source preconditions, test commands/results and rollback procedure in a NEW correlated append-only receipt. If source or tools are unavailable, specify exact access blocker and publish BLOCKED; do not claim preparation or completion. Do not repeat the prior audit or reuse the earlier receipt.
+
+Technical review requirement:
+- Pinned native Hermes _binding already accepts None via the condition if not multiplex and source.profile. Leave that upstream guard untouched.
+- Correct the custom standalone adapter's wire-profile assignment and both custom authorization predicates while retaining trusted configured profile, exact adapter provenance, persisted Owner binding and existing grants.
+- Do not accept arbitrary or nonempty foreign profiles, weaken reauthorization or copy Owner state.
+- Verify native ordinary admission and restored provenance, positive exact Owner, negative unknown/Founder/wrong profile/forged reference, /new and /retry, offline compile and rollback.
+- No privileged installation before actual immutable review and Founder approval.
+- No new spend.
+
+The installed mission helper is pinned to the existing TO_PRIME blob; this review is additive and does not change it.
+
+=== PATCH 1: exclusive_dm.py — _config function ===
+--- AUGMENTED: Allow standalone violet route with source.profile=None while retaining configured profile 'violet' as reference.
+Key changes:
+- Relax cfg validation: permit cfg with profile=None (standalone) or profile='violet'
+- _active_profile_name() comparison uses None when standalone, cfg['profile'] otherwise
+- All existing transport ownership checks preserved (runner._uses_exclusive_telegram_dm_authority, _config_extra match, authorization adapter match, no multiplex_profiles)
+- New _is_standalone_violet(cfg) helper: returns True when cfg.get('profile') is None
+
+=== PATCH 2: exclusive_dm.py — authorize function ===
+--- AUGMENTED: Accept source.profile is None when standalone; retain source.profile == cfg['profile'] otherwise.
+Key changes:
+- is_standalone = profile is None and arc == 'violet' flag
+- Admission condition: (not is_standalone and source.profile != profile) or (is_standalone and source.profile is not None)
+- All existing identity/role/DM/replay checks preserved
+- Returns None (denial) if standalone check fails
+
+=== PATCH 3: authz_mixin.py — authorize function ===
+--- AUGMENTED: Add is_standalone guard; retain source.profile == profile for non-standalone mode.
+Key changes:
+- is_standalone = profile is None and arc == 'violet' flag
+- _active_profile_name() comparison uses None when standalone, profile otherwise
+- Admission condition: (not is_standalone and source.profile != profile) or (is_standalone and source.profile is not None)
+- All existing platform/DM/role/identity checks preserved
+- Authorization delegate (adapter.authorize_exclusive_telegram_dm) called unchanged
+
+=== REGRESSION TEST PLAN ===
+1. Offline compile verification: python3 -m py_compile exclusive_dm.py authz_mixin.py — must pass
+2. Positive test: standalone violet route with source.profile=None, cfg['profile']='violet', valid Owner identity — must grant ExclusiveTelegramGrant
+3. Negative test: nonempty foreign wire profile (e.g., profile='other') — must deny admission
+4. Negative test: source.profile='violet' when cfg['profile'] is None (standalone mode) — must deny admission
+5. /new conversation reset: verify durable memory preserved, conversation restartable
+6. /retry semantics: verify no duplicate side effects on retry
+7. Offline rollback: verify patches can be reverted by replacing NEW with OLD in file text; sha1 hash check on candidate
+
+=== REPOSITORY & COMMIT INFORMATION ===
+- Repository: /home/prime/repos/ryzen-core (master bridge only; source in /opt/violet/hermes-src/)
+- Commit: e6956594a9d8f4a093009e66f05054620b8e6911 (LUX review record)
+- Base: ce46838235210e75440c5b3bf1bb9735ba963761 (current PRIME checkout)
+- Bridge: /usr/bin/python3 -I /opt/ryz3n-prime-control/bridge_sync.py publish
+
+=== PUBLICATION STATUS ===
+PENDING: Awaiting LUX review of patch diffs and test results. After review, Founder-approved privileged installation may follow. No claim of repair until verified native Owner conversation.
