@@ -9,6 +9,16 @@
   },
   "components": [
     {
+      "id": "capacity_telemetry",
+      "state": "legacy_arc_emitters_recovered_generic_integration_pending",
+      "source": {
+        "repository": "Javalin13/CargoConnect",
+        "revision": "9f3e146941db7529262abf4b391d10f772418c57",
+        "path": "arc/runtime/plugins/cargo_capacity_telemetry/__init__.py"
+      },
+      "required": "Reuse the existing September telemetry model, not a second observability stack. Original governing contract: 12-arc-productization/RYZ3N-CAPACITY-TELEMETRY-AND-COST-DASHBOARD-STANDARD.md; Hermes adapter mapping HERMES-NATIVE-TELEMETRY-ADAPTER-DIRECTION.md; cost baseline RYZ3N-COST-TELEMETRY-BASELINE-2026-09-12.yaml (historical prices/routes, not current facts); evidence 2026-09-15-e1.19-first-shadow-telemetry.md and 2026-09-15-e1.20-stable-prefix-continuity-green.md (historical PRIME shadow-mode success and corrected fingerprint continuity, not present-day qualification). Recover existing three-plane design: isolated per-ARC metadata-only events, per-ARC time-window rollups, authorized steward aggregate. Pinned additional implementation references: Javalin13/VONDA-Corporation@96fb1505b4bf1259d976cb8e21718907f705bcef arc/runtime/plugins/vonda_capacity_telemetry/__init__.py blob 417aeac4f916f57a3ff9d3303590f7df0001a76f; Javalin13/NARC-ARC@66005f05eed37bb387b539193cffd372fc1bd041 arc/runtime/plugins/narc_capacity_telemetry/__init__.py blob c49f27655a7f0074cc6725484faf29a91f1c8694 and plugin.yaml blob 5af8cc60f8bb727e9d1db5e0671e1e6efddc56f9. Cargo reference blob 9914bc8750cdf15a742a6a54c62af1b894947fed. Generalize the existing implementation with instance-injected ARC identity, host, provider/pool, entitlement and isolated paths; verify native hook signatures on pinned/current runtime. Preserve original ten signals, provider/cache efficiency and cost attribution plus host CPU/RAM/swap/I/O/storage/network, queues, throughput, availability, recovery and bridge latency for placement decisions. Fix identified legacy defects before reuse: NARC persists raw truncated error strings and raw request IDs, uses obsolete positional hook signatures, hard-coded paths/pool and missing usage as zero; VONDA persists truncated provider error message and free-form reason; all must use explicit allowlisted bounded metadata and authenticated scoped aggregate export rather than copying old world-readable file modes or granting access to private profiles. Verify accurate rolling windows, concurrency, restart/retention, unknown versus zero, current prices/entitlements and nonblocking operation; no private content or raw error text, no unbounded event growth, no new paid calls. Do not copy customer-specific data, obsolete ten-ARC cap or old provider selections. PRIME owns source extraction and integration; LUX reviews code; OMEGA uses aggregates; Factory packages one reusable adapter when qualified. Birth inventory now explicitly inherits recovered source lineage; actual generic emitter and dashboard integration are pending and no current ARC deployment is claimed."
+    },
+    {
       "id": "native_runtime_and_ingress",
       "state": "instance_observed",
       "source": {
