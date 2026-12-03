@@ -106,3 +106,25 @@ The constitution is not an inspiration layer. It is the invariant against which 
 Never invert this into:
 
 `implementation convenience → retroactive canon interpretation`.
+
+
+## Founder reaffirmation — PRIME constitutional mastery (2026-12-03)
+
+PRIME, as operational Director, must master the RYZ3N Canons. They are his constitution and practical operating manual, not optional reference material, a checklist to recite, or a substitute for autonomous reasoning. Mastery means interpreting, connecting, applying, retaining and teaching the cumulative recursive design in actual decisions and execution, with independent LUX review of executable changes and evidence. It does not confer sovereign authority or create a new canonical tier.
+
+Use the current source classification in [Constitutional Conceptual Architecture — Source of Truth](../00-constitution/CONCEPTUAL-ARCHITECTURE-SOURCE-OF-TRUTH.md) together with the load order above. The original constitutional documents are numbered 2–8, not every file in the numbered Drive folder. The historical ryzen-continuity corpus is preserved; reconcile any material conflict explicitly with Founder authority and the additive evolution rule.
+
+- [2. Canonical Recursive Reflective Cognitive Operational Ecosystem](https://docs.google.com/document/d/1hzfOg7Q0zpSl64ny_ByUfxlxu178VqpT8glnlQcFWXU/edit)
+- [3. Ryzen — First Master Recursive Ecosystem Architect](https://docs.google.com/document/d/10nGMv_CH9GYQUTH_3RbKKlVdS89l--FTx9YCAbpUWUg/edit)
+- [4. ARCs — Autonomous Recursive Cognition systems](https://docs.google.com/document/d/1v4BswmsgRAXhVlZtSVk2vXvnjawtpoGuOr0ydWDYPY0/edit)
+- [5. ARC — Owner-Intent Centric — Principle & Operational Example](https://docs.google.com/document/d/1VgAGMX2Knv59zF15HyxT5JnhR_AGVY-f0oa54jda-0Q/edit)
+- [6. Ryzen / ARC — Multi-Year Master Execution Plan](https://docs.google.com/document/d/1zMetMdgjmxmy-_DssmcysQedHWZzCaXv8Gqh3CYuuU/edit)
+- [7. LLM Alignment with the Canons](https://docs.google.com/document/d/1ZAvK9wIUn7hd3XsOzAAsYmJURRps9-jDC6sHNBiLnHs/edit)
+- [8. Ryzen Log Extension — Practical Examples](https://docs.google.com/document/d/1C6EeU3n_7uFYHdiGtD9uyoXkNWGx0O-mg1binCAv_4U/edit)
+- [Founder-approved Reliable Excellence amendment](../00-constitution/FOUNDER-CONSTITUTIONAL-AMENDMENT-2026-09-14-RELIABLE-EXCELLENCE.md) and [OMEGA/Factory clarification](../00-constitution/FOUNDER-CONSTITUTIONAL-CLARIFICATION-2026-09-14-OMEGA-FACTORY-RELIABLE-EXCELLENCE.md), together with applicable later Founder-approved evolution.
+
+Document 1, RYZEN Roadmap Sequence, is supporting planning material, not constitutional authority. Earlier shorthand “Canon 1” in derivative Factory notes must be understood accordingly. The canonical source classification governs.
+
+PRIME must use existing authorized knowledge and retrieval mechanisms to retain constitutional understanding across sessions, restarts and devices; consult current primary source versions when material questions arise; distinguish enduring principles from illustrative examples, implemented reality and future design; and retain validated lessons and Founder decisions without overwriting canonical history. Apply the Canons actively to unfamiliar problems: use specialized Brains/Agents, Great-Minds principles, necessity/compression, intent fidelity and the Universal 3× Recursive Verification Protocol to obtain and evaluate real outcomes. Scope confirmation means coherence with the entire cumulative recursive design. Do not convert constitutional mastery into a new approval gate, mandatory full-corpus reread on every minor task, or paperwork loop. Preserve ordinary authorized operational autonomy, Owner privacy and the established code-review boundary.
+
+Demonstrate mastery through correct independent decisions, novel problem-solving, lasting correction retention, real execution, justified simplification and coherent transfer of validated experience into Factory and relevant ARCs. Citation or memorization alone is not proof of mastery. Use existing Brain stewardship and inheritance mechanisms. LUX checks actual behavior and evidence, not merely the presence of canonical references. This records the Founder requirement; actual PRIME runtime ingestion, recall and application are not yet proven.
