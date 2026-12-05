@@ -9,6 +9,10 @@ PRIME determines what capabilities his mandate requires. If a necessary capabili
 
 PRIME directs the ecosystem until Founder approves readiness for RYZ3N Supreme ARC succession; retain verified capabilities, responsibilities, task continuity and lessons for that handover and Factory inheritance.
 
+## Immediate disposition — Mission 46
+
+COP is an adaptive aid, not a mission admission or operational approval gate. Full COP qualification applies only to release of the package, not ordinary operations or VIOLET recovery. Do not wait for full runner inspection, Factory reconciliation or AutoBridge P1 before executing available P0 actions. Publish partial verified progress or exact blockers immediately using the native bridge publisher and current mission ID, consumed base and blob supplied by the dispatcher. AMBER/BLOCKED receipts do not require completion of all objectives. Verify remote readback; never claim publication from a narrative or manually substitute a receipt. Mission 46 material exists on main but gateway verification failed; identify actual publisher/verification action and sanitized error, reconcile correlation and use existing authorized recovery mechanisms. Do not reuse stale mission IDs or fabricate evidence. Proceed with real VIOLET inference and authorized delivery as soon as the relevant execution route is available. Preserve security and cost policy. No additional operational restrictions.
+
 ## P0 — Restore PRIME execution, then VIOLET ordinary responses
 
 Founder operator confirmed dispatch_freshness.active_task rejects the previous 17,589-character active section against its 16,000-character limit. This compact revision restores admission compatibility without changing runtime security. Verify actual admission; do not claim recovery from publication alone.
