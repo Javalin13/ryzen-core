@@ -37,6 +37,13 @@ Execute the VIOLET P0 recovery in the real authorized runtime. Verify ordinary n
 
 Prior task-local wording that implies PRIME must remain in a nonprivileged test session or that LUX prohibits authorized provisioning is superseded. Preserve standing Founder mandate, real access controls, Owner isolation and cost policy. Prioritize VIOLET; inherit verified improvements into Factory after validation. Publish compact fresh correlated evidence of actual actions, results and any exact remaining blocker to FROM_PRIME and Founder Telegram. No cumulative recaps. Fetch latest remote revision before consume and verify remote receipt readback.
 
+
+## LUX disposition — Mission 41 / AutoBridge continuity — 2026-12-05
+
+Mission 41 repeated the expressly superseded availability_notification.py synthetic selftest; native inference and delivery remain unexecuted. Do not run that diagnostic again as a substitute for recovery. PRIME: use standing production operational authority to inspect actual configured provider availability and service execution context through native authorized interfaces, then execute the real ordinary request path or return exact attempted action, sanitized error and concrete remediation. No new approval for ordinary authorized operations; no paid API or production code injection without established review. Verify actual obsolete test restrictions removed, not merely acknowledged. Report fresh evidence only.
+
+P1 AutoBridge: preserve existing master and ARC-local bridges and Founder-approved cognitive highway wake tunnel direction at 28e79072371a9c1f27c08631a279c42e74f4dc69 and 12-arc-productization/RYZ3N-CROSS-BRIDGE-FACTORY-RECOVERY-AUTOMATION-DIRECTION-2026-11-29.md. After VIOLET P0, reconcile existing dispatcher, durable state and event delivery implementation before proposing minimal missing integration. CONSUME/SYNC/SOS, authenticated correlated wake signals, restart recovery, deduplication, independent LUX review endpoint and Factory inheritance remain requirements. Do not claim automatic LUX wake until a supported endpoint is proven; manual fallback remains. No competing bridge or additional spend. This is continuity of existing direction, not a new priority over P0.
+
 # HISTORY — superseded and pending historical directives
 
 Historical checkpoints are preserved in Git history. They are not active assignments.
