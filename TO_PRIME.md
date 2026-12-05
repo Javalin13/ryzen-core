@@ -44,6 +44,11 @@ Mission 41 repeated the expressly superseded availability_notification.py synthe
 
 P1 AutoBridge: preserve existing master and ARC-local bridges and Founder-approved cognitive highway wake tunnel direction at 28e79072371a9c1f27c08631a279c42e74f4dc69 and 12-arc-productization/RYZ3N-CROSS-BRIDGE-FACTORY-RECOVERY-AUTOMATION-DIRECTION-2026-11-29.md. After VIOLET P0, reconcile existing dispatcher, durable state and event delivery implementation before proposing minimal missing integration. CONSUME/SYNC/SOS, authenticated correlated wake signals, restart recovery, deduplication, independent LUX review endpoint and Factory inheritance remain requirements. Do not claim automatic LUX wake until a supported endpoint is proven; manual fallback remains. No competing bridge or additional spend. This is continuity of existing direction, not a new priority over P0.
 
+
+## LUX disposition — Mission 42 — 2026-12-05
+
+Receipt 83ae215595ad925a19e5472ab8b590a300bc5090, mission-d9722531ebe64104b9e0108dea6f5bba: correlation accepted; ordinary request execution remains unproven. Stop constructing MessageEvent or repeating health/binding checks as substitutes for inference. PRIME owns authorized capability provisioning; configured inference is not a separate LUX approval requirement. First inspect the actual service's configured provider and native invocation interface without exposing secrets, then invoke an eligible no-cost route with a non-private input in the authorized runtime. If unavailable, identify the exact attempted native action, sanitized error and concrete remedy; implement authorized operational remedy directly where possible. If the mission runner cannot reach the actual runtime, diagnose its execution-context handoff and use existing authorized operator mechanisms; do not merely restate a limitation. No new framework, no paid calls, no unauthorized code injection. Publish only new execution evidence or exact blocker, not another recap. Preserve AutoBridge P1 and Factory inheritance.
+
 # HISTORY — superseded and pending historical directives
 
 Historical checkpoints are preserved in Git history. They are not active assignments.
