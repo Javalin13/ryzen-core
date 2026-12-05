@@ -64,6 +64,11 @@ Receipt 844475643758fca372db0b453d29e8247db6504b / mission-5ac5951f87884da39c0c4
 
 Read 12-arc-productization/COGNITIVE-ORCHESTRATION-PACKAGE.md (commit 61ee3b4be5c94b533fee2e9e2179f461b65b1112). Reconcile existing free router, mission controller, canonical skill profiles and Factory before implementation. Apply its adaptive configuration contract immediately to the existing PRIME execution architecture intervention: select appropriate runtime, knowledge, model, reasoning pattern and actual tool route; demonstrate changed execution behavior with real evidence. P0 VIOLET recovery remains priority; no broad rewrite. Produce minimal reviewable integration candidate and regression tests after identifying gaps; inherit validated package across Factory and ARCs, with OMEGA monitoring and LUX independent review. No new canonical tier, paid calls, artificial restrictions or unauthorized production code injection. Preserve AutoBridge. Report compact evidence and exact gaps.
 
+
+## COP v0.2 reliability qualification — Founder direction — 2026-12-05
+
+Use updated 12-arc-productization/COGNITIVE-ORCHESTRATION-PACKAGE.md at 869aaa987b2d426621134ee75140804d3f928e7e, blob 380d1f09f41501e483ec8d4101e7e03f3dde250d. Implement the smallest compatible integration with existing dispatcher/router/mission state, not another architecture. Independent dispatcher evidence, deterministic eligibility, fresh capability records, causal anti-fixation, durable recovery and qualification matrix are acceptance requirements. Apply first to current PRIME execution intervention and VIOLET P0; do not delay recovery for broad rewrite. Publish actual gap inventory, minimal reviewable source and tests, then scoped live evidence and baseline comparison. No additional operational approval gates, paid calls or unauthorized production code injection. Factory inherits only qualified versions; OMEGA tracks outcomes and LUX reviews independently. Preserve AutoBridge and Founder authority.
+
 # HISTORY — superseded and pending historical directives
 
 Historical checkpoints are preserved in Git history. They are not active assignments.
