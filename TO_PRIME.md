@@ -9,6 +9,10 @@ PRIME determines what capabilities his mandate requires. If a necessary capabili
 
 PRIME directs the ecosystem until Founder approves readiness for RYZ3N Supreme ARC succession; retain verified capabilities, responsibilities, task continuity and lessons for that handover and Factory inheritance.
 
+## Immediate next action — Mission 47 disposition
+
+Context-capacity incident is closed; do not reverify it as a mission objective. COP integration claim is not accepted without implementation evidence. The next actionable objective is VIOLET ordinary inference: identify the actual installed native invocation entrypoint and execute one authorized non-private request using an eligible no-cost route. If unavailable, report the exact attempted tool/command, sanitized error and smallest operator remedy, not "pending route availability". Use existing authorized operator mechanisms where possible. Publish partial evidence immediately. All COP qualification, Factory and AutoBridge work is secondary to this action. No new approval gate.
+
 ## Immediate disposition — Mission 46
 
 COP is an adaptive aid, not a mission admission or operational approval gate. Full COP qualification applies only to release of the package, not ordinary operations or VIOLET recovery. Do not wait for full runner inspection, Factory reconciliation or AutoBridge P1 before executing available P0 actions. Publish partial verified progress or exact blockers immediately using the native bridge publisher and current mission ID, consumed base and blob supplied by the dispatcher. AMBER/BLOCKED receipts do not require completion of all objectives. Verify remote readback; never claim publication from a narrative or manually substitute a receipt. Mission 46 material exists on main but gateway verification failed; identify actual publisher/verification action and sanitized error, reconcile correlation and use existing authorized recovery mechanisms. Do not reuse stale mission IDs or fabricate evidence. Proceed with real VIOLET inference and authorized delivery as soon as the relevant execution route is available. Preserve security and cost policy. No additional operational restrictions.
