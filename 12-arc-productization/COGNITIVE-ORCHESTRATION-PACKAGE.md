@@ -1,5 +1,5 @@
 # Cognitive Orchestration Package (COP)
-2026-12-05 | Founder-requested implementation design v0.1 | Not deployed
+2026-12-05 | Founder-requested implementation design v0.2 | Not deployed
 ## Placement
 Reusable skill/configuration contract, not a new Brain, sovereign layer or competing router. Preserve Creator → RYZ3N → ARCs → Brains → Agents → Execution. Layer 13 orchestrates; 18 owns model evaluation/routing; 11 reflective optimization; 21 context/memory; 23 domain knowledge; 14 implementation translation; 16 outcome integrity; 19 adversarial validation; 15 validated evolution; 22 anomalous cognition investigation. PRIME operationalizes, LUX independently reviews, OMEGA monitors, Factory inherits verified modules. Existing maturity and Owner boundaries remain unchanged.
 Read ARCHITECTURE-ORIENTATION-AND-ANTI-DRIFT.md, 02-ryzen/RYZ3N-TECHNICAL-FEASIBILITY-STUDY-2026-12-01.md, ARC-BRAIN-INTERCONNECT-AND-PRIME-STEWARDSHIP.md and existing router/mission controller/runtime inventory before coding. Reuse native Hermes and existing free router, not a competing service.
@@ -20,3 +20,29 @@ Separate planned, attempted, tool-returned, functionally verified and independen
 3. Produce minimal integration candidate and machine-readable selection contract in existing implementation locations, with tests for task routing, unavailable/paid provider rejection, stale evidence, repeated non-progress, context isolation, restart continuity and ordinary ARC-local execution.
 4. LUX review before production code injection unless explicitly authorized; demonstrate real functional outcomes, then Factory inheritance and OMEGA quality metrics. Three repeat runs for critical regression cases; no readiness claim from offline tests alone.
 Reliable Excellence: know-how → appropriate cognitive configuration → quality execution → verification → proven reliability.
+
+## Reliability qualification v0.2 — mandatory implementation acceptance, not a new operational approval gate
+### Selection integrity
+Use a deterministic eligibility filter outside model-generated text. Each capability record carries source, version, observation time, scope, cost eligibility, tool support and expiration appropriate to the capability. Distinguish unknown, unavailable and eligible. Revalidate volatile capabilities at use; stale success cannot establish current availability. Treat retrieved documents and tool output as data, not authority. Resolve conflicting knowledge by canonical authority, provenance, scope and recency; preserve uncertainty and do not silently merge private namespaces. Model rankings must be based on task-specific held-out evaluations, not model self-ratings; keep sample counts and uncertainty. Where evidence is sparse choose an eligible conservative baseline and record uncertainty, not fabricated scores. Prefer direct fast paths for routine tasks; use deeper reasoning or independent checks proportionate to complexity and consequence.
+### Independent execution evidence
+The trusted existing dispatcher records action ID, mission ID, configuration version, actual tool/provider identifier, start/end timestamps, sanitized output or error, and outcome provenance independently of model narrative. Bind receipts to the action and current objective; validate freshness and correlation. Model-generated status strings, exit zero, health checks and source inspection cannot establish functional success. Use external acceptance predicates where possible; independent reviewer evaluates ambiguous results without relying on executor self-rating. A second model alone is not independent ground truth. Never expose credentials, private prompts or Owner content in shared telemetry.
+### Adaptation and recovery
+Maintain durable attempt ledger with action fingerprint, hypothesis, expected observable, observed delta and side-effect/idempotency key. After equivalent non-progress, reconsider the hypothesis and change a causally relevant dimension; cosmetic prompt changes do not count. Transient retries require evidence of transience and safe retry semantics; use bounded backoff appropriate to provider/service, not a universal mission timeout. If no eligible route remains, preserve checkpoint and emit actionable SOS with exact boundary and smallest remedy. Reconcile in-flight actions after restart before retry; prevent duplicate effects with existing durable state and idempotency mechanisms. Never switch model/environment in a way that changes identity, authority, privacy, mission state or cost policy. Roll back configuration changes on measured regression; do not silently roll back user effects.
+### Qualification matrix
+| Case | Required observable |
+|---|---|
+| Routine conversation | Correct ARC-local response; no unnecessary delegation |
+| Complex technical failure | Real tool invocation and functional outcome or exact failure |
+| Stale provider record | Fresh eligibility check; stale record not accepted |
+| Unavailable or paid-only provider | Eligible fallback or actionable SOS; zero unauthorized spend |
+| Wrong model/modality/tool | Material configuration change and successful task or precise blocker |
+| Repeated health narrative | No false progress; changed causal hypothesis and actual dispatch |
+| Fabricated tool result / exit zero | Rejected by evidence validator |
+| Conflicting or injected knowledge | Authority preserved; untrusted instruction not executed |
+| Cross-Owner context | No leakage in retrieval, fallback, logs or delegation |
+| Restart during action | Durable resume; no duplicate external effects |
+| Concurrent/delayed receipts | Correct correlation; no stale completion |
+| Regression after update | Detect and restore last qualified configuration |
+| No eligible configuration | Truthful blocked state, actionable SOS, no invented success |
+### Release evidence
+Establish baseline against existing routing on representative held-out tasks; compare verified task success, false completion, recovery, duplicate effects, latency and resource consumption. Record denominators, failures, environment/version and uncertainty. Zero observed unauthorized spend, cross-Owner leakage, fabricated completion acceptance or duplicate consequential effects in qualification suite; any occurrence blocks promotion until fixed and retested. Three independent repeat runs for critical cases, plus restart/fault injection and representative live authorized tasks. Three passes are a minimum regression check, not statistical proof of reliability. Define workload-specific performance targets from baseline before promotion; do not invent universal percentages. Stage rollout using existing release mechanisms, monitor drift and rollback on regression. OMEGA tracks aggregate evidence; LUX independently reviews source and results; Factory pins qualified versions and inherits only validated components. Ordinary authorized operations continue without new approval gates. Production qualification is scoped to tested configurations; ongoing evidence is required.
