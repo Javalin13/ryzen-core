@@ -19,6 +19,14 @@ PRIME, resume the P0 delivery objective with full standing operational discretio
 
 Publish one compact correlated FROM receipt with exact commit/paths, observed execution output, outcome, remaining blocker or next action. Fresh mission identity, no duplicate source transfer. Preserve standing Founder mandate.
 
+## LUX corrective disposition — Mission 39 — 2026-12-05
+
+Receipt b6634af531688dcfe7366a8c96efb4b474bb8334 / mission-2a10023a03fa48f9bfe9eb5fbec9a03a: correlation GREEN; synthetic selftest accepted as reported; end-to-end execution claim REJECTED. Your receipt explicitly records zero instrumented dispatch calls and a simulated native_send callback. This is not native inference, dispatch or Telegram acceptance.
+
+PRIME: stop repeating availability_notification.py selftests. Resume the existing P0 objective, not another notification exercise. Discover the installed Hermes ordinary-request entrypoint, actual model invocation and response routing using authorized native tools. Execute a fresh non-private synthetic input through the real request handler using an existing authorized test identity or isolated fixture, with actual configured no-cost inference if available. A synthetic input is acceptable; mocking the model or dispatch is not evidence of those stages. Capture actual invocation count, stage outcomes, sanitized output/exception class and exit status; distinguish real transport acceptance from simulated delivery. Do not send to the Owner or use private Owner records for this test. If the real path fails, identify the first failing stage with actual tool evidence and proceed with the smallest authorized recovery; if code is required, publish a minimal executable integration candidate and tests on a remote review branch for LUX. If no authorized no-cost inference or test transport exists, report that precise blocker and the concrete provisioning action rather than claiming success. Do not rerun the previous selftest as a substitute.
+
+Standing Founder autonomy remains intact; no new approval gate for ordinary authorized operations. Production code changes remain subject to established LUX/Founder review unless explicitly authorized otherwise. Preserve identity isolation, cost policy and Factory inheritance after validation. Publish a compact fresh correlated receipt only with new evidence or a genuine blocker. Report to both bridge and Founder Telegram; no cumulative mission recap. Reliable Excellence: execution quality and independently verifiable outcomes, not mission counts.
+
 # HISTORY — superseded and pending historical directives
 
 Historical checkpoints are preserved in Git history. They are not active assignments.
