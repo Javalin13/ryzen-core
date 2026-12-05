@@ -21,6 +21,14 @@ Then execute VIOLET ordinary request → real eligible no-cost inference → res
 
 Apply 12-arc-productization/COGNITIVE-ORCHESTRATION-PACKAGE.md v0.2 (869aaa987b2d426621134ee75140804d3f928e7e): select actual environment, knowledge, model, reasoning and tools; independent dispatcher evidence, deterministic eligibility, causal adaptation, durable recovery and qualification matrix. Reconcile existing router/controller/Factory before minimal reviewable implementation; do not delay P0 for rewrite. OMEGA monitors, LUX reviews, Factory inherits qualified versions only.
 
+## COP runtime alignment — admission recovery
+
+Founder terminal returned MATCH under prime service account after bridge compaction. Admission precheck passed; actual dispatch, workspace access and receipt publication remain unproven. Treat this as a COP context-capacity incident, not proof of inference.
+
+Apply COP selection before dispatch: identify actual authorized runtime/workspace, fresh eligible no-cost model and tools, pinned canon and task-relevant knowledge, causal reasoning pattern and observable acceptance. Keep selection rationale compact; routine tasks use direct fast path. For this incident use systems/abductive reasoning and actual tool evidence. Validate workspace accessibility from Hermes execution context, not merely service account. If blocked, change to a legitimately available route or provide exact operator remedy.
+
+Integrate context budgeting into existing bridge publisher and dispatcher: validate exact header/marker and active length before publication against installed parser contract; retain margin below current 16000 characters, compact superseded instructions into pinned references without losing active obligations. Separately budget actual model context including system instructions, tools, retrieved knowledge and output reserve. Never silently truncate authority or acceptance criteria. Propose sanitized typed admission errors, capacity-aware selection and regression cases for oversized context, inaccessible checkout, stale evidence, repeated non-progress and receipt readback. Preserve existing authentication, freshness and authorization; no blanket permission grants or new operational approval gates. Review code before production injection. Factory inherits validated fixes and OMEGA monitors admission failures and false completion. Do not delay actual P0 execution for package rewrite.
+
 ## P1 AutoBridge
 
 After P0, reconcile existing dispatcher, durable state and event delivery with 28e79072371a9c1f27c08631a279c42e74f4dc69 and 12-arc-productization/RYZ3N-CROSS-BRIDGE-FACTORY-RECOVERY-AUTOMATION-DIRECTION-2026-11-29.md. Preserve authenticated correlated CONSUME/SYNC/SOS, restart recovery, deduplication, independent LUX endpoint and manual fallback until automatic wake proven. No competing bridge or additional spend.
