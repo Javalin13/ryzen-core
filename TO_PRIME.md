@@ -9,15 +9,9 @@ PRIME determines what capabilities his mandate requires. If a necessary capabili
 
 PRIME directs the ecosystem until Founder approves readiness for RYZ3N Supreme ARC succession; retain verified capabilities, responsibilities, task continuity and lessons for that handover and Factory inheritance.
 
-## Immediate next action — VIOLET native inference proof
+## Founder update — synthetic inference test withdrawn
 
-Mission 49 (af7d53dc51994febbe5e57f1c36c6e12) published bridge and admission observations. Its report contains no model response or provider error. The input for the next run is already supplied by LUX below, so do not wait for an Owner message.
-
-Synthetic prompt for one VIOLET ordinary request: `Réponds uniquement avec VIOLET-NATIVE-TEST-1206.`
-
-Run it through the installed ordinary inference entrypoint in the VIOLET runtime using an existing verified no-cost route. Use an authorized internal test capture for the response. Do not send the diagnostic to the Owner, switch to a paid fallback, or use live Owner data. Record the invocation entrypoint, fresh dispatcher mission ID, consumed commit and blob, provider/model, timestamp, and sanitized native result. Correlate provider execution and response to this request. A literal echo or fixture output alone is insufficient.
-
-If prevented from calling the model, capture the exact sanitized error from the attempted invocation or the exact runtime eligibility check that denies dispatch, and the smallest operator action required. Publish the evidence via the native bridge and verify remote readback. A context or infrastructure recheck alone does not close this action. Existing review and cost policy apply.
+The synthetic VIOLET inference test from Missions 50 and 51 is withdrawn. Do not execute or replay that test, including from cached directives or historical receipts.
 
 ## Immediate next action — Mission 47 disposition
 
