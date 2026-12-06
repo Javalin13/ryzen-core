@@ -45,9 +45,13 @@ Integrate context budgeting into existing bridge publisher and dispatcher: valid
 
 After P0, reconcile existing dispatcher, durable state and event delivery with 28e79072371a9c1f27c08631a279c42e74f4dc69 and 12-arc-productization/RYZ3N-CROSS-BRIDGE-FACTORY-RECOVERY-AUTOMATION-DIRECTION-2026-11-29.md. Preserve authenticated correlated CONSUME/SYNC/SOS, restart recovery, deduplication, independent LUX endpoint and manual fallback until automatic wake proven. No competing bridge or additional spend.
 
-## AutoBridge — execution evidence in the next receipt
+## AutoBridge — single automatic wake verification
 
-For the withdrawal receipt on main at 59a05a6b6b495e245fbeb50793a69e558139b39c and the next bridge run, state exactly what triggered execution: an automatic wake, a manual consume, or unknown if the evidence is unavailable. Cite the actual event source and sanitized event or log reference, UTC trigger and dispatch times, dispatcher unit or entrypoint, mission ID, consumed commit and directive blob, execution outcome or exact error, and published receipt commit with remote readback. Show how the trigger links to the dispatcher run and receipt. If a link is missing, name the missing record and the smallest way to verify it. Infrastructure checks and receipt publication alone do not prove an automatic wake. Keep the existing manual fallback and current priorities, and do not replay the withdrawn VIOLET test.
+This new directive revision is the canary. For an automatic wake caused by this revision, perform a read-only check of the actual ingress and dispatcher evidence, then publish one correlated verification receipt. Scope that automatic run to this check. Do not invoke VIOLET, modify services, or replay the withdrawn test. A manual consume remains available for regular work and cannot satisfy this canary.
+
+Mission 507 (25f48c7bd6da4a93b5b7cd464aeacd57) reported an authenticated Founder Consume and also labeled the trigger unknown. Read the actual ingress and dispatcher logs or durable event record using existing authorized access. Report one classification per mission (manual, automatic, or unknown), with the supporting record or the exact unavailable source. Include the withdrawal run (50524d89ff2244a49263abcba0d335a6) if its records remain accessible. Session start is not ingress time. Use UTC with Z or clearly label the original offset.
+
+Canary acceptance requires an authenticated automatic event or watcher observation tied to this revision, one dispatcher run with a fresh mission ID and matching consumed commit and directive blob, and one corresponding receipt on remote main. Include sanitized event and dispatch references and timestamps. If no enabled automatic ingress exists or the chain breaks, identify the exact unit, configuration, or log result and the smallest correction. Keep ordinary authorized work available on the manual path.
 
 ## Reporting and continuity
 
