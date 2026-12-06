@@ -58,6 +58,8 @@ There is no separate Horizon/Horizon Core platform layer. **RYZ3N is the sole ca
 
 ## Folder map
 
+- [RYZ3N Continuous Accumulated Learning & Sovereign Compute](RYZ3N-CONTINUOUS-ACCUMULATED-LEARNING-AND-SOVEREIGN-COMPUTE.md) — Founder-directed 2026-12-06 architectural objective; persistent learning, verified collective intelligence, model portability, future shared local inference and Factory inheritance. Design record, not deployed.
+
 - `ARC-A2Z-ALIGNMENT-MAP-2026-09-10.md` — current cross-repo authority map aligning RYZ3N canon, PRIME stewardship, VONDA/Golden Blueprint, commercialization, pricing, usage, maturity, capacity, team roles, communication and scale gates.
 - `ARC-REPOSITORY-OWNERSHIP-AND-SOURCE-BOUNDARY-STANDARD.md` — canonical rule for where each ARC lives: product ARCs stay with their product repo, customer/standalone ARCs live in one customer/domain repo, RYZ3N Core stays universal, PRIME stays a bounded supervision plane, and no Horizon layer exists.
 - `OMEGA-ARC-FACTORY-STEWARDSHIP-STANDARD.md` — ARC-population stewardship, Factory lifecycle registry, repository/source-boundary classification, birth gate and PRIME mirror rules.
