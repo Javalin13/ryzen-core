@@ -45,6 +45,10 @@ Integrate context budgeting into existing bridge publisher and dispatcher: valid
 
 After P0, reconcile existing dispatcher, durable state and event delivery with 28e79072371a9c1f27c08631a279c42e74f4dc69 and 12-arc-productization/RYZ3N-CROSS-BRIDGE-FACTORY-RECOVERY-AUTOMATION-DIRECTION-2026-11-29.md. Preserve authenticated correlated CONSUME/SYNC/SOS, restart recovery, deduplication, independent LUX endpoint and manual fallback until automatic wake proven. No competing bridge or additional spend.
 
+## Mission 509 handoff — publish the existing integration
+
+The reported branch `review/autobridge-wake-integration` cannot be resolved on GitHub. From the existing checkout, inspect the diff, exclude private or unrelated state, commit the scoped work, and push the review branch without force. Verify that the exact head SHA and changed paths are readable remotely. Report the SHA, test commands and results, actual Contabo ingress and dispatcher entrypoint, and rollback steps. If commit or push fails, return the attempted operation and exact sanitized error. Continue from the existing code instead of starting another implementation or repeating the canary.
+
 ## Founder-authorized AutoBridge integration
 
 Integrate the reviewed wake-validation candidate in draft PR #8, pinned to 542da39c56ac240817928356c35a2beba8736515, with the actual supported Contabo ingress and existing PRIME dispatcher. First locate the real service or receiver, entrypoint, and durable dispatcher state. Confirm supported authentication and canonical Git readback. Reuse existing authority and transport. Treat wake payloads as signals and never as executable instructions. Persist an atomic single-flight claim before dispatch, reconcile stale or uncertain claims, and avoid loops from receipt-only commits. Preserve the authenticated manual path and existing production review policy.
