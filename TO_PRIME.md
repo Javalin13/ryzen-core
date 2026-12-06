@@ -55,6 +55,10 @@ After P0, reconcile existing dispatcher, durable state and event delivery with 2
 
 Fetch latest remote before consume. Publish compact fresh correlated FROM_PRIME receipt and verify remote readback; notify Founder Telegram with concise status/SOS. Preserve all prior evidence in Git history, no historical replay. Maintain concise active objectives and reference durable specifications; check active length before publishing future revisions. Reliable Excellence governs all work.
 
+## Founder update — Velvet Whisperer Gmail
+
+Founder created the Gmail account for Tasha’s Velvet Whisperer business. The VIOLET integration is deferred until Founder requests it. No account access or configuration is requested in this cycle. Continue the current VIOLET native inference objective.
+
 # HISTORY — superseded and pending historical directives
 
 Full previous active mandate and mission dispositions preserved at aa68f61d492d24b4c12a20000b091fddd4a93533:TO_PRIME.md. No history deletion or receipt modification.
