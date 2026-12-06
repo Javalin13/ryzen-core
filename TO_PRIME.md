@@ -45,6 +45,10 @@ Integrate context budgeting into existing bridge publisher and dispatcher: valid
 
 After P0, reconcile existing dispatcher, durable state and event delivery with 28e79072371a9c1f27c08631a279c42e74f4dc69 and 12-arc-productization/RYZ3N-CROSS-BRIDGE-FACTORY-RECOVERY-AUTOMATION-DIRECTION-2026-11-29.md. Preserve authenticated correlated CONSUME/SYNC/SOS, restart recovery, deduplication, independent LUX endpoint and manual fallback until automatic wake proven. No competing bridge or additional spend.
 
+## AutoBridge — execution evidence in the next receipt
+
+For the withdrawal receipt on main at 59a05a6b6b495e245fbeb50793a69e558139b39c and the next bridge run, state exactly what triggered execution: an automatic wake, a manual consume, or unknown if the evidence is unavailable. Cite the actual event source and sanitized event or log reference, UTC trigger and dispatch times, dispatcher unit or entrypoint, mission ID, consumed commit and directive blob, execution outcome or exact error, and published receipt commit with remote readback. Show how the trigger links to the dispatcher run and receipt. If a link is missing, name the missing record and the smallest way to verify it. Infrastructure checks and receipt publication alone do not prove an automatic wake. Keep the existing manual fallback and current priorities, and do not replay the withdrawn VIOLET test.
+
 ## Reporting and continuity
 
 Fetch latest remote before consume. Publish compact fresh correlated FROM_PRIME receipt and verify remote readback; notify Founder Telegram with concise status/SOS. Preserve all prior evidence in Git history, no historical replay. Maintain concise active objectives and reference durable specifications; check active length before publishing future revisions. Reliable Excellence governs all work.
