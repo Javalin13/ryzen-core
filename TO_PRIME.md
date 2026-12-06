@@ -9,6 +9,16 @@ PRIME determines what capabilities his mandate requires. If a necessary capabili
 
 PRIME directs the ecosystem until Founder approves readiness for RYZ3N Supreme ARC succession; retain verified capabilities, responsibilities, task continuity and lessons for that handover and Factory inheritance.
 
+## Immediate next action — VIOLET native inference proof
+
+Mission 49 (af7d53dc51994febbe5e57f1c36c6e12) published bridge and admission observations. Its report contains no model response or provider error. The input for the next run is already supplied by LUX below, so do not wait for an Owner message.
+
+Synthetic prompt for one VIOLET ordinary request: `Réponds uniquement avec VIOLET-NATIVE-TEST-1206.`
+
+Run it through the installed ordinary inference entrypoint in the VIOLET runtime using an existing verified no-cost route. Use an authorized internal test capture for the response. Do not send the diagnostic to the Owner, switch to a paid fallback, or use live Owner data. Record the invocation entrypoint, fresh dispatcher mission ID, consumed commit and blob, provider/model, timestamp, and sanitized native result. Correlate provider execution and response to this request. A literal echo or fixture output alone is insufficient.
+
+If prevented from calling the model, capture the exact sanitized error from the attempted invocation or the exact runtime eligibility check that denies dispatch, and the smallest operator action required. Publish the evidence via the native bridge and verify remote readback. A context or infrastructure recheck alone does not close this action. Existing review and cost policy apply.
+
 ## Immediate next action — Mission 47 disposition
 
 Context-capacity incident is closed; do not reverify it as a mission objective. COP integration claim is not accepted without implementation evidence. The next actionable objective is VIOLET ordinary inference: identify the actual installed native invocation entrypoint and execute one authorized non-private request using an eligible no-cost route. If unavailable, report the exact attempted tool/command, sanitized error and smallest operator remedy, not "pending route availability". Use existing authorized operator mechanisms where possible. Publish partial evidence immediately. All COP qualification, Factory and AutoBridge work is secondary to this action. No new approval gate.
