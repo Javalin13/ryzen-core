@@ -45,6 +45,14 @@ Integrate context budgeting into existing bridge publisher and dispatcher: valid
 
 After P0, reconcile existing dispatcher, durable state and event delivery with 28e79072371a9c1f27c08631a279c42e74f4dc69 and 12-arc-productization/RYZ3N-CROSS-BRIDGE-FACTORY-RECOVERY-AUTOMATION-DIRECTION-2026-11-29.md. Preserve authenticated correlated CONSUME/SYNC/SOS, restart recovery, deduplication, independent LUX endpoint and manual fallback until automatic wake proven. No competing bridge or additional spend.
 
+## Founder-authorized AutoBridge integration
+
+Integrate the reviewed wake-validation candidate in draft PR #8, pinned to 542da39c56ac240817928356c35a2beba8736515, with the actual supported Contabo ingress and existing PRIME dispatcher. First locate the real service or receiver, entrypoint, and durable dispatcher state. Confirm supported authentication and canonical Git readback. Reuse existing authority and transport. Treat wake payloads as signals and never as executable instructions. Persist an atomic single-flight claim before dispatch, reconcile stale or uncertain claims, and avoid loops from receipt-only commits. Preserve the authenticated manual path and existing production review policy.
+
+Work in the review branch first. Run behavioral checks for valid wake, duplicate delivery, changed directive, receipt-only advancement, and restart or interrupted dispatch. Publish the exact code diff, deployment target, verification and rollback steps for LUX review before production injection. If a necessary host capability is absent, give the observed command or unit, sanitized output, and smallest corrective change. Another summary of Mission 508 is insufficient.
+
+After reviewed integration, use a fresh read-only directive to prove one automatic event, one dispatcher mission and one matching remote receipt, with correlated logs. Do not reuse the previous canary or the withdrawn VIOLET test. The Gmail integration remains deferred.
+
 ## AutoBridge — single automatic wake verification
 
 This new directive revision is the canary. For an automatic wake caused by this revision, perform a read-only check of the actual ingress and dispatcher evidence, then publish one correlated verification receipt. Scope that automatic run to this check. Do not invoke VIOLET, modify services, or replay the withdrawn test. A manual consume remains available for regular work and cannot satisfy this canary.
