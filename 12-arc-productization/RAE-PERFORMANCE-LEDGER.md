@@ -1,0 +1,12 @@
+# RAE / OMEGA performance ledger
+Independent LUX tracking; operational evidence only. Append material changes, not hourly heartbeat commits. Never modify TO_PRIME or FROM_PRIME for bookkeeping. Separate reported claims, independently checked source, selftests, live execution and functional acceptance. Unknown is not zero.
+
+## 2026-12-07 — baseline
+- PRIME latest receipt at initial check: Mission 516, FROM_PRIME blob 23036ba3e52d5c217f69cbc29b9569f584735a48; series reports 61 AMBER, not 61 verified successful missions. RAE mandate 08a7b919 not yet acknowledged at that check.
+- VPS OMEGA audit: 42 completed-log observations, 13 error observations, 55 total; 76.36% completed-log share, not mission success. Five classified errors: missing report 2, missing correlation 1, placeholder 1, shell syntax 1. Historical alignment blocks: 15 distinct timestamps Dec 3/5; one current MATCH measured 3.336s.
+- OMEGA audit d64a094 live executed; context module 78a0e63 and instruction integration c2585eb selftests passed on Founder VPS. Permanent instrumentation and production integration unproven.
+- RAE canon 06a6c4f; active mandate 08a7b919. VIOLET ordinary live inference/delivery, automatic wake, autonomous recovery, CAL application and qualified Factory inheritance remain unverified.
+- Operator intervention count, mission completion denominator, recovery rate and end-to-end latency: unknown; collect from correlated evidence rather than estimate.
+
+## Tracking contract
+For each material delta append dated evidence references (mission/base/blob or code SHA), independently verified outcome, prior-to-current KPI delta and remaining blocker. Track PRIME, VIOLET, OMEGA, COP, CAL, AutoBridge, Factory and RAE autonomy: verified objective completion, recurrence, recovery, operator intervention, evidence quality and latency where measurable. No Owner content, credentials, raw logs or private reasoning. No duplicate entries for unchanged evidence. Git history preserves prior observations. Do not equate monitoring commits with operational progress; receipt-only and ledger-only commits must not trigger new work.
