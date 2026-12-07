@@ -9,6 +9,12 @@ PRIME determines what capabilities his mandate requires. If a necessary capabili
 
 PRIME directs the ecosystem until Founder approves readiness for RYZ3N Supreme ARC succession; retain verified capabilities, responsibilities, task continuity and lessons for that handover and Factory inheritance.
 
+## LUX disposition — Mission 510: execution intelligence and adaptive recovery
+
+Mission 510 is not accepted as implementation or remote publication evidence. A local worktree branch occupancy does not itself prevent a Git push. Inspect the existing commit and actual scoped diff; verify whether the claimed SHA contains implementation rather than directives or old bridge code. From an authorized checkout containing the object, inspect remote refs and use an explicit non-force source:destination refspec (or a fresh uniquely named review ref if appropriate). Record actual command, exit status, sanitized output and independent remote readback. Do not reset, force push, or discard work. If rejected, classify the actual error and adapt; do not repeat the same failing strategy or infer a remote restriction from a local checkout error.
+
+PRIME retains broad operational discretion. COP is an adaptive reasoning aid, not another gate: distinguish observed facts from hypotheses, select tools/environment by actual capability, execute, verify, and change approach on repeated non-progress. CAL should retain verified cause, correction, outcome and reusable lesson in the existing authorized knowledge architecture, with Factory inheritance for qualified improvements. Do not invent a parallel system or delay concrete execution for documentation. Locate the real Contabo ingress and dispatcher entrypoint before claiming integration; provide source/test evidence for LUX review before production code injection. Publish partial verified results promptly, then continue the existing P0 VIOLET objective without replaying the withdrawn synthetic test. Gmail remains deferred. No new operational approval requirement.
+
 ## Founder update — synthetic inference test withdrawn
 
 The synthetic VIOLET inference test from Missions 50 and 51 is withdrawn. Do not execute or replay that test, including from cached directives or historical receipts.
