@@ -1,0 +1,61 @@
+{
+  "id": "ryz3n.gamified_ecosystem",
+  "version": "0.1.0",
+  "status": "scaffold_not_deployed",
+  "factory": {
+    "inheritance": "universal capability slot for existing and future ARCs after qualification",
+    "stages": [
+      "F2",
+      "F4"
+    ],
+    "activation": "Owner opt-in; disabled until qualified",
+    "owner_scope": "owner_general_with_domain_specialization",
+    "specialization": "adaptive to evolving Owner objectives",
+    "dependencies": [
+      "Jarvis daily planning interface",
+      "OMEGA",
+      "CAL",
+      "COP",
+      "RAE",
+      "Command Center"
+    ],
+    "migration": "additive; preserve identity, memory, permissions, maturity and specialization"
+  },
+  "interfaces": {
+    "inputs": [
+      "authorized verified objective outcomes",
+      "Owner-defined goals and milestones",
+      "qualified learning and recovery evidence"
+    ],
+    "outputs": [
+      "Owner-local quest progress",
+      "milestones and achievements",
+      "optional XP and levels",
+      "privacy-safe scoped cockpit projection"
+    ],
+    "event_identity": [
+      "arc_id",
+      "objective_id",
+      "event_id",
+      "evidence_ref",
+      "rule_version"
+    ],
+    "visibility": "Owner-local by default; Founder sees only authorized operational aggregates"
+  },
+  "rules": [
+    "Reward verified meaningful outcomes, not tool calls, reports, time spent or engagement.",
+    "No automatic permission, maturity, aura, entitlement or commercial tier changes from game scores.",
+    "No punitive streaks, compulsory participation, monetary rewards or cross-Owner rankings by default.",
+    "Owner may disable, correct or reset display progress without deleting canonical operational evidence.",
+    "Do not expose private goals, raw logs or hidden reasoning to ecosystem-wide views.",
+    "No new operational gate or competing mission controller."
+  ],
+  "qualification": [
+    "reconcile existing canonical gamification and Jarvis assets before implementation",
+    "verify inside- and outside-specialization Owner objectives",
+    "deduplicate replayed evidence and reconcile corrections",
+    "test restart continuity, isolation, opt-out and no influence on authorization",
+    "test real cockpit projection and Factory inheritance"
+  ],
+  "endpoint": null
+}
