@@ -1,0 +1,170 @@
+{
+  "schema_version": "1.0",
+  "status": "integration_contract_not_live",
+  "transport": "reuse existing authorized sources and interfaces; no new event bus",
+  "projection": {
+    "required": [
+      "schema_version",
+      "component_id",
+      "arc_id",
+      "observed_at",
+      "source_ref",
+      "state",
+      "visibility_scope"
+    ],
+    "optional": [
+      "objective_id",
+      "mission_id",
+      "action_id",
+      "event_id",
+      "parent_event_id",
+      "evidence_ref",
+      "failure_category",
+      "metrics",
+      "freshness_seconds"
+    ],
+    "states": [
+      "unknown",
+      "stale",
+      "available",
+      "intended",
+      "attempted",
+      "implemented",
+      "tested",
+      "published",
+      "deployed",
+      "verified",
+      "blocked"
+    ],
+    "rules": [
+      "UTC timestamps; source provenance mandatory",
+      "unknown or stale is never healthy by default",
+      "no raw private prompts, credentials, Owner content or hidden reasoning",
+      "read-only default; controls use existing authenticated ingress",
+      "no automatic authority elevation; preserve human override",
+      "metrics include denominator and units where applicable"
+    ]
+  },
+  "components": [
+    {
+      "id": "PRIME",
+      "projection": "objectives, mission lifecycle, execution receipts",
+      "source_hint": "TO_PRIME.md; FROM_PRIME.md",
+      "readiness": "bridge source available; live adapter pending",
+      "adapter": "pending",
+      "endpoint": null
+    },
+    {
+      "id": "LUX",
+      "projection": "review dispositions, independent evidence",
+      "source_hint": "RAE-PERFORMANCE-LEDGER.md",
+      "readiness": "ledger available; adapter pending",
+      "adapter": "pending",
+      "endpoint": null
+    },
+    {
+      "id": "OMEGA",
+      "projection": "tool outcomes, error classes, resources, latency",
+      "source_hint": "07-runtime-scaffolding/apps/arc-factory/diagnostics/omega_execution_audit.py",
+      "readiness": "local diagnostic demonstrated; continuous adapter pending",
+      "adapter": "pending",
+      "endpoint": null
+    },
+    {
+      "id": "COP",
+      "projection": "eligible configuration, model/tool selection, fallback",
+      "source_hint": "COGNITIVE-ORCHESTRATION-PACKAGE.md",
+      "readiness": "contract only",
+      "adapter": "pending",
+      "endpoint": null
+    },
+    {
+      "id": "CAL",
+      "projection": "qualified lessons, recurrence, application",
+      "source_hint": "RECURSIVE-AUTONOMOUS-EVOLUTION.md",
+      "readiness": "contract only",
+      "adapter": "pending",
+      "endpoint": null
+    },
+    {
+      "id": "RAE",
+      "projection": "goal progress, recovery, operator intervention",
+      "source_hint": "RAE-PERFORMANCE-LEDGER.md",
+      "readiness": "ledger available; live adapter pending",
+      "adapter": "pending",
+      "endpoint": null
+    },
+    {
+      "id": "AutoBridge",
+      "projection": "authenticated events, dispatch, delivery, SOS",
+      "source_hint": "existing bridge and reviewed wake candidate",
+      "readiness": "automatic ingress unverified",
+      "adapter": "pending",
+      "endpoint": null
+    },
+    {
+      "id": "Factory",
+      "projection": "ARC inventory, versions, qualification, lifecycle",
+      "source_hint": "07-runtime-scaffolding/apps/arc-factory",
+      "readiness": "inventory and adapter pending",
+      "adapter": "pending",
+      "endpoint": null
+    },
+    {
+      "id": "CODE X",
+      "projection": "historical evolution",
+      "source_hint": "CODE_X.md",
+      "readiness": "source available; adapter pending",
+      "adapter": "pending",
+      "endpoint": null
+    },
+    {
+      "id": "ARC runtime",
+      "projection": "availability, capability inventory, scoped mission outcomes",
+      "source_hint": "existing native Hermes runtime",
+      "readiness": "adapter pending",
+      "adapter": "pending",
+      "endpoint": null
+    },
+    {
+      "id": "Maze",
+      "projection": "component relationships and dependency state",
+      "source_hint": "canonical architecture",
+      "readiness": "graph inventory pending",
+      "adapter": "pending",
+      "endpoint": null
+    },
+    {
+      "id": "Founder Control",
+      "projection": "objectives, authorized interventions, acknowledgments",
+      "source_hint": "existing authenticated Founder ingress",
+      "readiness": "read-only first; control adapter pending",
+      "adapter": "pending",
+      "endpoint": null
+    },
+    {
+      "id": "Telegram",
+      "projection": "authorized conversation and status delivery",
+      "source_hint": "existing Hermes gateway",
+      "readiness": "existing channel; shared context adapter pending",
+      "adapter": "pending",
+      "endpoint": null
+    },
+    {
+      "id": "Supreme ARC",
+      "projection": "strategic objectives and succession readiness",
+      "source_hint": "existing Founder/PRIME mandate",
+      "readiness": "future capability; not active",
+      "adapter": "pending",
+      "endpoint": null
+    }
+  ],
+  "qualification": [
+    "inventory actual source and supported interface",
+    "bind adapter to existing source without duplicating authority",
+    "test freshness, missing data, correlation, privacy isolation and read-only behavior",
+    "compare real cockpit projection to source",
+    "document version, deployment and rollback",
+    "Factory inherits qualified adapter only"
+  ]
+}
