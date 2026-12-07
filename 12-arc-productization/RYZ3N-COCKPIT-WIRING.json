@@ -157,6 +157,14 @@
       "readiness": "future capability; not active",
       "adapter": "pending",
       "endpoint": null
+    },
+    {
+      "id": "Gamified Ecosystem",
+      "projection": "Owner-scoped quests, verified milestones, optional XP/levels and achievements; authorized operational aggregates only",
+      "source_hint": "07-runtime-scaffolding/apps/arc-factory/plugins/gamified_ecosystem/manifest.json",
+      "readiness": "Factory plugin manifest available; implementation and qualification pending",
+      "adapter": "pending",
+      "endpoint": null
     }
   ],
   "qualification": [
