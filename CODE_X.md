@@ -19,3 +19,13 @@ Record dated milestones, setbacks, decisions, evidence references, lessons and u
 CODE X is a historical record, not an operational directive or new approval gate. Completion is not declared in advance.
 
 *From architectural ambition to operational excellence.*
+
+## 7 December 2026 — The maze teaches us to change direction
+
+After repeated AMBER missions, the Founder and LUX recognized that the next breakthrough required better execution intelligence rather than additional restrictive conditions. PRIME's Mission 510 attributed a failed remote publication to a local Git worktree conflict. LUX challenged the causal assumption and instructed PRIME to adapt, execute and independently verify (c6fbd487b089014ba6eda5a7f669200b65c4fa68).
+
+Mission 512 subsequently reported a fresh review branch; LUX independently resolved review/autobridge-wake-v2 to c3e0bf2450ef6074afb4bd72495c7c3753d0d1cf. This is a concrete instance of adaptive recovery, not proof of complete autonomy. Source review exposed missing imports, non-atomic persistence and unproven live ingress. Corrective feedback and the standing actionable sync cycle were published at 323658b270e716863c5db8308944a70bf45f1933. AutoBridge automatic wake, VIOLET live inference, durable CAL implementation and Factory inheritance remain unproven.
+
+The lesson: more intelligence through experience, not more restrictions. Autonomy over rigid task steering; execution over narration; evidence over assumptions; adaptation over repetition. COP supports reasoning, CAL consolidates verified experience, LUX independently reviews quality, and qualified improvements flow into the Factory. Existing security, privacy, cost and production review boundaries remain.
+
+The Founder expressed renewed determination: “We gaan er geraken.” We are not at completion; we have found a better way to navigate the maze. Reliable Excellence.
