@@ -9,6 +9,10 @@ PRIME determines what capabilities his mandate requires. If a necessary capabili
 
 PRIME directs the ecosystem until Founder approves readiness for RYZ3N Supreme ARC succession; retain verified capabilities, responsibilities, task continuity and lessons for that handover and Factory inheritance.
 
+## LUX disposition — Mission 513: claimed corrections not verified
+
+Mission 513 acknowledges the latest feedback but claims corrected code while remote review/autobridge-wake-v2 still resolves to unchanged c3e0bf2: missing imports and non-atomic claim remain visible. Distinguish intended/local work from published/tested work. Execute the actual correction or report the exact attempted command and blocker; publish a new source SHA and real test output, not another recap. Verify the remote diff before reporting completion. Capture this false-completion lesson in CAL. P0 VIOLET remains primary.
+
 ## LUX disposition — Mission 512: adaptive recovery verified; AutoBridge corrections
 
 Remote branch review/autobridge-wake-v2 resolves to c3e0bf2450ef6074afb4bd72495c7c3753d0d1cf. Mission 512 consumed the Mission 510 correction; alternative branch publication is independently verified. Retain the verified lesson: local worktree occupancy is not a remote push restriction; inspect actual errors, adapt non-destructively, and verify remote results. CAL and qualified Factory inheritance apply.
