@@ -54,3 +54,7 @@ and the ARC serves both within its available capability/permission boundaries wh
 ## Invariant
 
 > **Factory manufactures personal operating intelligences with specializations, not accidental single-topic cages.**
+
+## Gamified ecosystem capability slot — 2026-12-07
+
+Every future ARC package must inherit the versioned gamification interface defined in `07-runtime-scaffolding/apps/arc-factory/plugins/gamified_ecosystem/manifest.json`, once qualified. At F2/F4 record the plugin version, compatibility, Owner activation preference, isolation scope and cockpit adapter readiness. Reserve the capability slot even before implementation; do not advertise it as live. Reconcile pre-existing gamification and Jarvis canon before coding. Gamification follows the Owner's evolving objectives across Domains/Projects, not the initial specialization alone. Use Jarvis planning, verified OMEGA outcomes, CAL learning and RAE recovery as inputs; COP may adapt presentation, never authority. Optional achievements and progress must not alter ARC maturity, aura, access rights, commercial entitlement or operational success criteria. Owner opt-in and private-by-default; ordinary work must remain functional with the plugin disabled. Existing ARCs migrate additively after qualification. The universal Owner-intent constitutional standard takes precedence over this projection. No new operational approval gate.
