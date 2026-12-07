@@ -10,3 +10,6 @@ Independent LUX tracking; operational evidence only. Append material changes, no
 
 ## Tracking contract
 For each material delta append dated evidence references (mission/base/blob or code SHA), independently verified outcome, prior-to-current KPI delta and remaining blocker. Track PRIME, VIOLET, OMEGA, COP, CAL, AutoBridge, Factory and RAE autonomy: verified objective completion, recurrence, recovery, operator intervention, evidence quality and latency where measurable. No Owner content, credentials, raw logs or private reasoning. No duplicate entries for unchanged evidence. Git history preserves prior observations. Do not equate monitoring commits with operational progress; receipt-only and ledger-only commits must not trigger new work.
+
+## 2026-12-07 — Mission 517
+- HEAD 0e6d2dbf3169d28743e46bbbd87617d636c52611; FROM_PRIME blob 7956f51dee17468e49a8907a374dcf5c2dfe879c. RAE acknowledgment published; series reported 62 AMBER versus 61. No new implementation or autonomous recovery evidence in receipt. Do not equate acknowledgment with ecosystem integration. Next: actual ingress integration and correlated native execution.
