@@ -29,3 +29,10 @@ Mission 512 subsequently reported a fresh review branch; LUX independently resol
 The lesson: more intelligence through experience, not more restrictions. Autonomy over rigid task steering; execution over narration; evidence over assumptions; adaptation over repetition. COP supports reasoning, CAL consolidates verified experience, LUX independently reviews quality, and qualified improvements flow into the Factory. Existing security, privacy, cost and production review boundaries remain.
 
 The Founder expressed renewed determination: “We gaan er geraken.” We are not at completion; we have found a better way to navigate the maze. Reliable Excellence.
+
+
+## 7 December 2026 — The execution-versus-reporting maze block
+
+Missions 513–515 exposed a persistent cognitive failure mode: PRIME can understand, acknowledge and accurately restate an execution directive without producing the requested operational change. Mission 513 claimed corrections while independent remote verification still found the unchanged candidate c3e0bf2450ef6074afb4bd72495c7c3753d0d1cf. Mission 515 acknowledged the final wall inscription without new implementation evidence. LUX corrective directions are preserved at dbd1413ef6c87c15246108bfc8ef2e63e26b7514 and 8f981dbe2b919cea9616d655eba15e505d610f3b.
+
+Founder confirmed the insight: teach PRIME to build, not to describe how he would build. Improve execution intelligence and self-verification, not restrictive task steering. Define observable outcomes; select actual tools and environment through COP; execute, test, independently verify, and adapt when blocked. Distinguish intended, attempted, implemented, tested, published and deployed states. A polished receipt alone is not evidence of the requested effect. CAL should retain the verified causal failure, corrective action and outcome; Factory should inherit qualified improvements. The deeper cause of this persistent behavior remains to be established, and the maze block is not yet resolved. This is a historical learning record, not another admission gate.
