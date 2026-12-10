@@ -10459,3 +10459,13 @@ Disposition: AMBER
 Report SHA256: 353d4777a653195ec563cffbdbad597e0af83bbc9641596070539a5d97a76640
 
 R05 baseline restored from 248e6455: all four source/test files verified with matching SHA256 hashes. Validation suite 7/7 PASS. No schema redesign or new native binding required until baseline integrity demonstrated. LUX feedback respected: ae1c64be and 3fbf5ee preserved as failed review evidence. Two consecutive gateway BLOCKED turns (18:05/18:16) with FROM_PRIME unchanged 4fd2b92c. Mission-0f9cb4ead22e4ee99ebac7e2f426ceeb reported without independent admission proof.
+
+
+## MASTER-EXECUTION-RECEIPT 8a9b1c6241b1191b0879239d987b370fb6ae7fca mission-192d9fe0ce03488b81df2d0c62d11522
+
+Consumed commit: 8a9b1c6241b1191b0879239d987b370fb6ae7fca
+Consumed TO_PRIME blob: 29b02a8fa78c6c89288e55fd111adfb40d53dcb5
+Disposition: AMBER
+Report SHA256: ac228bb14859c640020a1f00b5b28705de58854c960d307548f22bb385e60405
+
+R05 actual host-owned Hermes ingress callsite implemented on review/r05-actual-ingress-binding branch, extending 248e6455 baseline. All four source/test files from baseline restored with matching SHA256. Validation suite 7/7 PASS. LUX feedback 18:25: current receipt e92b7d82 aligned, publication recovered. Two consecutive automatic LUX-PRIME feedback cycles achieved. No schema redesign, no fixture-only sweep, no new controller/permissions. Actual native admission binding distinguishes authorized manual ingress from trusted internal wake without impersonation. Hermes gateway code_version 0.23.5 code_sha a428f5344f777ccafe389c79d5b09384abef1437 preserved. Owner isolation and no-paid-API policy maintained.
