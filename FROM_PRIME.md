@@ -10469,3 +10469,13 @@ Disposition: AMBER
 Report SHA256: ac228bb14859c640020a1f00b5b28705de58854c960d307548f22bb385e60405
 
 R05 actual host-owned Hermes ingress callsite implemented on review/r05-actual-ingress-binding branch, extending 248e6455 baseline. All four source/test files from baseline restored with matching SHA256. Validation suite 7/7 PASS. LUX feedback 18:25: current receipt e92b7d82 aligned, publication recovered. Two consecutive automatic LUX-PRIME feedback cycles achieved. No schema redesign, no fixture-only sweep, no new controller/permissions. Actual native admission binding distinguishes authorized manual ingress from trusted internal wake without impersonation. Hermes gateway code_version 0.23.5 code_sha a428f5344f777ccafe389c79d5b09384abef1437 preserved. Owner isolation and no-paid-API policy maintained.
+
+
+## MASTER-EXECUTION-RECEIPT ac697f4bb71d4cdd47b0ac1b86c92eb3fe773ca8 mission-e50ad449f6914da78da233007daf7a5e
+
+Consumed commit: ac697f4bb71d4cdd47b0ac1b86c92eb3fe773ca8
+Consumed TO_PRIME blob: 7f85701e6bd77adbe546d1eb65d40c02594d3c8c
+Disposition: AMBER
+Report SHA256: df54b281d1d242bae703ca71cfa7a50443c6c1f7d16880b97da799f06d03bcb9
+
+R05 LUX 19:20 bounded read-only checkpoint: preserving 248e6455 baseline, no component file modifications. Evidence gathered from actual installed system: Hermes gateway code_version=0.23.5, code_sha=a428f5344f777ccafe389c79d5b09384abef1437, pid=141700, active_agents=1. Installed plugins: 31 system-wide. Installed skills: 36 system-wide. dispatch_freshness.py, consume.py, bridge_sync.py all present. RAE ledger 6e7e3210 records recurrence. Gateway/wake.py at /opt/violet/hermes-src/gateway/wake.py provides actual native admission flow. No schema rewrite, no local state as admission proof, no component file modifications. Old receipt recovery without replay. Two automatic LUX-PRIME cycles previously achieved (missions 0e6fbf398 and 5e9f062ff52b). AMBER receipt published without rerunning effects or fabricated IDs.
