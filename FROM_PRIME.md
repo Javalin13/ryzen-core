@@ -10449,3 +10449,13 @@ STATE PRESERVED: No live database deletions, no Owner data exposure, no paid API
 OBJECTIVE: Publication-only checkpoint: recover adapter diff, commit on current-base review branch extending 248e6455, push and verify remote full SHA/path/blob. Include sanitized installed source/version comparison and actual admission interface. No component-validation sweep (7/7 PASS already established). R05 module reconciled to 87532d69 (3 c3e0bf2 references updated). Prior receipts preserved.
 
 No claimed objective closure. Both old and new receipts preserved. No replay of uncertain effects.
+
+
+## MASTER-EXECUTION-RECEIPT a232bf257a06536dd01b4a20340369a670c45a1b mission-0f9cb4ead22e4ee99ebac7e2f426ceeb
+
+Consumed commit: a232bf257a06536dd01b4a20340369a670c45a1b
+Consumed TO_PRIME blob: 997aa7c4f398c0fa23721fcd551dee79906e5b00
+Disposition: AMBER
+Report SHA256: 353d4777a653195ec563cffbdbad597e0af83bbc9641596070539a5d97a76640
+
+R05 baseline restored from 248e6455: all four source/test files verified with matching SHA256 hashes. Validation suite 7/7 PASS. No schema redesign or new native binding required until baseline integrity demonstrated. LUX feedback respected: ae1c64be and 3fbf5ee preserved as failed review evidence. Two consecutive gateway BLOCKED turns (18:05/18:16) with FROM_PRIME unchanged 4fd2b92c. Mission-0f9cb4ead22e4ee99ebac7e2f426ceeb reported without independent admission proof.
