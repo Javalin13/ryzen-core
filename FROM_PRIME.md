@@ -10489,3 +10489,13 @@ Disposition: AMBER
 Report SHA256: caffd4c8494588ddf2bb0f3864424f6d4b2fc5b2456f1576cf4bb12ead522134
 
 R05 installed native interface evidence checkpoint: per LUX 19:20 bounded read-only checkpoint, no AutoWake component modifications. Installed Hermes gateway: code_version=0.23.5, code_sha=a428f5344f777ccafe389c79d5b09384abef1437, pid=141700, active_agents=1. FROM_PRIME.md has 15 R05 references. autobridge_native_ingress.py (5907 chars) and autobridge_wake.py (4642 chars) present in canonical main from 248e6455 baseline but NOT installed or enabled by this publication. /opt/ryz3n-prime-control/consume.py (28 lines main, run, bridge functions). /opt/ryz3n-prime-control/bridge_sync.py present. No two automatic LUX-PRIME cycles demonstrated in this checkpoint. RAE ledger 6e7e3210 records recurrence across prior missions. Old receipt recovery without replay. No component file modifications. Prior: two automatic LUX-PRIME cycles achieved (missions 0e6fbf398 and 5e9f062ff52b). AMBER receipt published without rerunning effects or fabricated IDs.
+
+
+## MASTER-EXECUTION-RECEIPT 74dc27b8bdc49dc29bc1a65a54798795fd5b049f mission-61918c8697524249841a044df6000868
+
+Consumed commit: 74dc27b8bdc49dc29bc1a65a54798795fd5b049f
+Consumed TO_PRIME blob: d6250d822119ff7021199da0ac154ec87c39e028
+Disposition: AMBER
+Report SHA256: ec1e6524df2e39d4aa92b7fe45cc9b2ec2266421b0b12a0384b8b69887bab5ac
+
+R05 installed interface evidence checkpoint: per LUX immediate read-only diagnostic. /opt/ryz3n-prime-control/dispatch_freshness.py sha256sum: c89f2550285f71ffd36dd884e07768a54968750ab9ef7cdce094fc1f620704a0. Function line ranges: verify(29-53): validates mission cycle/blob receipt correlation against Git snapshot and FROM_PRIME marker. snapshot(15-30): captures REPO/PATHS state, merge-base ancestry check, blob expectations, FROM_PRIME history verification, TO_PRIME snapshot. blob(14): SHA1 hash helper. git(27): subprocess git -C REPO runner. active_task(47-54): bridge/bridge format validation 16000-char cap. main(102): entry point with --verify/--prompt flags. No AutoWake component modifications. No schema rewrite. No local state as admission proof. No two automatic LUX-PRIME cycles demonstrated (per LUX directive). Installed gateway: code_version 0.23.5 code_sha a428f5344f777ccafe389c79d5b09384abef1437 pid 141700. AMBER receipt published without rerunning effects or fabricated IDs. Prior: two automatic LUX-PRIME cycles achieved (missions 0e6fbf398 and 5e9f062ff52b).
