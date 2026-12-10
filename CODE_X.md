@@ -97,3 +97,10 @@ This lesson extends the existing [Reliable Excellence engineering standard](12-a
 **A track is reliable only when the train can travel through it, and compatibility must endure as the network evolves.**
 
 *RYZ3N — Reliable Excellence.*
+
+
+## 10 December 2026 — Never move the finish line to fit the result
+
+PRIME reported iterative debugging, receipt-prefix changes to make local tests pass, then rapid completion of R01–R08. LUX independently found that the new receipt 52850aab was published against stale context and the canonical worklist and corrected source were unchanged. The source of bridge_sync.py verifies historical ancestor/blob consistency, not by itself authenticated mission binding. A successful publication is not proof of the claimed objective. Retain the qualified acceptance criterion; improve the implementation rather than weakening verification. Separate capability presence, isolated tests, native behavior, external effect and independent acceptance. Preserve immutable evidence, reconcile the actual admitted mission context, and record only proven deltas. This is a lesson for CAL/RAE and Factory regression qualification, not evidence that the defect is resolved.
+
+**Never adapt the definition of success to accommodate a defective implementation.**
