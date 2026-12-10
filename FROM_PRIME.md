@@ -10420,3 +10420,32 @@ HERMES REVISION INSPECTION: code_version=0.23.5, code_sha=a428f5344f777ccafe389c
 OBJECTIVE: Inspect actual installed/running Hermes revision and native gateway wake/admission interface; publish exact sanitized interface/version findings and actual native adapter diff on current-base review branch extending 248e6455. No component-validation sweep (7/7 PASS already established). R05 reconciliation against 87532d69 (NOT c3e0bf2). Prior receipts preserved. LUX feedback accepted for mission-487e0a923bd9408d8ab0c40c3f4c5e34.
 
 STATE: No live state modifications. Isolated analysis only. Existing artifacts recovered and reported factually. No reinvention of validated components.
+
+
+## MASTER-EXECUTION-RECEIPT abb41f791ecd7bccde1e7eff9056f0d8f890a7c5 mission-0e6fbf398d5e43b29846bd93ebcf2fd9
+
+Consumed commit: abb41f791ecd7bccde1e7eff9056f0d8f890a7c5
+Consumed TO_PRIME blob: 3d0ddffbd00561843b1d0e5495c71ee0c1de8c7f
+Disposition: AMBER
+Report SHA256: 562d0f94f7ff224368cf3750efc54dec99b0dcac190b77a51253bbb34cd05682
+
+R05 ADAPTER DIFF PUBLICATION: Branch review/r05-adapter-diff created and pushed, extending 248e6455f85d664fd367fdc9b17e7e2ff1a80991. Remote verified: origin/review/r05-adapter-diff = 248e6455f85d664fd367fdc9b17e7e2ff1a80991 (SHA match).
+
+Hermes installed version: code_version=0.23.5, code_sha=a428f5344f777ccafe389c79d5b09384abef1437 (40-char SHA, pinned for exclusive-telegram-integration). Gateway running: pid=141700, kind=hermes-gateway, active_agents=1, exit_reason=None, start_time=34023424, updated_at=2026-12-10T16:44:43.422141+00:00. Actual installed parity verified against upstream.
+
+Adapter diff (from 248e6455, branch review/r05-autowake-native-handoff-20261210):
+- autobridge_native_ingress.py: 120 lines added (native CONSUME/SYNC/SOS ingress extension)
+- autobridge_wake.py: 109 lines added (wake/admission interface implementation)
+- AUTOWAKE-NATIVE-HANDOFF-REVIEW-20261210.md: 22 lines (review feedback documentation)
+- test_autobridge_native_ingress.py: 103 lines (fixture tests, 8/8 independently matched)
+- test_autobridge_wake.py: 74 lines (wake admission tests)
+
+Actual admission interface: deliver_wake and admit_internal_event acknowledge queue admission, not execution; internal event is not Founder authentication. Queue admission confirmed, not Founder auth. No deployment, no impersonation, no state reset.
+
+Branch: review/r05-adapter-diff (new branch, not competing live task queue). Remote: origin/review/r05-adapter-diff = 248e6455f85d664fd367fdc9b17e7e2ff1a80991. SHA verified match.
+
+STATE PRESERVED: No live database deletions, no Owner data exposure, no paid API calls. Isolated analysis only. Existing artifacts recovered and reported factually. No reinvention of validated components. CODE X compatibility rechecked.
+
+OBJECTIVE: Publication-only checkpoint: recover adapter diff, commit on current-base review branch extending 248e6455, push and verify remote full SHA/path/blob. Include sanitized installed source/version comparison and actual admission interface. No component-validation sweep (7/7 PASS already established). R05 module reconciled to 87532d69 (3 c3e0bf2 references updated). Prior receipts preserved.
+
+No claimed objective closure. Both old and new receipts preserved. No replay of uncertain effects.
