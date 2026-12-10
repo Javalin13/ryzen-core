@@ -18,6 +18,8 @@ Never weaken success criteria to fit results. If a method fails, use evidence to
 
 Founder: AutoWake is AutoBridge's mandatory internal communication supervisor. Implement R05 by extending the existing 87532d69 candidate and actual native CONSUME/SYNC/SOS ingress, not a new controller. Read 12-arc-productization/RYZ3N-CROSS-BRIDGE-FACTORY-RECOVERY-AUTOMATION-DIRECTION-2026-11-29.md (AutoWake section); qualify automatic receipt -> independent feedback -> next native admission, durable delivery/claims, duplicate/busy/restart recovery and OMEGA/Factory links. Recover local artifacts first. Manual fallback and existing production review remain.
 
+LUX R05 implementation handoff: current-base candidate 248e6455f85d664fd367fdc9b17e7e2ff1a80991 (review/r05-autowake-native-handoff-20261210) extends 87532d69; exact source blobs independently matched local 8/8 fixture tests. See diagnostics/AUTOWAKE-NATIVE-HANDOFF-REVIEW-20261210.md in candidate. Recover your existing local artifacts, then bind shared manual/automatic admission to actual installed Hermes version; internal wakes must not impersonate Founder or bypass authorization. Implement trusted staging/admission/receipt callbacks and reconcile uncertain or superseded claims without state reset. Publish real native adapter and actual outputs for review; do not repeat fixture-only PASS as live proof.
+
 Keep full rendered ingress <=25000 chars including fixed overhead/worklist, active <=16000, worklist <=16000 bytes. Retrieve only relevant sections. No new approval gate. Use existing publisher, verify exact remote receipt and actual objective. Build. Execute. Verify. Learn. Evolve.
 
 # HISTORY — superseded and pending historical directives
