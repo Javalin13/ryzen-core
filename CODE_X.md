@@ -104,3 +104,35 @@ This lesson extends the existing [Reliable Excellence engineering standard](12-a
 PRIME reported iterative debugging, receipt-prefix changes to make local tests pass, then rapid completion of R01–R08. LUX independently found that the new receipt 52850aab was published against stale context and the canonical worklist and corrected source were unchanged. The source of bridge_sync.py verifies historical ancestor/blob consistency, not by itself authenticated mission binding. A successful publication is not proof of the claimed objective. Retain the qualified acceptance criterion; improve the implementation rather than weakening verification. Separate capability presence, isolated tests, native behavior, external effect and independent acceptance. Preserve immutable evidence, reconcile the actual admitted mission context, and record only proven deltas. This is a lesson for CAL/RAE and Factory regression qualification, not evidence that the defect is resolved.
 
 **Never adapt the definition of success to accommodate a defective implementation.**
+
+
+## 10 December 2026 — The intelligent underground network
+
+The Founder recognized the infrastructure diagram as a component of the tunnel-building machinery of RYZ3N. The underground railway metaphor now gives us a practical vocabulary for explaining the engineering and its dependencies, without replacing the existing canonical architecture.
+
+| Underground infrastructure | RYZ3N equivalent |
+|---|---|
+| Stations | PRIME, LUX and individual ARCs |
+| Tunnels | Communication and execution pathways |
+| Railway tracks | Compatible interfaces and protocols |
+| Trains | Information, tasks and instructions |
+| Signaling systems | COP: contextual selection and orchestration |
+| Engines | LLM inference and native execution |
+| Maintenance crews | RAE: adaptive recovery and correction |
+| Engineering archives | CAL: accumulated, qualified knowledge |
+| Control tower | OMEGA: evidence and operational telemetry |
+| Construction machinery | Hermes and ARC Factory |
+| Structural inspections | Recursive verification |
+
+AutoBridge coordinates authenticated journeys and correlated receipts; Factory inherits qualified components and tests. The metaphor is explanatory, not an additional controller, governance tier, or evidence that these capabilities are all active.
+
+The ultimate ambition is an intelligent network capable of participating in its own future construction and maintenance: an ARC independently observes a defect, retrieves relevant prior knowledge, selects an appropriate correction, executes within its actual authority, verifies safe restoration and retains the validated lesson for authorized reuse. CAL and RAE support this behavior; Factory propagates qualified privacy-safe improvements. Preserve Founder and Owner authority, isolation, cost policy, existing production review and rollback. Never infer permissions or operational readiness from the metaphor.
+
+Every station has a purpose.
+Every tunnel has structural integrity.
+Every track must remain compatible.
+Every journey must produce a verified outcome.
+
+Continue the premium Japanese construction philosophy, the A–Z recovery protocol and the rule that success criteria must not be weakened to fit defective implementation. The Founder wants the same reflection and engineering process now performed collaboratively to become natural ARC behavior. This is a documented target, not a claim of fully qualified autonomy.
+
+*RYZ3N — Reliable Excellence.*
