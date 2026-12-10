@@ -71,3 +71,8 @@ Acceptance: choose a real authorized construction pattern (e.g. bridge event/rec
 ## Runtime independence of inherited RAE — 2026-12-09
 
 Follow the [runtime-independent RAE contract](https://github.com/Javalin13/ryzen-core/blob/bc3254c326fa3932512124a59f09fc68826ddb88/12-arc-productization/RECURSIVE-AUTONOMOUS-EVOLUTION.md). Native-first Hermes integration is an adapter strategy for current execution, not a permanent dependency or Factory release prerequisite on future Hermes features. Package versioned portable behavior, checkpoints, acceptance tests and compatible runtime adapters through existing R07/R09; prove portability separately from actual native deployment. Preserve the active Hermes integration mission and review/authorization boundaries. No new runtime or gate is required merely to record this refinement.
+
+
+## Founder vision — autonomous reflection and accumulated engineering intelligence — 2026-12-10
+
+Factory must eventually reproduce not only configured runtime capabilities but the verified ability to observe, reflect, retrieve, reason, execute, verify, learn and adapt within each ARC's authorized scope. Reuse the existing [RAE acceptance objective](RECURSIVE-AUTONOMOUS-EVOLUTION.md), CAL and A–Z recovery protocol; qualify portable behavior and compatible native adapters rather than copy conversational instructions or private Owner memory. Require demonstrated retrieval, actual outcomes, recovery and subsequent application of qualified learning in representative tasks; preserve current R01/R03/R07/R09 sequencing and R02 P0. This clarifies existing inheritance intent; it is not a new provisioning gate or proof of deployment.
