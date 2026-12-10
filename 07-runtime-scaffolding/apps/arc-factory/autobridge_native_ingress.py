@@ -1,0 +1,120 @@
+"""AutoWake handoff for the existing master bridge; review candidate, not an installer.
+
+Call only from a reviewed host-owned ingress shared by manual and automatic
+Consume. Host supplies real authorization, verified Git observations, a pinned
+mission staging function and the existing native admission function. Never turn
+a Git notification into a synthetic Founder message. No model or network loop.
+"""
+from contextlib import closing
+from dataclasses import dataclass
+import re
+
+from autobridge_wake import WakeClaims, validate_consume_wake
+
+
+@dataclass(frozen=True)
+class PinnedMission:
+    digest: str
+    base: str
+    blob: str
+    cycle: str
+
+
+class NativeWakeClaims(WakeClaims):
+    """One active mission across different digests in this master lane.
+
+    Use a dedicated protected SQLite database; both native entry paths must
+    share it. No retry after dispatch begins without verified reconciliation.
+    """
+    def __init__(self, path):
+        super().__init__(path)
+        with closing(self._connect()) as db, db:
+            db.execute("""CREATE UNIQUE INDEX IF NOT EXISTS wake_one_active
+                ON wake_claims((1)) WHERE state != 'receipted'""")
+            db.execute("""CREATE TABLE IF NOT EXISTS wake_missions (
+                digest TEXT PRIMARY KEY, cycle TEXT NOT NULL UNIQUE)""")
+
+    def reserve(self, wake, current, previous_active_digest, *, authenticated,
+                actionable, is_ancestor, observed_wake_blob,
+                observed_wake_active_digest):
+        if authenticated is not True or actionable is not True:
+            raise PermissionError("wake not authorized/actionable")
+        digest = validate_consume_wake(
+            wake, current, previous_active_digest, is_ancestor=is_ancestor,
+            observed_wake_blob=observed_wake_blob,
+            observed_wake_active_digest=observed_wake_active_digest)
+        with closing(self._connect()) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute("""SELECT digest, admitted_commit, admitted_blob,
+                state FROM wake_claims WHERE state != 'receipted'""").fetchone()
+            if row:
+                if row[0] != digest or row[3] != 'claimed':
+                    return None  # busy or uncertain; reconcile, never replay
+                binding = db.execute("SELECT cycle FROM wake_missions WHERE digest=?",
+                                     (digest,)).fetchone()
+                if binding is None:
+                    raise RuntimeError("legacy active claim; reconcile first")
+                return PinnedMission(digest, row[1], row[2], binding[0])
+            if db.execute("SELECT 1 FROM wake_claims WHERE digest=?", (digest,)).fetchone():
+                return None
+            import uuid
+            cycle = "mission-" + uuid.uuid4().hex
+            db.execute("INSERT INTO wake_claims VALUES (?, ?, ?, 'claimed', NULL)",
+                       (digest, current.commit, current.blob))
+            db.execute("INSERT INTO wake_missions VALUES (?, ?)", (digest, cycle))
+            return PinnedMission(digest, current.commit, current.blob, cycle)
+
+    def begin_pinned(self, mission):
+        with closing(self._connect()) as db, db:
+            return db.execute("""UPDATE wake_claims SET state='dispatch_started'
+                WHERE digest=? AND admitted_commit=? AND admitted_blob=?
+                AND state='claimed' AND EXISTS (SELECT 1 FROM wake_missions
+                WHERE digest=? AND cycle=?)""",
+                (mission.digest, mission.base, mission.blob, mission.digest,
+                 mission.cycle)).rowcount == 1
+
+    def begin_dispatch(self, *args, **kwargs):
+        raise RuntimeError("use pinned native admission")
+
+    def admit(self, *args, **kwargs):
+        raise RuntimeError("use shared native reserve/dispatch path")
+
+    def finish(self, mission, *, receipt_commit, verified_receipt):
+        """Only a trusted verifier's exact binding can close the active claim."""
+        if (not re.fullmatch(r"[0-9a-f]{40}", receipt_commit)
+                or verified_receipt != (mission.cycle, mission.base, mission.blob)):
+            raise ValueError("receipt not correlated")
+        with closing(self._connect()) as db, db:
+            row = db.execute("""SELECT c.admitted_commit, c.admitted_blob, m.cycle
+                FROM wake_claims c JOIN wake_missions m USING(digest)
+                WHERE c.digest=?""", (mission.digest,)).fetchone()
+            if row != (mission.base, mission.blob, mission.cycle):
+                raise ValueError("not the admitted mission")
+            return db.execute("""UPDATE wake_claims SET state='receipted', receipt=?
+                WHERE digest=? AND state='dispatched'""",
+                (receipt_commit, mission.digest)).rowcount == 1
+
+    def mark_receipted(self, *args, **kwargs):
+        raise RuntimeError("use correlated finish")
+
+
+async def deliver_once(claims, mission, *, stage_and_authorize, native_admit):
+    """Host integration seam, not a stand-alone runner.
+
+    stage_and_authorize must stage the exact pinned MissionContext and verify
+    actual current authority and freshness. It returns True only for approval.
+    native_admit must call the actual native ingress with that pinned context;
+    it returns True only on concrete admission (not completion). On any error
+    or uncertain result leave dispatch_started durable, requiring reconciliation.
+    """
+    if mission is None:
+        return "no_new_admission"
+    if await stage_and_authorize(mission) is not True:
+        return "not_authorized_or_stale"
+    if not claims.begin_pinned(mission):
+        return "already_started"
+    if await native_admit(mission) is not True:
+        return "admission_unconfirmed"
+    if not claims.mark_dispatched(mission.digest):
+        raise RuntimeError("admission recorded by host; reconcile durable claim")
+    return "admitted_not_completed"
