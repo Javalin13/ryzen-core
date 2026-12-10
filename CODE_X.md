@@ -153,3 +153,10 @@ Founder identified the missing feedback-loop connection: LUX review and PRIME ex
 ## 10 December 2026 — the universal communication tunnels
 
 Founder identifies AutoBridge as primordial infrastructure both between RYZ3N components and within individual ARCs. AutoWake supervises communication and continuation. The LUX–PRIME connection is the first tunnel to qualify, not the whole network. ARC-local Brains, Agents and components retain bounded local contracts and autonomy; governance, supervision and ordinary execution remain separate lanes. Factory inherits qualified compatible communication patterns, not private state or authority. See [the universal and ARC-local AutoBridge contract](12-arc-productization/RYZ3N-CROSS-BRIDGE-FACTORY-RECOVERY-AUTOMATION-DIRECTION-2026-11-29.md#founder-direction--universal-and-arc-local-autobridge-infrastructure-2026-12-10). Architectural objective, not live qualification.
+
+
+## 10 December 2026 — Founding panel and future executive leadership
+
+Founder clarified the staged governance architecture: construct RYZ3N with PRIME and LUX first; future RYZ3N SUPREME ARC LEADER reports directly to Founder and uses PRIME and LUX as its advisory and operational panel through AutoBridge. Founder retains sovereignty; LUX retains independent review and escalation. Preserve current PRIME operational mandate and native AutoWake R05 priority. The [executive coordination preparation](12-arc-productization/RYZ3N-SUPREME-EXECUTIVE-COORDINATION-PREPARATION.md) records role-bound coordination, mission/report design, handover, qualification and activation requirements. The detailed Founder direction is preserved in private continuity. This is future architecture, not a new controller, live deployment, constitutional amendment or authorization to interrupt current execution.
+
+*Build the institution before delegating its executive leadership.*
