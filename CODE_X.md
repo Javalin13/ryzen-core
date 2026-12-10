@@ -143,3 +143,8 @@ Continue the premium Japanese construction philosophy, the A–Z recovery protoc
 - [Expanded underground interconnection diagram (SVG)](02-ryzen/visual/ryz3n-underground-interconnection-2026-12-10.svg) — makes individual ARC stations explicit alongside LUX, PRIME, Hermes, CAL/RAE and Factory. OMEGA and AutoBridge are represented by their intended supporting roles.
 
 Both are dated conceptual illustrations, not live topology or maturity telemetry. Established GitHub exchange is not proof of fully autonomous AutoBridge operation. Update future visual status from independently verified evidence, preserving this historical snapshot.
+
+
+## 10 December 2026 — AutoWake: the communication supervisor inside AutoBridge
+
+Founder identified the missing feedback-loop connection: LUX review and PRIME execution existed, but a completed turn did not reliably awaken its recipient for the next handoff. AutoWake is the internal AutoBridge functionality responsible for timely, authenticated, correlated delivery, acknowledgement and communication continuity, not for granting authority or deciding engineering objectives. Connect it to native Hermes admission, PRIME/LUX lanes, COP context, OMEGA telemetry, CAL/RAE learning, Command Center and qualified Factory inheritance. The [operational contract](12-arc-productization/RYZ3N-CROSS-BRIDGE-FACTORY-RECOVERY-AUTOMATION-DIRECTION-2026-11-29.md#founder-direction--autowake-communication-supervisor-2026-12-10) records the required closure and distinguishes the successful scheduled review experiment from unqualified automatic delivery. Do not mistake a published signal for a completed journey.

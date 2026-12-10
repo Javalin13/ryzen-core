@@ -278,3 +278,8 @@ Factory/OMEGA should track:
 > **The ARC runs its own domain. PRIME oversees the system of ARCs. Detailed work stays with the ARC; portfolio supervision stays with PRIME.**
 
 > **Before an ARC consumes its direct bridge, it synchronizes its own source view safely. Stale local source must never masquerade as authoritative truth.**
+
+
+## AutoWake communication supervision — 2026-12-10
+
+AutoWake is an internal AutoBridge capability on the existing ARC-local and PRIME supervisory lanes. It delivers and correlates authorized CONSUME/SYNC/SOS handoffs, tracks acknowledgement and delivery, and preserves ARC-primary routing and Owner isolation. Refer to [the AutoWake operational contract](RYZ3N-CROSS-BRIDGE-FACTORY-RECOVERY-AUTOMATION-DIRECTION-2026-11-29.md#founder-direction--autowake-communication-supervisor-2026-12-10). No new supervisory authority or transport; manual Consume/Sync remains fallback until qualified. Runtime integration pending.

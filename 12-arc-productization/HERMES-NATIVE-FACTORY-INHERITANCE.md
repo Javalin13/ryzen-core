@@ -76,3 +76,8 @@ Follow the [runtime-independent RAE contract](https://github.com/Javalin13/ryzen
 ## Founder vision — autonomous reflection and accumulated engineering intelligence — 2026-12-10
 
 Factory must eventually reproduce not only configured runtime capabilities but the verified ability to observe, reflect, retrieve, reason, execute, verify, learn and adapt within each ARC's authorized scope. Reuse the existing [RAE acceptance objective](RECURSIVE-AUTONOMOUS-EVOLUTION.md), CAL and A–Z recovery protocol; qualify portable behavior and compatible native adapters rather than copy conversational instructions or private Owner memory. Require demonstrated retrieval, actual outcomes, recovery and subsequent application of qualified learning in representative tasks; preserve current R01/R03/R07/R09 sequencing and R02 P0. This clarifies existing inheritance intent; it is not a new provisioning gate or proof of deployment.
+
+
+## AutoBridge AutoWake inheritance — 2026-12-10
+
+Factory must package the qualified AutoWake communication supervisor as an internal AutoBridge capability, with compatible native ingress adapter, durable delivery/claim state contract, privacy-safe telemetry and recovery/duplicate regression tests. Each ARC uses its own authorized lane and isolated state; no copied credentials, Owner history or permission grants. Follow [AutoWake operational contract](RYZ3N-CROSS-BRIDGE-FACTORY-RECOVERY-AUTOMATION-DIRECTION-2026-11-29.md#founder-direction--autowake-communication-supervisor-2026-12-10) and R05/R09. Require a demonstrated automatic feedback round trip and restart recovery before claiming live inheritance. Native interface compatibility, delivery and Factory qualification remain pending.

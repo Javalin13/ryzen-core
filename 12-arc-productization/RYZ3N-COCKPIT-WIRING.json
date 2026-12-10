@@ -96,9 +96,9 @@
     },
     {
       "id": "AutoBridge",
-      "projection": "authenticated events, dispatch, delivery, SOS",
-      "source_hint": "existing bridge and reviewed wake candidate",
-      "readiness": "automatic ingress unverified",
+      "projection": "AutoWake communication supervision: authenticated CONSUME/SYNC/SOS events, pending/delivered wake, acknowledgement, native admission, dispatch, receipt, review feedback, retry/blocker, latency and intervention metrics",
+      "source_hint": "existing bridge and reviewed wake candidate 87532d69; RYZ3N-CROSS-BRIDGE-FACTORY-RECOVERY-AUTOMATION-DIRECTION-2026-11-29.md#founder-direction--autowake-communication-supervisor-2026-12-10",
+      "readiness": "AutoWake functional contract specified; automatic native ingress and round-trip unverified",
       "adapter": "pending",
       "endpoint": null
     },

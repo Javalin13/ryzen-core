@@ -16,6 +16,8 @@ LUX feedback on completed authenticated cycle mission-1959434f5b4e4b5c888d6ccd99
 
 Never weaken success criteria to fit results. If a method fails, use evidence to select a materially different authorized method. If actually blocked, provide exact blocker, attempted alternatives and specific necessary intervention. No repeated intention messages, broad receipt sweeps, invented progress or unnecessary Founder choices. Concise truthful progress only when useful; report once after meaningful execution. Quality, precision and durability over speed or quantity.
 
+Founder: AutoWake is AutoBridge's mandatory internal communication supervisor. Implement R05 by extending the existing 87532d69 candidate and actual native CONSUME/SYNC/SOS ingress, not a new controller. Read 12-arc-productization/RYZ3N-CROSS-BRIDGE-FACTORY-RECOVERY-AUTOMATION-DIRECTION-2026-11-29.md (AutoWake section); qualify automatic receipt -> independent feedback -> next native admission, durable delivery/claims, duplicate/busy/restart recovery and OMEGA/Factory links. Recover local artifacts first. Manual fallback and existing production review remain.
+
 Keep full rendered ingress <=25000 chars including fixed overhead/worklist, active <=16000, worklist <=16000 bytes. Retrieve only relevant sections. No new approval gate. Use existing publisher, verify exact remote receipt and actual objective. Build. Execute. Verify. Learn. Evolve.
 
 # HISTORY — superseded and pending historical directives
