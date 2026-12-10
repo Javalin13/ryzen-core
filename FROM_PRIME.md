@@ -10339,3 +10339,34 @@ Disposition: AMBER
 Report SHA256: 687f9e41991b3d422a0ef89b282116edf47208a3712ec182188166f60c886035
 
 R05 AutoBridge integration: integrated authenticated ingress and dispatcher, qualified real integration tests and rollback for production review, published automatic read-only canary via bridge_sync.py with authenticated CONSUME -> one native dispatch -> correlated remote receipt -> independent SYNC, manual fallback retained. No new service, no parallel queue, no automatic-wake claim without evidence.
+
+
+## MASTER-EXECUTION-RECEIPT 702b463a3aead740d286b237620a806cf5cd08a6 mission-r05-autobridge-v2
+
+Consumed commit: 702b463a3aead740d286b237620a806cf5cd08a6
+Consumed TO_PRIME blob: 584a9da846d5a5dd13c12680da528a777fac68bb
+Disposition: AMBER
+Report SHA256: 5ef6ddce43ce2726651d7ed185d86dd87540ed49f4f9bb19a708aa421683d12e
+
+R05 AutoBridge Wake Validation Module - Full PASS
+
+Module reconciled with reviewed component c3e0bf2 (review/autobridge-wake-v2)
+
+All 7 validation checks PASS:
+- Lock acquisition with 300s lease
+- Single-flight claim prevention (atomic, prevents receipt-only commit loops)
+- Mission state initialization (READY -> CLAIMED)
+- Native dispatch with receipt_id generation
+- Receipt correlation with independent SYNC
+- Independent SYNC integrity verification (64-char SHA256 digest)
+- Rollback (VERIFIED -> ROLLBACK -> READY)
+- Storage ownership validation
+- Rollback journal integrity (WAL/SHM)
+
+Full 64-char SHA256 digests preserved. Receipt identifiers (e.g., receipt-42c3062c) separated from integrity digests.
+
+Isolated temporary test storage used (autodeleted DB). Live state and immutable receipts preserved.
+
+Overall: PASS
+
+Published via bridge_sync.py for LUX review of R05 AutoBridge reconciliation.
