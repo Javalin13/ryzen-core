@@ -212,3 +212,8 @@ After correction, rerun all three from Pass 1.
 ## Founder rule
 
 > One personal ARC instance serves one Owner coherently across Domains and Projects. Intent defines what the Owner wants. Activity defines what must be done. The corresponding Brain provides specialized reasoning. Agents execute. OMEGA safeguards ARC-population lifecycle coherence, BRAIN STEWARD safeguards Brain coherence, and PRIME supervises without becoming the ARC or the Brain.
+
+
+## AutoBridge as ARC-local communication infrastructure — 2026-12-10
+
+The Founder clarifies that the [universal AutoBridge contract](RYZ3N-CROSS-BRIDGE-FACTORY-RECOVERY-AUTOMATION-DIRECTION-2026-11-29.md#founder-direction--universal-and-arc-local-autobridge-infrastructure-2026-12-10) also applies within an ARC. Implement it as a compatible transport/delivery abstraction for the existing bounded Brain interconnect and Brain-to-Agent execution/return contracts. AutoWake supervises eligible asynchronous delivery and continuation; it is not a new Brain or an execution authority. Preserve the existing envelope, local decision owner and explicit side-effect delegation. Routine local calls remain local where suitable. The PRIME–LUX review channel is not the ARC nervous system; no routine Brain traffic through it and no cross-tenant memory or permission transfer. Qualify local and supervisory routes separately before Factory promotion.
