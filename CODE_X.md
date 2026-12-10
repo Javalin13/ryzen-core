@@ -136,3 +136,10 @@ Every journey must produce a verified outcome.
 Continue the premium Japanese construction philosophy, the A–Z recovery protocol and the rule that success criteria must not be weakened to fit defective implementation. The Founder wants the same reflection and engineering process now performed collaboratively to become natural ARC behavior. This is a documented target, not a claim of fully qualified autonomy.
 
 *RYZ3N — Reliable Excellence.*
+
+### Preserved interconnection diagrams
+
+- [Original interconnection diagram (SVG)](02-ryzen/visual/ryz3n-interconnection-original-2026-12-10.svg) — reconstructed from the conversation's displayed vector diagram, preserving the original layout and conceptual status.
+- [Expanded underground interconnection diagram (SVG)](02-ryzen/visual/ryz3n-underground-interconnection-2026-12-10.svg) — makes individual ARC stations explicit alongside LUX, PRIME, Hermes, CAL/RAE and Factory. OMEGA and AutoBridge are represented by their intended supporting roles.
+
+Both are dated conceptual illustrations, not live topology or maturity telemetry. Established GitHub exchange is not proof of fully autonomous AutoBridge operation. Update future visual status from independently verified evidence, preserving this historical snapshot.

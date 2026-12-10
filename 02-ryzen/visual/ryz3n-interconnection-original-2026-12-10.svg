@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 245" role="img" aria-labelledby="title desc">
+<title id="title">RYZ3N conceptual infrastructure status — 10 December 2026</title>
+<desc id="desc">Original conversation diagram reconstructed from its vector markup. LUX and PRIME are joined by an established GitHub bridge; dashed amber links connect Hermes, CAL/RAE and Factory as integration or qualification targets.</desc>
+<rect width="340" height="245" fill="#ffffff"/>
+<g font-family="system-ui, sans-serif" fill="#172334" text-anchor="middle">
+<g fill="#f3f5f8" stroke="#64748b"><rect x="20" y="23" width="80" height="44" rx="8"/><rect x="240" y="23" width="80" height="44" rx="8"/><rect x="20" y="168" width="80" height="44" rx="8"/><rect x="240" y="168" width="80" height="44" rx="8"/></g>
+<path d="M100 45 H240" stroke="#16a34a" stroke-width="5"/>
+<path d="M60 67 V168 M280 67 V168 M100 190 H240" stroke="#d97706" stroke-width="4" stroke-dasharray="7 5" fill="none"/>
+<path d="M98 67 L140 96 M242 67 L200 96 M98 168 L140 139 M242 168 L200 139" stroke="#d97706" stroke-width="3" stroke-dasharray="5 4" fill="none"/>
+<rect x="119" y="95" width="102" height="47" rx="9" stroke="#d97706" fill="#fff5df"/>
+<text x="60" y="49" font-size="12" font-weight="700">LUX</text><text x="280" y="49" font-size="12" font-weight="700">PRIME</text><text x="60" y="194" font-size="12" font-weight="700">CAL / RAE</text><text x="280" y="194" font-size="12" font-weight="700">FACTORY</text>
+<text x="170" y="114" font-size="13" font-weight="700">HERMES</text><text x="170" y="130" font-size="10">Native integration</text>
+<text x="170" y="34" fill="#16a34a" font-size="10">GitHub bridge</text><text x="170" y="236" font-size="10" opacity=".7">Conceptual infrastructure status</text></g></svg>

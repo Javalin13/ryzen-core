@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 680" role="img" aria-labelledby="title desc">
+<title id="title">RYZ3N — The intelligent underground network</title>
+<desc id="desc">Conceptual engineering map dated 10 December 2026. LUX and PRIME have a demonstrated GitHub exchange, while native Hermes integration, accumulated learning, Factory inheritance and ARC coordination require further qualification. Lines represent logical connections, not a physical deployment map.</desc>
+<defs><pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0V25" fill="none" stroke="#213040" stroke-width=".7"/></pattern></defs>
+<rect width="1000" height="680" fill="#101a25"/><rect width="1000" height="680" fill="url(#grid)" opacity=".55"/>
+<g font-family="system-ui, sans-serif" fill="#eaf1f8">
+<text x="42" y="48" font-size="25" font-weight="700" letter-spacing="3">RYZ3N</text><text x="42" y="78" font-size="18" font-weight="600">THE INTELLIGENT UNDERGROUND NETWORK</text>
+<text x="42" y="99" font-size="12" fill="#9eafbf">Conceptual construction map  •  10 December 2026</text>
+<!-- Tunnel corridors -->
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M290 171H710" stroke="#324758" stroke-width="26"/><path d="M290 166H710 M290 176H710" stroke="#5ddca0" stroke-width="3"/>
+<g stroke="#324758" stroke-width="24"><path d="M165 210V333H350 M835 210V333H650 M165 210V478H240 M835 210V478H760 M350 333H240V478 M650 333H760V478 M500 380V546 M240 520V546H760V520"/></g>
+<g stroke="#efb15b" stroke-width="3" stroke-dasharray="9 7"><path d="M165 210V333H350 M835 210V333H650 M165 210V478H240 M835 210V478H760 M350 333H240V478 M650 333H760V478 M500 380V546 M240 520V546H760V520"/></g>
+<path d="M355 548H645" stroke="#efb15b" stroke-width="3" stroke-dasharray="9 7"/>
+</g>
+<text x="500" y="148" text-anchor="middle" fill="#5ddca0" font-size="13" font-weight="600">GitHub bridge • established exchange</text>
+<!-- stations -->
+<g fill="#1b2b39" stroke="#668296" stroke-width="1.5">
+<rect x="40" y="126" width="250" height="84" rx="12"/><rect x="710" y="126" width="250" height="84" rx="12"/>
+<rect x="350" y="280" width="300" height="100" rx="12" stroke="#efb15b"/>
+<rect x="85" y="438" width="310" height="82" rx="12" stroke="#efb15b"/>
+<rect x="605" y="438" width="310" height="82" rx="12" stroke="#efb15b"/>
+<rect x="355" y="546" width="290" height="60" rx="12" stroke="#efb15b"/>
+</g>
+<g text-anchor="middle"><text x="165" y="159" font-size="20" font-weight="700">LUX</text><text x="165" y="182" font-size="13" fill="#b9c9d6">Architecture · independent review</text>
+<text x="835" y="159" font-size="20" font-weight="700">PRIME</text><text x="835" y="182" font-size="13" fill="#b9c9d6">Operational direction · execution</text>
+<text x="500" y="315" font-size="22" font-weight="700">HERMES</text><text x="500" y="338" font-size="14" fill="#efb15b">Native execution infrastructure</text><text x="500" y="358" font-size="12" fill="#b9c9d6">COP · tools · model adapters</text>
+<text x="240" y="470" font-size="19" font-weight="700">CAL / RAE</text><text x="240" y="493" font-size="13" fill="#b9c9d6">Knowledge · adaptive maintenance</text>
+<text x="760" y="470" font-size="19" font-weight="700">FACTORY</text><text x="760" y="493" font-size="13" fill="#b9c9d6">Qualified capability inheritance</text>
+<text x="500" y="571" font-size="18" font-weight="700">ARCs</text><text x="500" y="590" font-size="12" fill="#b9c9d6">Isolated Owner-specific stations</text></g>
+<text x="500" y="413" text-anchor="middle" fill="#9eafbf" font-size="12">OMEGA observes actual outcomes • AutoBridge coordinates qualified journeys</text>
+<!-- legend -->
+<path d="M42 635H76" stroke="#5ddca0" stroke-width="4"/><text x="88" y="639" font-size="12">Established exchange</text>
+<path d="M310 635H344" stroke="#efb15b" stroke-width="4" stroke-dasharray="8 5"/><text x="356" y="639" font-size="12">Integration / qualification pending</text>
+<text x="958" y="639" text-anchor="end" fill="#9eafbf" font-size="12">Not a live telemetry map</text>
+<text x="500" y="664" text-anchor="middle" font-size="13" font-weight="600" letter-spacing="1">RELIABLE EXCELLENCE</text>
+</g></svg>
