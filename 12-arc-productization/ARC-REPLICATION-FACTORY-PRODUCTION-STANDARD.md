@@ -379,3 +379,8 @@ Founder shorthand:
 **Cumulative intelligence, not repetitive intelligence.**
 
 Recorded as Founder direction and implementation guidance. Actual automatic retrieval, cross-ARC distribution, lasting recall, inheritance and independent LUX ARC runtime require operational evidence; no claim of deployment or measured superintelligence follows from this record.
+
+
+## PRIME-guided implementation and continuous Factory learning — 2026-12-10
+
+Factory production and versioned upgrades must project the [existing PRIME engineering guidance contract](ARC-DIRECT-OPERATING-BRIDGE-AND-PRIME-OVERSIGHT-STANDARD.md#founder-direction--prime-engineering-guidance-and-factory-transfer-2026-12-10) into every ARC/organization ecosystem briefing, including bounded consultation, compatible implementation guidance and evidence return. PRIME coordinates the improvement of reusable directives, standards, protocols and skills in the authoritative Factory package, with existing LUX review and Founder authority preserved. Promote only qualified privacy-safe lessons and tested compatible implementations; no silent fleet rewrite, transferred permission or private payload. F2 carries the guidance contract, F4 qualifies its actual transport and integration, F6 records behavioral evidence; use existing stages rather than new gates. R09 tracks qualification, including a representative blocked ARC that obtains guidance, executes within scope, verifies and independently reuses the lesson. Existing instances receive explicit versioned migrations. Contract inclusion is not live activation.

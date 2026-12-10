@@ -38,3 +38,8 @@ Follow Reliable Excellence: know-how → high-quality execution → verification
 - ARCHITECTURE-ORIENTATION-AND-ANTI-DRIFT.md
 
 The canonical source wins over derivative wording. Apply the three-pass Canon/Reality, implementation alignment and evidence check after material structural change.
+
+
+## When implementation is unfamiliar or blocked
+
+Use the existing PRIME supervisory lane for scoped engineering guidance when local reasoning and authorized tools cannot resolve a concrete implementation, compatibility or shared-standard gap. Send only the minimum authorized operational facts: objective, source/version, attempted method, sanitized error and expected result, with a correlation ID. Ask PRIME for the relevant standard, compatible baseline, practical implementation pattern, verification and rollback; apply permitted work locally and return actual evidence. Do not treat guidance as new permission, mirror private Owner information, or make PRIME an obligatory intermediary. If the route is unavailable, state the gap and preserve safe local work. Reuse qualified Factory standards and CAL/RAE lessons; teach transferable methods, not private payloads. PRIME coordinates shared protocol improvements under existing LUX/Founder review. See 12-arc-productization/ARC-DIRECT-OPERATING-BRIDGE-AND-PRIME-OVERSIGHT-STANDARD.md (PRIME engineering guidance section). This inherited instruction does not assert live transport or capability readiness.
