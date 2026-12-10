@@ -58,3 +58,14 @@ Technology should return time and freedom to people, not consume the lives it wa
 *One ARC learns. The ecosystem evolves.*
 
 *RYZ3N — Reliable Excellence.*
+
+
+## 10 December 2026 — Premium construction mentality
+
+The Founder directed that RYZ3N be built with premium Japanese construction mentality: precision, craftsmanship, durability, disciplined execution and continuous improvement. LUX translated the direction into Kaizen, Monozukuri, Genchi Genbutsu, Jidoka, Poka-yoke, Hansei and 5S, applied through existing engineering practices and Factory inheritance. The Founder requested preservation of this philosophy.
+
+The durable [Reliable Excellence engineering standard](12-arc-productization/RYZ3N-RELIABLE-EXCELLENCE-ENGINEERING-STANDARD.md) records the construction requirements. Build structurally sound tunnels, purposeful stations and reliable connections; prevent recurring defects by design, verify actual outcomes, preserve maintainability, and propagate only qualified improvements. This is a Founder direction and additive implementation standard, not a constitutional amendment, new gate, evidence of completed deployment or interruption of PRIME's current mission.
+
+**Build with precision. Engineer for longevity. Learn from every imperfection. Never inherit a known defect.**
+
+*RYZ3N — Reliable Excellence.*
