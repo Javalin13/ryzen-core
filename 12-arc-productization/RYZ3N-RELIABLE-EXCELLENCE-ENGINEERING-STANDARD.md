@@ -39,3 +39,8 @@ Relevant existing sources: [ARC production construction and support chain](ARC-P
 > Never inherit a known defect.
 
 **RYZ3N — Reliable Excellence.**
+
+
+## Track compatibility — Founder direction, 2026-12-10
+
+Always recheck affected interfaces when connecting components, changing versions/configuration, resuming after inactivity, repairing faults or promoting a Factory release. Use the existing runtime portability and adapter contract and A–Z recovery runbook. Verify actual version/source/runtime parity, supported API/hook signatures, activation of required skills/plugins/tools, provider and protocol compatibility, schema/state/receipt semantics, permissions and isolation. Prove an actual end-to-end operation plus proportionate negative/recovery tests against the qualified baseline. Record the version combination, evidence, applicability and rollback; CAL retains lessons, RAE corrects drift, Factory inherits verified combinations and tests. Invalidate affected evidence when dependencies change; reuse unaffected current evidence. No gratuitous rebuild, exhaustive per-task ritual, extra approval layer or assumed compatibility from names or unit tests. Automated qualification remains to be demonstrated through existing work.

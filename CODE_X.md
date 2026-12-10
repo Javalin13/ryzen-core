@@ -84,3 +84,16 @@ The collaborative process of recognizing failures, questioning assumptions, inve
 **One ARC learns. The ecosystem evolves.**
 
 *RYZ3N — Reliable Excellence.*
+
+
+## 10 December 2026 — Always recheck the tracks for compatibility
+
+Founder direction: always recheck the tracks for compatibility. In the underground railway metaphor, even a perfectly engineered train and station cannot form a reliable network if the track geometry, signaling or connections no longer match. A previous successful passage is evidence for its tested configuration, not a lifetime guarantee that every later combination works.
+
+Before connecting, modifying, upgrading, restoring or inheriting a material component, inspect its actual neighboring interfaces and version dependencies, compare against the last qualified configuration, and verify an end-to-end passage. Recheck affected tracks after inactivity or changed conditions; reuse still-valid evidence rather than rebuild or repeat exhaustive diagnostics without reason. Verify source-to-running-runtime parity, enabled/loaded capabilities, actual data and control flow, authorization, state/receipt compatibility and failure recovery. A mismatch must prompt a scoped correction or explicit blocker, not a blind fork, workaround or unsupported success claim. CAL retains the verified compatibility knowledge; RAE adapts; Factory inherits the qualified combinations and regression checks.
+
+This lesson extends the existing [Reliable Excellence engineering standard](12-arc-productization/RYZ3N-RELIABLE-EXCELLENCE-ENGINEERING-STANDARD.md) and [A–Z relaunch protocol](07-runtime-scaffolding/apps/arc-factory/RECOVERY-RUNBOOK.md), consistent with the [runtime portability and adapter contract](12-arc-productization/RYZ3N-RUNTIME-PORTABILITY-AND-ADAPTER-CONTRACT-2026-09-17.md). It is not a new approval gate or proof that these checks are automated today.
+
+**A track is reliable only when the train can travel through it, and compatibility must endure as the network evolves.**
+
+*RYZ3N — Reliable Excellence.*
