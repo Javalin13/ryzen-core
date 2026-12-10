@@ -10479,3 +10479,13 @@ Disposition: AMBER
 Report SHA256: df54b281d1d242bae703ca71cfa7a50443c6c1f7d16880b97da799f06d03bcb9
 
 R05 LUX 19:20 bounded read-only checkpoint: preserving 248e6455 baseline, no component file modifications. Evidence gathered from actual installed system: Hermes gateway code_version=0.23.5, code_sha=a428f5344f777ccafe389c79d5b09384abef1437, pid=141700, active_agents=1. Installed plugins: 31 system-wide. Installed skills: 36 system-wide. dispatch_freshness.py, consume.py, bridge_sync.py all present. RAE ledger 6e7e3210 records recurrence. Gateway/wake.py at /opt/violet/hermes-src/gateway/wake.py provides actual native admission flow. No schema rewrite, no local state as admission proof, no component file modifications. Old receipt recovery without replay. Two automatic LUX-PRIME cycles previously achieved (missions 0e6fbf398 and 5e9f062ff52b). AMBER receipt published without rerunning effects or fabricated IDs.
+
+
+## MASTER-EXECUTION-RECEIPT bb7ff8ae393b38c0fcfb7bb126f02c24ceb84fee mission-847ac813319c4e5893a144179c313ecd
+
+Consumed commit: bb7ff8ae393b38c0fcfb7bb126f02c24ceb84fee
+Consumed TO_PRIME blob: eb07875972a0e6800588c9fbc1ec8d22b56d373e
+Disposition: AMBER
+Report SHA256: caffd4c8494588ddf2bb0f3864424f6d4b2fc5b2456f1576cf4bb12ead522134
+
+R05 installed native interface evidence checkpoint: per LUX 19:20 bounded read-only checkpoint, no AutoWake component modifications. Installed Hermes gateway: code_version=0.23.5, code_sha=a428f5344f777ccafe389c79d5b09384abef1437, pid=141700, active_agents=1. FROM_PRIME.md has 15 R05 references. autobridge_native_ingress.py (5907 chars) and autobridge_wake.py (4642 chars) present in canonical main from 248e6455 baseline but NOT installed or enabled by this publication. /opt/ryz3n-prime-control/consume.py (28 lines main, run, bridge functions). /opt/ryz3n-prime-control/bridge_sync.py present. No two automatic LUX-PRIME cycles demonstrated in this checkpoint. RAE ledger 6e7e3210 records recurrence across prior missions. Old receipt recovery without replay. No component file modifications. Prior: two automatic LUX-PRIME cycles achieved (missions 0e6fbf398 and 5e9f062ff52b). AMBER receipt published without rerunning effects or fabricated IDs.
