@@ -122,6 +122,45 @@ class NativeHandoffTests(unittest.TestCase):
                 self.assertEqual(verifier.call_args.args[0][-3:], ["--verify", mission.cycle, mission.base])
             return receipt
 
+    def test_concurrent_staging_side_effect_once(self):
+        mission = self.reserve()
+        async def exercise():
+            count = 0
+            async def stage(m):
+                nonlocal count
+                count += 1
+                await asyncio.sleep(0)
+                return True
+            async def admit(m):
+                return True
+            results = await asyncio.gather(*(deliver_once(self.claims, mission,
+                stage_and_authorize=stage, native_admit=admit) for _ in range(8)))
+            self.assertEqual(count, 1)
+            self.assertEqual(results.count("admitted_not_completed"), 1)
+            self.assertEqual(results.count("already_started"), 7)
+        asyncio.run(exercise())
+
+    def test_uncertain_staging_survives_restart_without_replay(self):
+        mission = self.reserve()
+        async def stage(m):
+            raise RuntimeError("staging interrupted")
+        async def admit(m):
+            self.fail("uncertain stage must not admit")
+        with self.assertRaisesRegex(RuntimeError, "staging interrupted"):
+            asyncio.run(deliver_once(self.claims, mission,
+                stage_and_authorize=stage, native_admit=admit))
+        self.claims = NativeWakeClaims(self.path)
+        self.assertEqual(self.claims.status(mission.digest)[0], "staging")
+        self.assertIsNone(self.reserve())
+        self.assertEqual(self.run_delivery(mission), "already_started")
+
+    def test_wrong_cycle_never_invokes_remote_verifier(self):
+        m, snap, result = self.remote_fixture()
+        with patch("autobridge_native_ingress.approved_origin") as origin:
+            self.assertIsNone(self.claims.reconcile_remote_receipt(
+                replace(m, cycle="mission-" + "f"*32), "/trusted/master"))
+            origin.assert_not_called()
+
     def test_installed_verifier_closes_exact_dispatched_claim(self):
         m, snap, result = self.remote_fixture()
         receipt = self.reconcile(m, snap, result)
