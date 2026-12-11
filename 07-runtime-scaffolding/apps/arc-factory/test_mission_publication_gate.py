@@ -5,7 +5,7 @@ from dataclasses import replace
 from pathlib import Path
 from unittest.mock import patch
 
-from mission_publication_gate import PublicationPolicy, verify_publication
+from mission_publication_gate import PublicationPolicy, approved_origin, verify_publication
 
 
 class PublicationGateTests(unittest.TestCase):
@@ -115,6 +115,23 @@ class PublicationGateTests(unittest.TestCase):
             replace(self.policy, review_ref="refs/heads/main")).reason, "invalid_policy")
         self.assertEqual(verify_publication(self.work,
             replace(self.policy, blob="f"*40)).reason, "admitted_blob_mismatch")
+
+    def test_unapproved_push_destination(self):
+        local = self.git("remote", "get-url", "origin")
+        self.git("remote", "set-url", "--push", "origin", "https://example.invalid/other.git")
+        with patch("mission_publication_gate._approved_remote",
+                   side_effect=lambda url: url == local):
+            self.assertFalse(approved_origin(self.work))
+            self.assertEqual(verify_publication(self.work, self.policy).reason,
+                             "unexpected_origin")
+
+    def test_multiple_push_destinations_refused(self):
+        local = self.git("remote", "get-url", "origin")
+        self.git("remote", "set-url", "--push", "origin", local)
+        self.git("remote", "set-url", "--add", "--push", "origin", "https://example.invalid/other.git")
+        self.assertFalse(approved_origin(self.work))
+        self.assertEqual(verify_publication(self.work, self.policy).reason,
+                         "unexpected_origin")
 
     def test_unapproved_origin(self):
         with patch("mission_publication_gate._approved_remote", return_value=False):
