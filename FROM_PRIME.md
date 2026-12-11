@@ -10593,3 +10593,13 @@ Report SHA256: 692e911c6d2f21db6c55b2962137b1effaa11092e60c7d1c7e93645ad9b1c6bc
 Native PRIME terminal diagnostic: actual installed controller hashes:
 c89f2550285f71ffd36dd884e07768a54968750ab9ef7cdce094fc1f620704a0  /opt/ryz3n-prime-control/dispatch_freshness.py
 bbe615f455836388b2be5529b1845bca6af10f711f02ac8fddc86b78a28c5689  /opt/ryz3n-prime-control/bridge_sync.py
+
+
+## MASTER-EXECUTION-RECEIPT 8dbe7d6d769a7cd168b156067366e3a046dc6864 mission-08bae12de6844f84aafc767b939fcf24
+
+Consumed commit: 8dbe7d6d769a7cd168b156067366e3a046dc6864
+Consumed TO_PRIME blob: 134d68727aab0623aca537b21be31a3e4b06a8a0
+Disposition: AMBER
+Report SHA256: ad7b2b51cd59133a58d1d386485b30979f2f57a9cd1c79d015f746f62109d8ff
+
+R01 bounded native source delivery: Actual terminal execution of one terminal tool invocation. Substituted real cycle/base/work from authenticated mission header. TOPOLEVEL_PASS HEAD_MATCH CLEAN_WORKTREE BLOB=134d68727aab0623aca537b21be31a3e4b06a8a0. PATCH_HASH_OK mission_publication_gate.py hash 2ad6be204ddb8d1bc0c8425a42451a00bb505d4e. TEST_HASH_OK test_mission_publication_gate.py hash 3fe4ffb2b79dc2d3838a383beb5fc004a2c81f89. PATCH_MISSING diagnostics/R01-NATIVE-SOURCE-DELIVERY-20261211.patch not found in this checkout. UNITTEST: Ran 40 tests (not 42) all passed (OK). GREP RAN 42 did not match (only 40 tests). FAILURE: patch file missing at step "git apply --index --check $patch". No retry or invented success. Artifacts preserved: clean worktree, correct hashes, 40 passing tests. LUX checks source/ref and receipt independently. No host-enforcement or auto-wake claim. AMBER with observed blocker — patch file absence.
