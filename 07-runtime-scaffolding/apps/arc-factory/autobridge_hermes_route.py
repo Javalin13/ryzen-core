@@ -9,6 +9,7 @@ from dataclasses import dataclass
 import re
 
 from autobridge_native_ingress import NativeWakeClaims, deliver_once, observe_master_wake
+from autobridge_wake import ConsumeWake
 
 
 @dataclass(frozen=True)
@@ -113,8 +114,17 @@ class HermesRouteBinding:
         return await self._deliver_claim(claims, mission)
 
     async def admit_canonical(self, claims, repo, wake, previous_active_digest,
-                              *, authenticated, approved_blob, extract_active):
-        """Host-owned canonical ingress, never a model tool or registration hook."""
+                              *, authenticated, approved_blob, extract_active,
+                              reauthorize):
+        """Host-owned automatic ingress; manual uses shared reservation separately.
+
+        reauthorize is the existing host's async current authority/stop/scope
+        check, not an authorization assertion taken from an event or prompt.
+        """
+        if not isinstance(wake, ConsumeWake):
+            raise ValueError("automatic route requires an authenticated wake envelope")
+        if not callable(reauthorize):
+            raise TypeError("current host authorization check required")
         if not isinstance(claims, NativeWakeClaims):
             raise TypeError("shared NativeWakeClaims required")
         if not self._available():
@@ -131,7 +141,9 @@ class HermesRouteBinding:
             _, current, _ = await asyncio.to_thread(
                 observe_master_wake, repo, wake, authenticated=authenticated,
                 approved_blob=approved_blob, extract_active=extract_active)
-            return current.blob == pinned.blob and current.active_digest == pinned.digest
+            if current.blob != pinned.blob or current.active_digest != pinned.digest:
+                return False
+            return await reauthorize(pinned) is True
 
         return await self._deliver_claim(claims, mission, revalidate=revalidate)
 
