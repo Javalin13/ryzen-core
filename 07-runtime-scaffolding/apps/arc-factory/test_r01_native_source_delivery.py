@@ -18,7 +18,13 @@ class NativeDeliveryRunnerTests(unittest.TestCase):
                      runner.ROOT + "master_alignment_guard.py"):
             target = work / path
             target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(actual / path.removeprefix(runner.ROOT), target)
+            if path == runner.PATCH:
+                # The actual admitted checkout may omit this tracked file.
+                target.write_bytes(subprocess.check_output(
+                    ["git", "-C", str(actual), "cat-file", "blob", runner.PATCH_BLOB],
+                    stderr=subprocess.STDOUT))
+            else:
+                shutil.copyfile(actual / path.removeprefix(runner.ROOT), target)
         def git(*args):
             return subprocess.check_output(["git", "-C", str(work), *args],
                                            stderr=subprocess.STDOUT).strip()
