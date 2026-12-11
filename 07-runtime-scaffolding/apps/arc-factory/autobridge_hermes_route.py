@@ -62,7 +62,7 @@ class HermesRouteBinding:
         return staged
 
     async def _admit_prepared(self, mission, staged):
-        from gateway.session_automation import admit_route_wake
+        from gateway.session_automation import AdmissionReplay, admit_route_wake
         if not self._available():
             return False
         if (staged.cycle, staged.base, staged.blob, staged.digest) != (
@@ -70,9 +70,14 @@ class HermesRouteBinding:
             raise ValueError('prepared context differs from admitted claim')
         # True here means committed to the existing native route FIFO only.
         # False or exception: no fallback. The claim owner must reconcile.
-        return await admit_route_wake(
+        replay = AdmissionReplay()
+        admitted = await admit_route_wake(
             self.runner, self.adapter, self.source, staged.prompt,
-            'ryz3n-autowake', request_id=mission.cycle) is True
+            'ryz3n-autowake', request_id=mission.cycle, replay=replay)
+        # Native transactional stamp distinguishes a new admission from a
+        # replay or unknown acknowledgement. An existing row requires
+        # reconciliation, not another execution or a completion claim.
+        return admitted is True and replay.created is True
 
     async def admit(self, mission):
         """Compatibility path; trusted caller must already own the claim."""
