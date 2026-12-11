@@ -78,6 +78,22 @@ def _str(repo, *args):
     return _git(repo, *args).decode("utf-8").strip()
 
 
+def approved_origin(repo):
+    """Check all effective fetch and push destinations before source delivery.
+
+    The caller must use an existing host-controlled Git configuration and
+    authorization. No URL or credential is returned; no network/write occurs.
+    A second push destination is rejected even if the primary URL is valid.
+    """
+    try:
+        fetch = _str(repo, "remote", "get-url", "--all", "origin").splitlines()
+        push = _str(repo, "remote", "get-url", "--push", "--all", "origin").splitlines()
+        return (len(fetch) == len(push) == 1
+                and _approved_remote(fetch[0]) and _approved_remote(push[0]))
+    except (OSError, ValueError, UnicodeError, subprocess.SubprocessError):
+        return False
+
+
 def _remote_head(repo, ref):
     parts = _str(repo, "ls-remote", "--exit-code", "--heads", "origin", ref).split()
     if len(parts) != 2 or parts[1] != ref or not SHA.fullmatch(parts[0]):
@@ -100,7 +116,7 @@ def verify_publication(repo, policy):
         if not _valid_policy(policy):
             return block("invalid_policy")
         _git(repo, "check-ref-format", policy.review_ref)
-        if not _approved_remote(_str(repo, "remote", "get-url", "origin")):
+        if not approved_origin(repo):
             return block("unexpected_origin")
         if _str(repo, "rev-parse", policy.base + ":TO_PRIME.md") != policy.blob:
             return block("admitted_blob_mismatch")
