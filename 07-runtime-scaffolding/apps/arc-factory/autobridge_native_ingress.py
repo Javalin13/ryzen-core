@@ -76,14 +76,23 @@ class NativeWakeClaims(WakeClaims):
             db.execute("INSERT INTO wake_missions VALUES (?, ?)", (digest, cycle))
             return PinnedMission(digest, current.commit, current.blob, cycle)
 
-    def begin_pinned(self, mission):
+    def _pinned_transition(self, mission, before, after):
         with closing(self._connect()) as db, db:
-            return db.execute("""UPDATE wake_claims SET state='dispatch_started'
+            return db.execute("""UPDATE wake_claims SET state=?
                 WHERE digest=? AND admitted_commit=? AND admitted_blob=?
-                AND state='claimed' AND EXISTS (SELECT 1 FROM wake_missions
+                AND state=? AND EXISTS (SELECT 1 FROM wake_missions
                 WHERE digest=? AND cycle=?)""",
-                (mission.digest, mission.base, mission.blob, mission.digest,
-                 mission.cycle)).rowcount == 1
+                (after, mission.digest, mission.base, mission.blob, before,
+                 mission.digest, mission.cycle)).rowcount == 1
+
+    def begin_staging(self, mission):
+        return self._pinned_transition(mission, "claimed", "staging")
+
+    def release_denied_stage(self, mission):
+        return self._pinned_transition(mission, "staging", "claimed")
+
+    def begin_pinned(self, mission):
+        return self._pinned_transition(mission, "staging", "dispatch_started")
 
     def begin_dispatch(self, *args, **kwargs):
         raise RuntimeError("use pinned native admission")
@@ -165,7 +174,13 @@ async def deliver_once(claims, mission, *, stage_and_authorize, native_admit):
     """
     if mission is None:
         return "no_new_admission"
+    # Take the durable staging slot before any staging side effect.
+    # An exception or cancellation leaves staging uncertain; never replay it.
+    if not claims.begin_staging(mission):
+        return "already_started"
     if await stage_and_authorize(mission) is not True:
+        if not claims.release_denied_stage(mission):
+            raise RuntimeError("stage disposition uncertain; reconcile")
         return "not_authorized_or_stale"
     if not claims.begin_pinned(mission):
         return "already_started"
