@@ -7,13 +7,14 @@ a Git notification into a synthetic Founder message. No model or network loop.
 """
 from contextlib import closing
 from dataclasses import dataclass
+import hashlib
 import re
 import subprocess
 
 from master_alignment_guard import capture, _git, _head
 from mission_publication_gate import approved_origin
 
-from autobridge_wake import WakeClaims, validate_consume_wake
+from autobridge_wake import ConsumeWake, DirectiveRevision, WakeClaims, validate_consume_wake
 
 
 @dataclass(frozen=True)
@@ -30,6 +31,61 @@ class VerifiedRemoteReceipt:
     observed_main: str
     reported_disposition: str
     current_instruction: bool
+
+
+def _active_at(repo, commit, blob, extract_active):
+    """Read actual Git bytes, with the installed host's active-task parser."""
+    if not re.fullmatch(r"[a-f0-9]{40}", commit) or not re.fullmatch(r"[a-f0-9]{40}", blob):
+        raise ValueError("invalid pinned Git identity")
+    actual = _git(repo, "rev-parse", commit + ":TO_PRIME.md").decode("ascii").strip()
+    if actual != blob:
+        raise ValueError("directive blob does not match commit")
+    raw = _git(repo, "cat-file", "blob", blob)
+    digest = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
+    if digest != blob:
+        raise ValueError("directive bytes do not match object")
+    active = extract_active(raw)
+    if not isinstance(active, str) or not active.strip() or len(active) > 16000:
+        raise ValueError("invalid active directive")
+    return hashlib.sha256(active.encode("utf-8")).hexdigest()
+
+
+def observe_master_wake(repo, wake, *, authenticated, approved_blob, extract_active):
+    """Trusted host only: turn a wake hint into independently observed Git facts.
+
+    approved_blob must come from an existing, currently valid host authorization
+    for the exact bounded operation, never from the wake, model or publication
+    mode. The installed host supplies its actual active-task parser. No scope or
+    authority is granted here. Manual ingress uses wake=None after authentication;
+    automatic ingress supplies the authenticated envelope. No write to GitHub.
+    """
+    if authenticated is not True:
+        raise PermissionError("unauthenticated master ingress")
+    if not isinstance(approved_blob, str) or not re.fullmatch(r"[a-f0-9]{40}", approved_blob):
+        raise PermissionError("exact reviewed directive authorization required")
+    if wake is not None and (
+            not isinstance(wake, ConsumeWake)
+            or (wake.repository, wake.lane) != ("Javalin13/ryzen-core", "master")
+            or not re.fullmatch(r"[a-f0-9]{40}", wake.commit)
+            or not re.fullmatch(r"[a-f0-9]{40}", wake.blob)):
+        raise ValueError("invalid wake envelope")
+    if not approved_origin(repo):
+        raise PermissionError("unexpected master origin")
+    snap = capture(repo)
+    blob = dict(snap.blobs)["TO_PRIME.md"]
+    if blob != approved_blob:
+        raise PermissionError("current directive not within reviewed authorization")
+    digest = _active_at(repo, snap.head, blob, extract_active)
+    current = DirectiveRevision(snap.head, blob, digest)
+    if wake is None:
+        wake = ConsumeWake("Javalin13/ryzen-core", "master", snap.head, blob)
+    _git(repo, "merge-base", "--is-ancestor", wake.commit, current.commit)
+    observed = _active_at(repo, wake.commit, wake.blob, extract_active)
+    if observed != digest:
+        raise ValueError("wake directive has been superseded")
+    if _head(repo) != snap.head:
+        raise RuntimeError("remote moved during wake observation")
+    return wake, current, observed
 
 
 class NativeWakeClaims(WakeClaims):
@@ -75,6 +131,23 @@ class NativeWakeClaims(WakeClaims):
                        (digest, current.commit, current.blob))
             db.execute("INSERT INTO wake_missions VALUES (?, ?)", (digest, cycle))
             return PinnedMission(digest, current.commit, current.blob, cycle)
+
+    def reserve_canonical(self, repo, wake, previous_active_digest, *,
+                          authenticated, approved_blob, extract_active):
+        """Shared manual/automatic source observation and durable reservation.
+
+        Both entrypoints must use this same database and the same installed
+        parser. The trusted host must independently establish authorization
+        and current actionability, including for manual Consume. This method
+        never establishes standing permission or runs a native turn.
+        """
+        wake, current, observed = observe_master_wake(
+            repo, wake, authenticated=authenticated, approved_blob=approved_blob,
+            extract_active=extract_active)
+        return self.reserve(
+            wake, current, previous_active_digest, authenticated=True,
+            actionable=True, is_ancestor=True, observed_wake_blob=wake.blob,
+            observed_wake_active_digest=observed)
 
     def _pinned_transition(self, mission, before, after):
         with closing(self._connect()) as db, db:

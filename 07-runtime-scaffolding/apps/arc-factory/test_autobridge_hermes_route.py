@@ -180,6 +180,70 @@ class RouteTests(unittest.TestCase):
         self.assertEqual(asyncio.run(self.claim_admit()), "no_new_admission")
         self.native.assert_awaited_once()
 
+    def test_canonical_route_reobserves_after_staging(self):
+        self.setup_claims()
+        facts = dict(authenticated=True, approved_blob=self.revision.blob,
+                     extract_active=lambda raw: raw.decode(), reauthorize=AsyncMock(return_value=True))
+        def reserve(*args, **kwargs):
+            return self.claims.reserve(self.wake, self.revision, "",
+                authenticated=True, actionable=True, is_ancestor=True,
+                observed_wake_blob=self.wake.blob,
+                observed_wake_active_digest=self.revision.active_digest)
+        with patch.object(self.claims, "reserve_canonical", side_effect=reserve), \
+             patch("autobridge_hermes_route.observe_master_wake",
+                   return_value=(self.wake, self.revision, self.revision.active_digest)) as observe:
+            result = asyncio.run(self.binding.admit_canonical(
+                self.claims, "/trusted/master", self.wake, "", **facts))
+        self.assertEqual(result, "admitted_not_completed")
+        observe.assert_called_once()
+        facts['reauthorize'].assert_awaited_once()
+        self.native.assert_awaited_once()
+
+    def test_canonical_route_refuses_changed_source_after_staging(self):
+        self.setup_claims()
+        facts = dict(authenticated=True, approved_blob=self.revision.blob,
+                     extract_active=lambda raw: raw.decode(), reauthorize=AsyncMock(return_value=True))
+        mission = self.claims.reserve(self.wake, self.revision, "",
+            authenticated=True, actionable=True, is_ancestor=True,
+            observed_wake_blob=self.wake.blob,
+            observed_wake_active_digest=self.revision.active_digest)
+        with patch.object(self.claims, "reserve_canonical", return_value=mission), \
+             patch("autobridge_hermes_route.observe_master_wake",
+                   side_effect=PermissionError("directive changed")):
+            with self.assertRaises(PermissionError):
+                asyncio.run(self.binding.admit_canonical(
+                    self.claims, "/trusted/master", self.wake, "", **facts))
+        self.native.assert_not_awaited()
+        self.assertEqual(self.claims.status(mission.digest)[0], "dispatch_started")
+
+    def test_canonical_route_refuses_revoked_host_authority(self):
+        self.setup_claims()
+        authorize = AsyncMock(return_value=False)
+        mission = self.claims.reserve(self.wake, self.revision, "",
+            authenticated=True, actionable=True, is_ancestor=True,
+            observed_wake_blob=self.wake.blob,
+            observed_wake_active_digest=self.revision.active_digest)
+        with patch.object(self.claims, "reserve_canonical", return_value=mission), \
+             patch("autobridge_hermes_route.observe_master_wake",
+                   return_value=(self.wake, self.revision, self.revision.active_digest)):
+            result = asyncio.run(self.binding.admit_canonical(
+                self.claims, "/trusted/master", self.wake, "", authenticated=True,
+                approved_blob=self.revision.blob,
+                extract_active=lambda raw: raw.decode(), reauthorize=authorize))
+        self.assertEqual(result, "admission_unconfirmed")
+        authorize.assert_awaited_once_with(mission)
+        self.native.assert_not_awaited()
+
+    def test_automatic_entry_rejects_manual_envelope(self):
+        self.setup_claims()
+        with self.assertRaisesRegex(ValueError, "wake envelope"):
+            asyncio.run(self.binding.admit_canonical(
+                self.claims, "/trusted/master", None, "", authenticated=True,
+                approved_blob=self.revision.blob,
+                extract_active=lambda raw: raw.decode(),
+                reauthorize=AsyncMock(return_value=True)))
+        self.native.assert_not_awaited()
+
     def test_busy_before_reserve_does_not_claim(self):
         self.setup_claims()
         self.runner._is_session_running = lambda _: True

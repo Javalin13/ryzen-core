@@ -4,10 +4,12 @@ Only the trusted PRIME host may construct this binding, after checking the
 installed interface and standing authorization. Never expose it as a model tool.
 No adapter fallback, new session, synthetic Founder message or permission grant.
 """
+import asyncio
 from dataclasses import dataclass
 import re
 
-from autobridge_native_ingress import NativeWakeClaims, deliver_once
+from autobridge_native_ingress import NativeWakeClaims, deliver_once, observe_master_wake
+from autobridge_wake import ConsumeWake
 
 
 @dataclass(frozen=True)
@@ -109,6 +111,43 @@ class HermesRouteBinding:
             authenticated=authenticated, actionable=actionable,
             is_ancestor=is_ancestor, observed_wake_blob=observed_wake_blob,
             observed_wake_active_digest=observed_wake_active_digest)
+        return await self._deliver_claim(claims, mission)
+
+    async def admit_canonical(self, claims, repo, wake, previous_active_digest,
+                              *, authenticated, approved_blob, extract_active,
+                              reauthorize):
+        """Host-owned automatic ingress; manual uses shared reservation separately.
+
+        reauthorize is the existing host's async current authority/stop/scope
+        check, not an authorization assertion taken from an event or prompt.
+        """
+        if not isinstance(wake, ConsumeWake):
+            raise ValueError("automatic route requires an authenticated wake envelope")
+        if not callable(reauthorize):
+            raise TypeError("current host authorization check required")
+        if not isinstance(claims, NativeWakeClaims):
+            raise TypeError("shared NativeWakeClaims required")
+        if not self._available():
+            return "route_unavailable"
+        mission = await asyncio.to_thread(
+            claims.reserve_canonical, repo, wake, previous_active_digest,
+            authenticated=authenticated, approved_blob=approved_blob,
+            extract_active=extract_active)
+
+        async def revalidate(pinned):
+            # Repeat the actual Git observation after staging, not a cached
+            # boolean. An unrelated receipt/history commit may advance HEAD,
+            # but an exact reviewed directive and active digest must remain.
+            _, current, _ = await asyncio.to_thread(
+                observe_master_wake, repo, wake, authenticated=authenticated,
+                approved_blob=approved_blob, extract_active=extract_active)
+            if current.blob != pinned.blob or current.active_digest != pinned.digest:
+                return False
+            return await reauthorize(pinned) is True
+
+        return await self._deliver_claim(claims, mission, revalidate=revalidate)
+
+    async def _deliver_claim(self, claims, mission, *, revalidate=None):
         staged = None
 
         async def stage_and_authorize(pinned):
@@ -117,6 +156,8 @@ class HermesRouteBinding:
             return staged is not None
 
         async def native_admit(pinned):
+            if revalidate is not None and await revalidate(pinned) is not True:
+                return False
             return await self._admit_prepared(pinned, staged)
 
         return await deliver_once(claims, mission,
