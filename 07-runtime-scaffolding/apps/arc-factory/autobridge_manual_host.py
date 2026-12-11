@@ -14,7 +14,8 @@ from autobridge_native_ingress import NativeWakeClaims, observe_master_wake
 
 CONTROL = Path('/opt/ryz3n-prime-control')
 POLICY = CONTROL / 'manual_consume.blob'
-STATE = Path('/home/prime/.hermes/ryz3n-autobridge')
+LAUNCH_HOME = Path('/home/prime/.hermes')
+STATE = LAUNCH_HOME / 'ryz3n-autobridge'
 DB = STATE / 'master-claims.sqlite3'
 BLOCKED = 'BLOCKED: shared manual mission unavailable; reconcile before retry.'
 
@@ -62,6 +63,8 @@ def eligible(runner, event, source, authority, key, epoch, native_epoch, active_
             and not getattr(event, '_fifo_only', False)
             and runner._is_user_authorized_for_source(source)
             and active_authority(runner) is authority
+            and getattr(runner, 'session_authority', None) is authority
+            and Path(str(authority.profile_id)).resolve() == LAUNCH_HOME
             and runner._session_key_for_source(source) == key
             and runner._route_stop_epoch(key) == epoch and authority.route_epoch(key) == native_epoch
             and not runner._is_session_running(key) and not runner._draining
@@ -101,7 +104,8 @@ async def manual_consume(runner, event, source):
     from gateway.session_authorities import active_authority
     from gateway.session_ingress import executing_admission
     original = event.text
-    if executing_admission.get() or getattr(event, '_on_commit', None) is not None:
+    if (executing_admission.get() or getattr(event, '_on_commit', None) is not None
+            or getattr(event, '_ryz3n_commit_guard', None) is not None):
         return BLOCKED
     dispatch_started = False
     try:
@@ -145,11 +149,24 @@ async def manual_consume(runner, event, source):
                     queued = queued or claims.mark_dispatched(mission.digest)
             except Exception:
                 queued = False
+        def commit_guard():
+            # Native worker gate, after capture; no remote reads or writes.
+            from agent.estop import is_engaged
+            return (event.text == prompt and approved_blob() == blob
+                    and getattr(runner, 'session_authority', None) is authority
+                    and not getattr(authority, 'retiring', False)
+                    and runner._route_stop_epoch(key) == epoch and authority.route_epoch(key) == native_epoch
+                    and runner._session_key_for_source(source) == key
+                    and runner._is_user_authorized_for_source(source)
+                    and not runner._draining and not runner._external_drain_active
+                    and not is_engaged())
+        event._ryz3n_commit_guard = commit_guard
         event._on_commit = on_commit
         try:
             owned, _ = await runner._hm_authority_admission(event, source, key, False)
         finally:
             event._on_commit = None
+            event._ryz3n_commit_guard = None
         if owned is not True or not queued:
             return BLOCKED
         receipt = await asyncio.to_thread(claims.reconcile_remote_receipt, mission, dispatcher.REPO)
