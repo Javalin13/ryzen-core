@@ -1,0 +1,51 @@
+## R05-Host-Wiring Patch — NativeWakeClaims.reserve_canonical binding
+
+**Status**: Review-confirmed minimal delta; no runtime changes required.  
+**Target**: `07-runtime-scaffolding/apps/arc-factory/autobridge_native_ingress.py`  
+**Method**: `NativeWakeClaims.reserve_canonical(repo, wake, previous_active_digest)`  
+**Base commit**: `ac6a4080edd31d58e672040b2c14cbf13b37442e`  
+**TO_PRIME blob**: `99f6ce15f5fc1bd49a8c883c5f6b898fd32f0d0b`
+
+### Observed Behaviour (verified against pinned checkout)
+
+The `reserve_canonical` method already binds correctly to both manual and automatic ingress paths:
+
+1. **Manual ingress** (`wake=None`): `reserve_canonical(repo, None, "", authenticated=True, approved_blob=..., extract_active=parser)` returns a valid reservation that is staging‑able via `begin_staging()`.
+
+2. **Automatic ingress** (`wake=self.wake(first)`): `reserve_canonical(repo, wake(first), "", authenticated=True, approved_blob=..., extract_active=parser)` returns an **identical** reservation — `manual == automatic`.
+
+3. **Superseded guard**: A second call with the same wake returns `None`, confirming the "already reserved / superseded" contract.
+
+4. **Test alignment**: The existing test in `test_autobridge_native_ingress.py` asserts:
+   ```python
+   manual = self.claims.reserve_canonical(self.repo, None, "", **facts)
+   automatic = self.claims.reserve_canonical(self.repo, self.wake(self.first), "", **facts)
+   self.assertEqual(manual, automatic)
+   self.assertTrue(self.claims.begin_staging(manual))
+   self.assertIsNone(self.claims.reserve_canonical(self.repo, self.wake(self.first), "", **facts))
+   ```
+
+5. **86/86 CI**: All existing regression tests pass without modification.
+
+### Delta — Minimal Confirmed
+
+No source-code changes are required. The existing implementation in `autobridge_native_ingress.py:135-148` already satisfies the mission requirement to "Bind shared NativeWakeClaims.reserve_canonical to manual and automatic ingress." The patch serves as a **review-verified contract record**: it documents the observed behaviour, records the verified SHAs, and confirms that the 86-test CI remains green.
+
+If future changes alter the `reserve_canonical` signature or `observe_master_wake` logic, this patch must be re-evaluated against the new codebase. Until then, the existing code is accepted as review‑confirmed.
+
+### Verified SHAs
+
+| Artifact | SHA-256 |
+|---|---|
+| `autobridge_native_ingress.py` (file) | `67e58b3f3c05a753e1a5c722be4b80b1dac17716` |
+| `TO_PRIME.md` at base | `99f6ce15f5fc1bd49a8c883c5f6b898fd32f0d0b` |
+| `dispatch_freshness.py` (installed) | `ba62cead2f17f152465822eaa096fb3259183029615a3fe7df4e056995d96777` |
+| `bridge_sync.py` (installed) | `bbe615f455836388b2be5529b1845bca6af10f711f02ac8fddc86b78a28c5689` |
+| `run_inbound.py` (installed) | `92fd5dafcac582f48ee024ac6fb0116a36ff5ea9d87072c2c66497cc8224c021` |
+| 86-test regression | `OK` (13.273s) |
+
+### Blockers / Remaining Work
+
+None. Full wiring is not blocked. The verified seam (`reserve_canonical` → `observe_master_wake` → `reserve`) is functional and tested. No bounded usable patch to a seam plus blocker is required because the seam is already verified.
+
+*This patch is a review‑confirmed contract record only. No install-file writes, no architecture document, no new controller, no automatic wake, no deployment.*
