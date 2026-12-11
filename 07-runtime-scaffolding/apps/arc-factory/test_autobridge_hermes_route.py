@@ -5,7 +5,7 @@ import sys
 import unittest
 import tempfile
 from pathlib import Path
-from unittest.mock import AsyncMock, patch
+from unittest.mock import ANY, AsyncMock, patch
 from autobridge_hermes_route import HermesRouteBinding, StagedWake
 from autobridge_native_ingress import NativeWakeClaims
 from autobridge_wake import ConsumeWake, DirectiveRevision
@@ -21,9 +21,14 @@ class RouteTests(unittest.TestCase):
                             'Authorized automatic read-only canary')
         self.stage = AsyncMock(return_value=self.m)
         self.native = AsyncMock(return_value=True)
+        async def native_ack(*args, replay, **kwargs):
+            replay.created = self.native.return_value is True
+            return self.native.return_value
+        self.native.side_effect = native_ack
         gateway = ModuleType('gateway')
         module = ModuleType('gateway.session_automation')
         module.admit_route_wake = self.native
+        module.AdmissionReplay = lambda: SimpleNamespace(created=None)
         p = patch.dict(sys.modules, {'gateway': gateway, 'gateway.session_automation': module})
         p.start()
         self.addCleanup(p.stop)
@@ -36,7 +41,7 @@ class RouteTests(unittest.TestCase):
     def test_native_call_and_stable_identity(self):
         self.assertTrue(self.run_admit())
         self.native.assert_awaited_once_with(self.runner, self.adapter, self.source,
-            self.m.prompt, 'ryz3n-autowake', request_id=self.m.cycle)
+            self.m.prompt, 'ryz3n-autowake', request_id=self.m.cycle, replay=ANY)
 
     def test_refusal_no_fallback(self):
         self.native.return_value = False
@@ -101,7 +106,7 @@ class RouteTests(unittest.TestCase):
         self.stage.assert_awaited_once()
         mission = self.stage.await_args.args[0]
         self.native.assert_awaited_once_with(self.runner, self.adapter, self.source,
-            "Authorized automatic read-only canary", "ryz3n-autowake", request_id=mission.cycle)
+            "Authorized automatic read-only canary", "ryz3n-autowake", request_id=mission.cycle, replay=ANY)
         self.claims = NativeWakeClaims(self.claim_path)
         self.assertEqual(asyncio.run(self.claim_admit()), "no_new_admission")
         self.assertEqual(self.native.await_count, 1)
@@ -157,6 +162,22 @@ class RouteTests(unittest.TestCase):
         self.assertEqual(results.count("admitted_not_completed"), 1)
         self.assertTrue(all(x in ("admitted_not_completed", "already_started", "no_new_admission")
                             for x in results))
+        self.native.assert_awaited_once()
+
+    def test_boolean_without_transaction_stamp_is_uncertain(self):
+        self.setup_claims()
+        self.native.side_effect = None
+        self.assertEqual(asyncio.run(self.claim_admit()), "admission_unconfirmed")
+        self.assertEqual(self.claims.status(self.revision.active_digest)[0], "dispatch_started")
+
+    def test_existing_native_row_requires_reconciliation(self):
+        self.setup_claims()
+        async def existing(*args, replay, **kwargs):
+            replay.created = False
+            return True
+        self.native.side_effect = existing
+        self.assertEqual(asyncio.run(self.claim_admit()), "admission_unconfirmed")
+        self.assertEqual(asyncio.run(self.claim_admit()), "no_new_admission")
         self.native.assert_awaited_once()
 
     def test_busy_before_reserve_does_not_claim(self):
