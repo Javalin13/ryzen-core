@@ -26,7 +26,8 @@ class ManualHostTests(unittest.IsolatedAsyncioTestCase):
         self.ack = self.owned = True
         self.calls = self.stages = 0
         self.intercept = None
-        self.authority = types.SimpleNamespace(route_epoch=lambda key: self.native_epoch)
+        self.authority = types.SimpleNamespace(route_epoch=lambda key: self.native_epoch,profile_id=str(host.LAUNCH_HOME))
+        self.mutate_write = None
         self.source = types.SimpleNamespace(user_id='fixture', chat_id='fixture', platform=types.SimpleNamespace(value='telegram'), chat_type='dm', is_bot=False)
         self.dispatcher = types.ModuleType('dispatch_freshness')
         self.dispatcher.REPO = '/fixture'
@@ -39,11 +40,15 @@ class ManualHostTests(unittest.IsolatedAsyncioTestCase):
             _session_key_for_source=lambda source: 'route', _route_stop_epoch=lambda key: self.epoch,
             _is_user_authorized_for_source=lambda source: True, _is_session_running=lambda key: False,
             _draining=False, _external_drain_active=False, _hm_estop_gate=lambda *args: None,
+            session_authority=self.authority,
             _hm_pending_reply_intercepts=self.pending, _hm_authority_admission=self.admit)
         snap = types.SimpleNamespace(head=self.base, blobs={'TO_PRIME.md': self.blob})
+        agent=types.ModuleType('agent');agent.__path__=[]
+        estop=types.ModuleType('agent.estop');estop.is_engaged=lambda:False
         self.patches = [
             patch.dict(sys.modules, {'dispatch_freshness': self.dispatcher, 'gateway': gateway,
-                                     'gateway.session_authorities': authorities, 'gateway.session_ingress': ingress}),
+                                     'gateway.session_authorities': authorities, 'gateway.session_ingress': ingress,
+                                     'agent':agent,'agent.estop':estop}),
             patch.object(host, '_root_file', return_value='fixture'),
             patch.object(host, 'approved_blob', side_effect=lambda: self.policy),
             patch.object(host, 'open_claims', return_value=self.claims),
@@ -77,6 +82,9 @@ class ManualHostTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(internal)
         self.assertTrue(event.text.startswith('Founder authenticated Consume. mission-'))
         self.assertEqual(self.claims.status(self.digest)[0], 'dispatch_started')
+        if self.mutate_write:self.mutate_write()
+        if event._ryz3n_commit_guard() is not True:
+            return True,'native refusal'
         if self.ack:
             event._gateway_accepted = True
             event._on_commit()
@@ -133,6 +141,23 @@ class ManualHostTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(await self.invoke(),host.BLOCKED)
         self.assertIsNone(self.claims.status(self.digest))
         self.assertEqual(self.stages,0)
+
+    async def test_write_guard_refuses_late_revocation(self):
+        self.mutate_write=lambda:setattr(self,'policy','d'*40)
+        self.assertEqual(await self.invoke(),host.BLOCKED)
+        self.assertEqual(self.claims.status(self.digest)[0],'dispatch_started')
+        self.assertEqual(self.calls,1)
+
+    async def test_write_guard_refuses_late_stop(self):
+        self.mutate_write=lambda:setattr(self,'native_epoch',1)
+        self.assertEqual(await self.invoke(),host.BLOCKED)
+        self.assertEqual(self.claims.status(self.digest)[0],'dispatch_started')
+        self.assertEqual(self.calls,1)
+
+    async def test_secondary_profile_refused(self):
+        self.authority.profile_id='/fixture/secondary'
+        self.assertEqual(await self.invoke(),host.BLOCKED)
+        self.assertIsNone(self.claims.status(self.digest))
 
     async def test_manual_automatic_reservation_race(self):
         entered, release = threading.Event(), threading.Event()
