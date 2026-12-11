@@ -6,10 +6,53 @@ verification. Not a deployed native tool. The caller must pass the actual admitt
 cycle, base and checkout, not model-generated values.
 """
 import shlex
+import json
+import re
+import stat
+from pathlib import Path
 from mission_context import MissionContext
 
 AGENT_PUBLISHED = "agent_published"
 RUNNER_PUBLISHED = "runner_published"
+
+def parse_publication_policy(raw):
+    """Only exact, reviewed directive blobs can select runner-owned publication."""
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("duplicate publication policy entry")
+            result[key] = value
+        return result
+    if len(raw) > 16384:
+        raise ValueError("publication policy too large")
+    data = json.loads(raw, object_pairs_hook=unique)
+    if not isinstance(data, dict) or any(
+            not re.fullmatch(r"[a-f0-9]{40}", key)
+            or value != RUNNER_PUBLISHED for key, value in data.items()):
+        raise ValueError("invalid publication policy")
+    return data
+
+
+def select_publication_mode(blob, policy_path=Path(
+        "/opt/ryz3n-prime-control/publication_modes.json")):
+    """Root-owned policy is an execution-mode choice, never an authority grant."""
+    if not re.fullmatch(r"[a-f0-9]{40}", blob):
+        raise ValueError("invalid directive blob")
+    policy_path = Path(policy_path)
+    parent = policy_path.parent.lstat()
+    if not stat.S_ISDIR(parent.st_mode) or parent.st_uid != 0 or parent.st_mode & 0o022:
+        raise PermissionError("untrusted publication policy directory")
+    try:
+        info = policy_path.lstat()
+    except FileNotFoundError:
+        return AGENT_PUBLISHED
+    if not stat.S_ISREG(info.st_mode) or info.st_uid != 0 or info.st_mode & 0o022:
+        raise PermissionError("untrusted publication policy")
+    with policy_path.open("rb") as stream:
+        raw = stream.read(16385)
+    return parse_publication_policy(raw).get(blob, AGENT_PUBLISHED)
+
 
 def publisher_instruction(cycle, base, checkout, *, publication_mode=AGENT_PUBLISHED):
     """Use exactly one publication owner selected by the trusted host.
