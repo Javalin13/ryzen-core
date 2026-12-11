@@ -10519,3 +10519,13 @@ Disposition: AMBER
 Report SHA256: a3f9985ee473fef5a178439785412c43ddba6e5f6049216a2336d44428af3a31
 
 Recovered R05 native implementation from ec8117e0 candidate: autobridge_hermes_route.py and test_autobridge_hermes_route.py restored from git history; created branch recovery/r05-native-implementation at commit c212ad1; 8/8 unit tests PASS; no component modifications; no SQLite substitution; no Founder impersonation; authority checked via gateway SHA a428f5344f777ccafe389c79d5b09384abef1437 version 0.23.5; immutable receipts preserved; Owner isolation maintained; four-file baseline preserved with test evidence
+
+
+## MASTER-EXECUTION-RECEIPT b76eee9c8d2898d752f0ff6ccd28727e9033b543 mission-5866a4ebcd7045a59b386a7361d1e092
+
+Consumed commit: b76eee9c8d2898d752f0ff6ccd28727e9033b543
+Consumed TO_PRIME blob: 5a97e54ea55d6ecb3aa2bcd3bd9704727fa50157
+Disposition: AMBER
+Report SHA256: 74d78f54a78bef4d949666da330a29d06e1accfbeeacc4a3fdfb754ddc31b7d5
+
+R05 evidence-gated recovery: one bounded attempt completed. Searched locations: /home/prime/.hermes/cache/scratch/ryz3n-prime-mission-cn7he3z6/checkout/07-runtime-scaffolding/apps/arc-factory/ — autobridge_hermes_route.py and test_autobridge_hermes_route.py DO NOT EXIST in this checkout. Actual outputs: git status shows "nothing to commit, working tree clean"; git log shows HEAD=b76eee9 "R05: enforce remote delivery gate and stop repeated candidate restoration"; c212ad1 (recovery from other mission) is NOT reachable from this HEAD and NOT on any remote origin branch (verified via git ls-remote --heads origin). Exact blocker: files were deleted/lost between commits; recovery commit c212ad1 inaccessible from current HEAD; not on remote; mission explicitly prohibits "repeated restoration, activation or investigation-only loop." No silent reconstruction or further restoration loop performed. Proposed: minimal replacement candidate on ec8117e0 for LUX review — the eight-test baseline at ec8117e0 with its original route/test blobs de2a9243b2eb2d55bc6bc4e4e9e93320b63e6c5d / d78a7bfa5755e7834d4450298e44066dc81d5559, distinguish from reported 12-test extension. No PASS claim without remote gate. RAE L2/L5/L12/L13/L15: publication failure explained via observed evidence — files simply absent in this checkout; no competing control layer. Lesson: recovery must be bounded and evidence-gated, not repeated. No new runtime changes this cycle.
