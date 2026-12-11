@@ -114,7 +114,11 @@ class NativeWakeClaims(WakeClaims):
         receipt publication, redispatch, or objective-success inference.
         If Git moves during verification, leave the claim active.
         """
-        if self.status(mission.digest) != ("dispatched", None):
+        with closing(self._connect()) as db:
+            row = db.execute("""SELECT c.admitted_commit, c.admitted_blob, m.cycle,
+                c.state, c.receipt FROM wake_claims c JOIN wake_missions m USING(digest)
+                WHERE c.digest=?""", (mission.digest,)).fetchone()
+        if row != (mission.base, mission.blob, mission.cycle, "dispatched", None):
             return None
         if not approved_origin(repo):
             raise PermissionError("unexpected master origin")
