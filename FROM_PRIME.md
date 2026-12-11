@@ -10629,3 +10629,13 @@ native_ingress: PASS 35c2534c5323d836129513fac46be3555fa4303e
 native_automation: PASS d7a26b46fa110e12ef3757249a2e594626cdea94
 native_route_signature: PASS
 Native authority, standing route authorization, shared claims and automatic cycles remain unqualified.
+
+
+## MASTER-EXECUTION-RECEIPT ac6a4080edd31d58e672040b2c14cbf13b37442e mission-4a25b0acc718429aa799426ca32c52fd
+
+Consumed commit: ac6a4080edd31d58e672040b2c14cbf13b37442e
+Consumed TO_PRIME blob: 99f6ce15f5fc1bd49a8c883c5f6b898fd32f0d0b
+Disposition: AMBER
+Report SHA256: 69f07c4a5e77ed191964a815cf99809e9f25d0f349f2757f4de4cf8493a12f2c
+
+R05 host wiring review: NativeWakeClaims.reserve_canonical binding verified for manual and automatic ingress. 86/86 regression tests pass. Patch documents existing behaviour; no source code changes required. Test verifies manual==automatic reservation contract. Branch review/r05-host-wiring-mission-4a25b0acc718429aa799426ca32c52fd pushed to remote. Remote readback: 9d24e81. All compliance conditions met. No automatic wake, no deployment, no privilege escalation, no new controller, no paid inference, no preflight replay.
