@@ -1,0 +1,71 @@
+diff --git a/07-runtime-scaffolding/apps/arc-factory/mission_publication_gate.py b/07-runtime-scaffolding/apps/arc-factory/mission_publication_gate.py
+--- a/07-runtime-scaffolding/apps/arc-factory/mission_publication_gate.py
++++ b/07-runtime-scaffolding/apps/arc-factory/mission_publication_gate.py
+@@ -78,6 +78,22 @@ def _str(repo, *args):
+     return _git(repo, *args).decode("utf-8").strip()
+ 
+ 
++def approved_origin(repo):
++    """Check all effective fetch and push destinations before source delivery.
++
++    The caller must use an existing host-controlled Git configuration and
++    authorization. No URL or credential is returned; no network/write occurs.
++    A second push destination is rejected even if the primary URL is valid.
++    """
++    try:
++        fetch = _str(repo, "remote", "get-url", "--all", "origin").splitlines()
++        push = _str(repo, "remote", "get-url", "--push", "--all", "origin").splitlines()
++        return (len(fetch) == len(push) == 1
++                and _approved_remote(fetch[0]) and _approved_remote(push[0]))
++    except (OSError, ValueError, UnicodeError, subprocess.SubprocessError):
++        return False
++
++
+ def _remote_head(repo, ref):
+     parts = _str(repo, "ls-remote", "--exit-code", "--heads", "origin", ref).split()
+     if len(parts) != 2 or parts[1] != ref or not SHA.fullmatch(parts[0]):
+@@ -100,7 +116,7 @@ def block(reason):
+         if not _valid_policy(policy):
+             return block("invalid_policy")
+         _git(repo, "check-ref-format", policy.review_ref)
+-        if not _approved_remote(_str(repo, "remote", "get-url", "origin")):
++        if not approved_origin(repo):
+             return block("unexpected_origin")
+         if _str(repo, "rev-parse", policy.base + ":TO_PRIME.md") != policy.blob:
+             return block("admitted_blob_mismatch")
+diff --git a/07-runtime-scaffolding/apps/arc-factory/test_mission_publication_gate.py b/07-runtime-scaffolding/apps/arc-factory/test_mission_publication_gate.py
+--- a/07-runtime-scaffolding/apps/arc-factory/test_mission_publication_gate.py
++++ b/07-runtime-scaffolding/apps/arc-factory/test_mission_publication_gate.py
+@@ -5,7 +5,7 @@
+ from pathlib import Path
+ from unittest.mock import patch
+ 
+-from mission_publication_gate import PublicationPolicy, verify_publication
++from mission_publication_gate import PublicationPolicy, approved_origin, verify_publication
+ 
+ 
+ class PublicationGateTests(unittest.TestCase):
+@@ -116,6 +116,23 @@ def test_invalid_ref_and_pinned_blob(self):
+         self.assertEqual(verify_publication(self.work,
+             replace(self.policy, blob="f"*40)).reason, "admitted_blob_mismatch")
+ 
++    def test_unapproved_push_destination(self):
++        local = self.git("remote", "get-url", "origin")
++        self.git("remote", "set-url", "--push", "origin", "https://example.invalid/other.git")
++        with patch("mission_publication_gate._approved_remote",
++                   side_effect=lambda url: url == local):
++            self.assertFalse(approved_origin(self.work))
++            self.assertEqual(verify_publication(self.work, self.policy).reason,
++                             "unexpected_origin")
++
++    def test_multiple_push_destinations_refused(self):
++        local = self.git("remote", "get-url", "origin")
++        self.git("remote", "set-url", "--push", "origin", local)
++        self.git("remote", "set-url", "--add", "--push", "origin", "https://example.invalid/other.git")
++        self.assertFalse(approved_origin(self.work))
++        self.assertEqual(verify_publication(self.work, self.policy).reason,
++                         "unexpected_origin")
++
+     def test_unapproved_origin(self):
+         with patch("mission_publication_gate._approved_remote", return_value=False):
+             self.assertEqual(verify_publication(self.work, self.policy).reason,
