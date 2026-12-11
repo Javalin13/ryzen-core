@@ -4,7 +4,7 @@
 This is the single current operational backlog across the ecosystem. All previous plans, bridge revisions, roadmaps and canons remain accessible as specifications, historical evidence and authority, not competing live task queues. Canonical constitutional authority remains unchanged. TO_PRIME points here; cockpit and Factory project this list instead of maintaining separate conflicting lists.
 
 ## Current Founder execution focus — 2026-12-10
-Immediate focus: R01/R05 actual host wiring. Route prerequisites accepted 7dae547 (5/5); preflight retired. PR #16 lifecycle and PR #17 canonical source observation/shared reservation/current authority recheck merged source-only 877e8c85; independent CI 86/86. Next bind actual installed parser, native registration/standing authorization and shared manual lane; qualify real receipt closure and LUX SYNC receiver. No diagnostic replay or automatic dispatch until host integration accepted.
+Immediate focus: R01/R05 actual host wiring. PR #16/#17 merged source-only; 86/86 CI. One new authenticated manual PRIME mission authorized to deliver actual installed-host integration patch and executable tests on a unique remote review ref; exact directive 761860b7:TO_PRIME.md. No preflight replay, installation, restart or automatic wake. LUX checks actual remote source, tests, and correlated receipt before live host activation. R02 remains P0.
 
 ## Live worklist
 | ID | Priority | Objective | Current state | Next observable action / acceptance |
