@@ -63,14 +63,15 @@ class PublicationGateTests(unittest.TestCase):
         self.assertTrue(result.delivery_verified, result.reason)
         self.assertEqual(result.evidence.head, self.git("rev-parse", "HEAD"))
         self.assertEqual(result.evidence.changed_paths, self.policy.required_paths)
-        self.assertFalse(result.may_cleanup(receipt_verified=False))
-        self.assertTrue(result.may_cleanup(receipt_verified=True))
+        self.assertFalse(result.may_cleanup(receipt_verified=False, retention_verified=True))
+        self.assertFalse(result.may_cleanup(receipt_verified=True, retention_verified=False))
+        self.assertTrue(result.may_cleanup(receipt_verified=True, retention_verified=True))
 
     def test_local_commit_not_remote(self):
         self.commit_delta()
         result = verify_publication(self.work, self.policy)
         self.assertFalse(result.delivery_verified)
-        self.assertFalse(result.may_cleanup(receipt_verified=True))
+        self.assertFalse(result.may_cleanup(receipt_verified=True, retention_verified=True))
 
     def test_stale_remote(self):
         self.commit_delta()
