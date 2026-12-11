@@ -10603,3 +10603,13 @@ Disposition: AMBER
 Report SHA256: ad7b2b51cd59133a58d1d386485b30979f2f57a9cd1c79d015f746f62109d8ff
 
 R01 bounded native source delivery: Actual terminal execution of one terminal tool invocation. Substituted real cycle/base/work from authenticated mission header. TOPOLEVEL_PASS HEAD_MATCH CLEAN_WORKTREE BLOB=134d68727aab0623aca537b21be31a3e4b06a8a0. PATCH_HASH_OK mission_publication_gate.py hash 2ad6be204ddb8d1bc0c8425a42451a00bb505d4e. TEST_HASH_OK test_mission_publication_gate.py hash 3fe4ffb2b79dc2d3838a383beb5fc004a2c81f89. PATCH_MISSING diagnostics/R01-NATIVE-SOURCE-DELIVERY-20261211.patch not found in this checkout. UNITTEST: Ran 40 tests (not 42) all passed (OK). GREP RAN 42 did not match (only 40 tests). FAILURE: patch file missing at step "git apply --index --check $patch". No retry or invented success. Artifacts preserved: clean worktree, correct hashes, 40 passing tests. LUX checks source/ref and receipt independently. No host-enforcement or auto-wake claim. AMBER with observed blocker — patch file absence.
+
+
+## MASTER-EXECUTION-RECEIPT fc3acae4fa9ccba7a4a18fad561949dc0dad1bae mission-21f704025e0b4b5c86610115d8db2744
+
+Consumed commit: fc3acae4fa9ccba7a4a18fad561949dc0dad1bae
+Consumed TO_PRIME blob: ae277b208c1c57d7e944abb419c848be7a434ea5
+Disposition: AMBER
+Report SHA256: 4849e547e374e8b9adc3047a456cc8484f7f5b5cda0500c1496d764edcb55a23
+
+Native PRIME delivery of LUX-reviewed PR #10 delta using versioned runner. Actual 47 regression tests PASS; source commit=9460e3d1946155cab03f2783c1b64b167b45da8b; remote ref=refs/heads/review/r01-native-source-delivery-21f704025e0b4b5c86610115d8db2744; source blob=1f4c34356d6fa53bdfc462eaa6e975bd1526bc70; test blob=afae5dd7b24963fa2218635710939d78699f9c5a; local recovery ref=recovery/r01-native-mission-21f704025e0b4b5c86610115d8db2744; publication gate verified. No deployment.
