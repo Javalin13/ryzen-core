@@ -170,7 +170,23 @@ async def tick(runner):
 
     if not authorized():
         return 'authorization_changed'
-    binding = HermesRouteBinding(runner=runner, adapter=adapter, source=source, stage=stage)
+    def commit_guard(mission):
+        # Runs at the native writer gate. No Git/network/SQLite reads here.
+        # The native authority already gates its runtime and queued admission.
+        from agent.estop import check_paused
+        return (mission.blob == policy.blob and read_policy() == policy
+                and runner._running and not runner._draining and not runner._external_drain_active
+                and getattr(runner, 'session_authority', None) is authority
+                and not getattr(authority, 'retiring', False)
+                and str(authority.epoch) == policy.runtime_epoch
+                and runner._route_stop_epoch(policy.route) == policy.stop_epoch
+                and authority.route_epoch(policy.route) == policy.native_epoch
+                and runner._session_key_for_source(source) == policy.route
+                and runner._is_user_authorized_for_source(source)
+                and not check_paused('autowake-commit', logger))
+
+    binding = HermesRouteBinding(runner=runner, adapter=adapter, source=source, stage=stage,
+                                 commit_guard=commit_guard)
     return await binding.admit_canonical(claims, dispatcher.REPO, wake, '',
         authenticated=True, approved_blob=policy.blob, extract_active=dispatcher.active_task_bytes,
         reauthorize=reauthorize)
