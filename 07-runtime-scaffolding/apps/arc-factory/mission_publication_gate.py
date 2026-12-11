@@ -47,10 +47,12 @@ class GateResult:
     def delivery_verified(self):
         return self.evidence is not None
 
-    def may_cleanup(self, *, receipt_verified):
-        # Caller must independently verify the existing correlated receipt
-        # and maintain the writer freeze through teardown.
-        return self.delivery_verified and receipt_verified is True
+    def may_cleanup(self, *, receipt_verified, retention_verified):
+        # The host must independently verify the correlated receipt AND
+        # retention of all other mission artifacts/refs (including ignored
+        # relevant files), while maintaining the writer freeze through teardown.
+        return (self.delivery_verified and receipt_verified is True
+                and retention_verified is True)
 
 
 def _safe_path(p):
@@ -119,7 +121,7 @@ def verify_publication(repo, policy):
         # Require actual retained regular source files; deletion/symlink of a
         # required artifact is not a successful implementation.
         for path in policy.required_paths:
-            entry = _str(repo, "ls-tree", head, "--", path)
+            entry = _str(repo, "--literal-pathspecs", "ls-tree", head, "--", path)
             if not entry.startswith(("100644 blob ", "100755 blob ")):
                 return block("required_artifact_not_regular_retain")
         if _remote_head(repo, policy.review_ref) != head:
