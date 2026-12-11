@@ -25,10 +25,13 @@ class AutoHostTests(unittest.IsolatedAsyncioTestCase):
         self.wake = ConsumeWake('Javalin13/ryzen-core','master',self.base,self.blob)
         self.source = types.SimpleNamespace(chat_id='fixture',user_id='fixture',
             platform=types.SimpleNamespace(value='telegram'),chat_type='dm',is_bot=False)
-        self.authority = object()
+        self.stop_epoch = self.native_epoch = 0
+        self.authority = types.SimpleNamespace(epoch='runtime',route_epoch=lambda k:self.native_epoch)
+        self.mutate_write = None
         self.runner = types.SimpleNamespace(_running=True,_draining=False,_external_drain_active=False,
             _is_session_running=lambda k:False,_session_key_for_source=lambda s:'route',
-            _background_tasks=set())
+            _background_tasks=set(),session_authority=self.authority,
+            _route_stop_epoch=lambda k:self.stop_epoch,_is_user_authorized_for_source=lambda s:True)
         self.adapter = types.SimpleNamespace(gateway_runner=self.runner,supports_async_delivery=True)
         self.routed = True
         self.stages = self.calls = 0
@@ -42,9 +45,11 @@ class AutoHostTests(unittest.IsolatedAsyncioTestCase):
         automation = types.ModuleType('gateway.session_automation')
         automation.AdmissionReplay = lambda:types.SimpleNamespace(created=None)
         automation.admit_route_wake = self.admit
+        agent = types.ModuleType('agent'); agent.__path__=[]
+        estop = types.ModuleType('agent.estop'); estop.check_paused=lambda *a:False
         patches = [
             patch.dict(sys.modules,{'dispatch_freshness':self.dispatcher,'gateway':gateway,
-                                    'gateway.session_automation':automation}),
+                                    'gateway.session_automation':automation,'agent':agent,'agent.estop':estop}),
             patch.object(auto,'read_policy',side_effect=lambda:self.current_policy),
             patch.object(auto,'open_claims',return_value=self.claims),
             patch.object(auto,'bound_route',side_effect=lambda *a:(self.authority,self.adapter,self.source) if self.routed else None),
@@ -79,6 +84,9 @@ class AutoHostTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(producer,'ryz3n-autowake')
         self.assertTrue(text.startswith('Reviewed AutoBridge wake. '+request_id+' '))
         self.assertEqual(self.claims.status(self.digest)[0],'dispatch_started')
+        if self.mutate_write:self.mutate_write()
+        if replay.ryz3n_commit_guard() is not True:
+            return False
         replay.created=self.replay
         return True
 
@@ -122,6 +130,18 @@ class AutoHostTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(await auto.tick(self.runner),'admission_unconfirmed')
         self.assertEqual(self.claims.active_mission()[1],'dispatch_started')
         self.assertEqual(self.calls,0)
+
+    async def test_native_write_rechecks_revoked_policy(self):
+        self.mutate_write=lambda:setattr(self,'current_policy',None)
+        self.assertEqual(await auto.tick(self.runner),'admission_unconfirmed')
+        self.assertEqual(self.claims.active_mission()[1],'dispatch_started')
+        self.assertEqual(self.calls,1)
+
+    async def test_native_write_rechecks_stop_epoch(self):
+        self.mutate_write=lambda:setattr(self,'native_epoch',1)
+        self.assertEqual(await auto.tick(self.runner),'admission_unconfirmed')
+        self.assertEqual(self.claims.active_mission()[1],'dispatch_started')
+        self.assertEqual(self.calls,1)
 
     async def test_busy_or_untrusted_route_no_claim(self):
         self.routed=False
