@@ -4,6 +4,9 @@ import concurrent.futures
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+from master_alignment_guard import Snapshot
 from autobridge_wake import ConsumeWake, DirectiveRevision
 from autobridge_native_ingress import NativeWakeClaims, deliver_once
 
@@ -97,6 +100,70 @@ class NativeHandoffTests(unittest.TestCase):
             results = list(pool.map(lambda _: self.run_delivery(m), range(16)))
         self.assertEqual(results.count('admitted_not_completed'), 1)
         self.assertEqual(results.count('already_started'), 15)
+
+    def remote_fixture(self):
+        mission = self.reserve()
+        self.assertEqual(self.run_delivery(mission), "admitted_not_completed")
+        head = "c"*40
+        snap = Snapshot(head, (("TO_PRIME.md", mission.blob), ("FROM_PRIME.md", "d"*40)))
+        result = SimpleNamespace(returncode=0, stdout=
+            "AMBER: reported AMBER; receipt verified on remote main " + head[:12] +
+            ". Current instruction. LUX review required. Sync")
+        return mission, snap, result
+
+    def reconcile(self, mission, snap, result, *, after=None, origin=True, actual_blob=None):
+        with patch("autobridge_native_ingress.approved_origin", return_value=origin), \
+             patch("autobridge_native_ingress.capture", side_effect=[snap, after or snap]), \
+             patch("autobridge_native_ingress._git", return_value=(actual_blob or mission.blob).encode()), \
+             patch("autobridge_native_ingress._head", return_value=snap.head), \
+             patch("autobridge_native_ingress.subprocess.run", return_value=result) as verifier:
+            receipt = self.claims.reconcile_remote_receipt(mission, "/trusted/master")
+            if verifier.called:
+                self.assertEqual(verifier.call_args.args[0][-3:], ["--verify", mission.cycle, mission.base])
+            return receipt
+
+    def test_installed_verifier_closes_exact_dispatched_claim(self):
+        m, snap, result = self.remote_fixture()
+        receipt = self.reconcile(m, snap, result)
+        self.assertEqual(receipt.observed_main, snap.head)
+        self.assertEqual(receipt.mission, m)
+        self.assertEqual(receipt.reported_disposition, "AMBER")
+        self.assertTrue(receipt.current_instruction)
+        self.claims = NativeWakeClaims(self.path)
+        self.assertEqual(self.claims.status(m.digest), ("receipted", snap.head))
+        self.assertIsNone(self.reconcile(m, snap, result))
+
+    def test_failed_or_unrelated_verifier_never_closes(self):
+        m, snap, result = self.remote_fixture()
+        for bad in (SimpleNamespace(returncode=1, stdout=result.stdout),
+                    SimpleNamespace(returncode=0, stdout="PASS"),
+                    SimpleNamespace(returncode=0, stdout=result.stdout.replace(snap.head[:12], "f"*12)),
+                    SimpleNamespace(returncode=0, stdout=result.stdout.replace("reported AMBER", "reported BLOCKED"))):
+            self.assertIsNone(self.reconcile(m, snap, bad))
+            self.assertEqual(self.claims.status(m.digest)[0], "dispatched")
+
+    def test_moving_remote_never_closes(self):
+        m, snap, result = self.remote_fixture()
+        after = replace(snap, head="e"*40)
+        self.assertIsNone(self.reconcile(m, snap, result, after=after))
+        self.assertEqual(self.claims.status(m.digest)[0], "dispatched")
+
+    def test_wrong_origin_or_directive_never_closes(self):
+        m, snap, result = self.remote_fixture()
+        with self.assertRaises(PermissionError):
+            self.reconcile(m, snap, result, origin=False)
+        with self.assertRaises(ValueError):
+            self.reconcile(m, snap, result, actual_blob="f"*40)
+        self.assertEqual(self.claims.status(m.digest)[0], "dispatched")
+
+    def test_historical_blocked_receipt_is_transport_not_success(self):
+        m, snap, result = self.remote_fixture()
+        result.stdout = result.stdout.replace("AMBER: reported AMBER", "BLOCKED: reported BLOCKED").replace(
+            "Current instruction.", "Historical receipt; instruction superseded.")
+        receipt = self.reconcile(m, snap, result)
+        self.assertEqual(receipt.reported_disposition, "BLOCKED")
+        self.assertFalse(receipt.current_instruction)
+        self.assertEqual(self.claims.status(m.digest)[0], "receipted")
 
 
 if __name__ == '__main__':
