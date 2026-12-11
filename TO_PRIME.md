@@ -1,19 +1,25 @@
 # CURRENT — RYZ3N operational bridge
 Scope: existing nonprivileged operational authority
 
-## R01/R05 — one actual read-only host probe
-Founder directs a bounded diagnostic, NOT another build. PRIME may execute authorized read-only terminal/file/log tools now. No runtime mutation, installation, restart, paid calls, replay, cleanup or new authority. Preserve prior work and Owner isolation.
+## R01 — single-call native execution and publication canary
+Founder authorizes ONE read-only diagnostic plus existing correlated AMBER receipt. Operator publisher/verifier test 800776b7eb574f8592ae6ac530615b7472c51ce7 passed; prior native turn stopped after terminal output without receipt. No new code, paid calls, runtime mutation, restart, cleanup, replay or R05 rebuild.
 
-FIRST action: use the actual terminal tool, not a narrated plan:
+Use the actual terminal tool ONCE to execute the following shell sequence together. Substitute the three real values from the authenticated mission header (cycle, full base and CURRENT CYCLE checkout) before invoking the tool; never execute literal placeholders or generate another mission. Use the existing service account. No separate publisher tool call.
+
 ```sh
-sha256sum /opt/ryz3n-prime-control/dispatch_freshness.py /opt/ryz3n-prime-control/bridge_sync.py; printf 'exit=%s\n' "$?"
+set -eu
+cycle='ACTUAL_CYCLE'
+base='ACTUAL_BASE'
+work='ACTUAL_CHECKOUT'
+test "$(git -C "$work" rev-parse HEAD)" = "$base"
+blob=$(git -C "$work" rev-parse "$base:TO_PRIME.md")
+hashes=$(sha256sum /opt/ryz3n-prime-control/dispatch_freshness.py /opt/ryz3n-prime-control/bridge_sync.py)
+printf 'Native PRIME terminal diagnostic: actual installed controller hashes:\n%s\n' "$hashes" | /usr/bin/python3 -I /opt/ryz3n-prime-control/bridge_sync.py publish --base "$base" --blob "$blob" --id "$cycle" --status AMBER
 ```
-Return actual sanitized stdout/stderr and exit. If denied/unavailable give exact tool error; do not substitute a receipt for the tool outcome.
 
-Then inspect only relevant installed code/logs: mission admission, tool dispatch, prompt/budget and termination, publisher/cleanup. Correlate d520c1734f0947a0b814feff6cc83da3 and 8ba33de359ad4308aac14f9164eb8229. Report observed effective context length/cap, eligible tools, actual dispatch/outcome, stop reason and retention ID if available; UNKNOWN otherwise. No raw private logs, credentials or Owner data. No new code this cycle.
-
-Admission is not execution. Distinguish tool result, deliverable, receipt and LUX acceptance. Publish truthful correlated outcome with actual evidence or precise blocker. If no tool evidence, HOLD repeated Consume; Founder terminal evidence required. Existing OMEGA/COP/RAE contracts apply.
+Actual terminal output must show publisher success with remote commit. If any step fails report exact sanitized error and stop; do not retry an uncertain effect. Do not narrate before execution or substitute a prose report for the command. Existing gateway independently verifies exact receipt. LUX checks remote evidence. This tests single-call execution/publication, not automatic wake or generic host finalization. One attempt only; if no verified receipt, HOLD further Consume.
 
 # HISTORY — superseded and pending historical directives
-Full prior lifecycle mandate and scope: c40f290c96ee323b36a07f38e7750d03c8333469:TO_PRIME.md.
-Evidence: d3b75f826005cef58be177f7346f3815ee9f7b55; RAE c63267033f636aa797a7067c4880c54a85d6c178. No R05 rebuild until LUX review.
+Previous diagnostic: fe75e55cdc4e19a77f7567164daefe7531bfebff:TO_PRIME.md.
+Full lifecycle mandate: c40f290c96ee323b36a07f38e7750d03c8333469:TO_PRIME.md.
+Evidence: 800776b7eb574f8592ae6ac530615b7472c51ce7; RAE a79af6d32ad11d6c11b6467df47ddeb4481ef837. No R05 rebuild until LUX review.
