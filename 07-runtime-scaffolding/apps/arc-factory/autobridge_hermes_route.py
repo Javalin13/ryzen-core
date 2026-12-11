@@ -7,6 +7,8 @@ No adapter fallback, new session, synthetic Founder message or permission grant.
 from dataclasses import dataclass
 import re
 
+from autobridge_native_ingress import NativeWakeClaims, deliver_once
+
 
 @dataclass(frozen=True)
 class StagedWake:
@@ -32,12 +34,16 @@ class HermesRouteBinding:
             raise ValueError('push route required')
         self.runner, self.adapter, self.source, self.stage = runner, adapter, source, stage
 
-    async def admit(self, mission):
-        from gateway.session_automation import admit_route_wake
-        if (getattr(self.adapter, 'gateway_runner', None) is not self.runner
-                or getattr(self.runner, '_draining', False)
-                or self.runner._is_session_running(self.runner._session_key_for_source(self.source))):
-            return False
+    def _available(self):
+        return (getattr(self.adapter, 'gateway_runner', None) is self.runner
+                and getattr(self.adapter, 'supports_async_delivery', False) is True
+                and not getattr(self.runner, '_draining', False)
+                and not self.runner._is_session_running(
+                    self.runner._session_key_for_source(self.source)))
+
+    async def prepare(self, mission):
+        if not self._available():
+            return None
         if not (re.fullmatch(r'mission-[0-9a-f]{32}', mission.cycle)
                 and re.fullmatch(r'[0-9a-f]{40}', mission.base)
                 and re.fullmatch(r'[0-9a-f]{40}', mission.blob)
@@ -45,7 +51,7 @@ class HermesRouteBinding:
             raise ValueError('invalid pinned mission')
         staged = await self.stage(mission)
         if not isinstance(staged, StagedWake):
-            return False
+            return None
         if (staged.cycle, staged.base, staged.blob, staged.digest) != (
                 mission.cycle, mission.base, mission.blob, mission.digest):
             raise ValueError('staged context differs from admitted claim')
@@ -53,8 +59,66 @@ class HermesRouteBinding:
             raise ValueError('invalid native prompt')
         if staged.prompt.startswith('Founder authenticated Consume.'):
             raise ValueError('automatic origin must not claim manual authentication')
+        return staged
+
+    async def _admit_prepared(self, mission, staged):
+        from gateway.session_automation import AdmissionReplay, admit_route_wake
+        if not self._available():
+            return False
+        if (staged.cycle, staged.base, staged.blob, staged.digest) != (
+                mission.cycle, mission.base, mission.blob, mission.digest):
+            raise ValueError('prepared context differs from admitted claim')
         # True here means committed to the existing native route FIFO only.
         # False or exception: no fallback. The claim owner must reconcile.
-        return await admit_route_wake(
+        replay = AdmissionReplay()
+        admitted = await admit_route_wake(
             self.runner, self.adapter, self.source, staged.prompt,
-            'ryz3n-autowake', request_id=mission.cycle) is True
+            'ryz3n-autowake', request_id=mission.cycle, replay=replay)
+        # Native transactional stamp distinguishes a new admission from a
+        # replay or unknown acknowledgement. An existing row requires
+        # reconciliation, not another execution or a completion claim.
+        return admitted is True and replay.created is True
+
+    async def admit(self, mission):
+        """Compatibility path; trusted caller must already own the claim."""
+        staged = await self.prepare(mission)
+        if staged is None:
+            return False
+        return await self._admit_prepared(mission, staged)
+
+    async def reserve_and_admit(self, claims, wake, current, previous_active_digest,
+                                *, authenticated, actionable, is_ancestor,
+                                observed_wake_blob, observed_wake_active_digest):
+        """Connect the existing durable claim to native Hermes admission.
+
+        Only the trusted host may call this entrypoint. Git observations and
+        authority facts must be independently established by the host, never
+        copied from a notification or model response. Both manual and automatic
+        ingress must share the same database before live use. The stage callback
+        must verify current standing authority, stop controls and exact pinned
+        prompt; this library is not itself that policy or a live registration.
+        """
+        if not isinstance(claims, NativeWakeClaims):
+            raise TypeError("shared NativeWakeClaims required")
+        if authenticated is not True or actionable is not True:
+            raise PermissionError("wake not authorized/actionable")
+        if not self._available():
+            return "route_unavailable"
+        mission = claims.reserve(
+            wake, current, previous_active_digest,
+            authenticated=authenticated, actionable=actionable,
+            is_ancestor=is_ancestor, observed_wake_blob=observed_wake_blob,
+            observed_wake_active_digest=observed_wake_active_digest)
+        staged = None
+
+        async def stage_and_authorize(pinned):
+            nonlocal staged
+            staged = await self.prepare(pinned)
+            return staged is not None
+
+        async def native_admit(pinned):
+            return await self._admit_prepared(pinned, staged)
+
+        return await deliver_once(claims, mission,
+                                  stage_and_authorize=stage_and_authorize,
+                                  native_admit=native_admit)

@@ -8,6 +8,10 @@ a Git notification into a synthetic Founder message. No model or network loop.
 from contextlib import closing
 from dataclasses import dataclass
 import re
+import subprocess
+
+from master_alignment_guard import capture, _git, _head
+from mission_publication_gate import approved_origin
 
 from autobridge_wake import WakeClaims, validate_consume_wake
 
@@ -18,6 +22,14 @@ class PinnedMission:
     base: str
     blob: str
     cycle: str
+
+
+@dataclass(frozen=True)
+class VerifiedRemoteReceipt:
+    mission: PinnedMission
+    observed_main: str
+    reported_disposition: str
+    current_instruction: bool
 
 
 class NativeWakeClaims(WakeClaims):
@@ -64,14 +76,23 @@ class NativeWakeClaims(WakeClaims):
             db.execute("INSERT INTO wake_missions VALUES (?, ?)", (digest, cycle))
             return PinnedMission(digest, current.commit, current.blob, cycle)
 
-    def begin_pinned(self, mission):
+    def _pinned_transition(self, mission, before, after):
         with closing(self._connect()) as db, db:
-            return db.execute("""UPDATE wake_claims SET state='dispatch_started'
+            return db.execute("""UPDATE wake_claims SET state=?
                 WHERE digest=? AND admitted_commit=? AND admitted_blob=?
-                AND state='claimed' AND EXISTS (SELECT 1 FROM wake_missions
+                AND state=? AND EXISTS (SELECT 1 FROM wake_missions
                 WHERE digest=? AND cycle=?)""",
-                (mission.digest, mission.base, mission.blob, mission.digest,
-                 mission.cycle)).rowcount == 1
+                (after, mission.digest, mission.base, mission.blob, before,
+                 mission.digest, mission.cycle)).rowcount == 1
+
+    def begin_staging(self, mission):
+        return self._pinned_transition(mission, "claimed", "staging")
+
+    def release_denied_stage(self, mission):
+        return self._pinned_transition(mission, "staging", "claimed")
+
+    def begin_pinned(self, mission):
+        return self._pinned_transition(mission, "staging", "dispatch_started")
 
     def begin_dispatch(self, *args, **kwargs):
         raise RuntimeError("use pinned native admission")
@@ -94,6 +115,50 @@ class NativeWakeClaims(WakeClaims):
                 WHERE digest=? AND state='dispatched'""",
                 (receipt_commit, mission.digest)).rowcount == 1
 
+    def reconcile_remote_receipt(self, mission, repo):
+        """Close a dispatched claim only on the existing installed verifier.
+
+        repo is the trusted host's master checkout, not a notification field.
+        Return the verified canonical observation or None; no model text,
+        receipt publication, redispatch, or objective-success inference.
+        If Git moves during verification, leave the claim active.
+        """
+        with closing(self._connect()) as db:
+            row = db.execute("""SELECT c.admitted_commit, c.admitted_blob, m.cycle,
+                c.state, c.receipt FROM wake_claims c JOIN wake_missions m USING(digest)
+                WHERE c.digest=?""", (mission.digest,)).fetchone()
+        if row != (mission.base, mission.blob, mission.cycle, "dispatched", None):
+            return None
+        if not approved_origin(repo):
+            raise PermissionError("unexpected master origin")
+        before = capture(repo)
+        _git(repo, "merge-base", "--is-ancestor", mission.base, before.head)
+        actual_blob = _git(repo, "rev-parse", mission.base + ":TO_PRIME.md").decode().strip()
+        if actual_blob != mission.blob:
+            raise ValueError("pinned directive mismatch")
+        result = subprocess.run(
+            ["/usr/bin/python3", "-I", "/opt/ryz3n-prime-control/dispatch_freshness.py",
+             "--verify", mission.cycle, mission.base],
+            stdin=subprocess.DEVNULL, capture_output=True, text=True,
+            timeout=220, check=False)
+        if result.returncode:
+            return None
+        match = re.fullmatch(
+            r"(AMBER|BLOCKED): reported (GREEN|AMBER|RED|BLOCKED); receipt verified on remote main ([a-f0-9]{12})\. (Current instruction\.|Historical receipt; instruction superseded\.) LUX review required\. Sync",
+            result.stdout.strip())
+        if not match or match[3] != before.head[:12]:
+            return None
+        if match[1] != ("BLOCKED" if match[2] == "BLOCKED" else "AMBER"):
+            return None
+        after = capture(repo)
+        if after != before or _head(repo) != before.head:
+            return None
+        if not self.finish(mission, receipt_commit=before.head,
+                           verified_receipt=(mission.cycle, mission.base, mission.blob)):
+            return None
+        return VerifiedRemoteReceipt(mission, before.head, match[2],
+                                     match[4] == "Current instruction.")
+
     def mark_receipted(self, *args, **kwargs):
         raise RuntimeError("use correlated finish")
 
@@ -109,7 +174,13 @@ async def deliver_once(claims, mission, *, stage_and_authorize, native_admit):
     """
     if mission is None:
         return "no_new_admission"
+    # Take the durable staging slot before any staging side effect.
+    # An exception or cancellation leaves staging uncertain; never replay it.
+    if not claims.begin_staging(mission):
+        return "already_started"
     if await stage_and_authorize(mission) is not True:
+        if not claims.release_denied_stage(mission):
+            raise RuntimeError("stage disposition uncertain; reconcile")
         return "not_authorized_or_stale"
     if not claims.begin_pinned(mission):
         return "already_started"
