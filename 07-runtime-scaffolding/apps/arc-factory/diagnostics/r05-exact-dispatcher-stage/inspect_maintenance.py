@@ -117,9 +117,9 @@ def peer_entrypoint(pid,source_root):
         safe.append((str(p),hashlib.sha256(raw).hexdigest(),p.is_relative_to(source_root),
                      str(source_root).encode() in raw))
     env=(base/'environ').read_bytes().split(b'\0')
-    pythonpath=next((x.split(b'=',1)[1] for x in env if x.startswith(b'PYTHONPATH=')),b'')
+    pythonpath=next((x.split(b'=',1)[1] for x in env if x.startswith(b'PYTHONPATH=')),None)
     overlap=False
-    for part in pythonpath.split(b':'):
+    for part in (pythonpath.split(b':') if pythonpath is not None else ()):
         try:
             p=Path(os.fsdecode(part)) if part else cwd
             p=(p if p.is_absolute() else cwd/p).resolve()
