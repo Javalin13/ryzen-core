@@ -5,6 +5,7 @@ writes are a root-private maintenance journal, outside PRIME's writable home.
 Run from an independently hash-pinned root-owned checkout, not PRIME's scratch.
 A separate reviewed maintenance executor is required for actual installation.
 """
+import grp
 import importlib.util
 import os
 from pathlib import Path
@@ -92,6 +93,40 @@ def service_snapshot():
     return (data,exe,cwd,tuple(peers))
 
 
+def prime_private_group(prime):
+    """Check the observed local primary group; not a runtime writer exclusion."""
+    require((prime.pw_uid,prime.pw_gid)==(1001,1001),'unexpected PRIME account identity')
+    group=grp.getgrgid(prime.pw_gid)
+    require(group.gr_name=='prime','unexpected PRIME primary group')
+    # Include explicitly listed supplementary members and primary-group accounts.
+    members={p.pw_name for p in pwd.getpwall() if p.pw_gid==prime.pw_gid}
+    for record in grp.getgrall():
+        if record.gr_gid==prime.pw_gid:
+            members.update(record.gr_mem)
+    members.update(group.gr_mem)
+    require(members=={'prime'},'PRIME group is not private in enumerated accounts')
+
+
+def gateway_directory(gw,prime):
+    require(gw.resolve()==gw,'gateway directory is not canonical')
+    st=gw.lstat()
+    require(stat.S_ISDIR(st.st_mode) and (st.st_uid,st.st_gid,stat.S_IMODE(st.st_mode))==
+            (prime.pw_uid,prime.pw_gid,0o775),'unexpected gateway directory metadata')
+    require(not os.listxattr(gw,follow_symlinks=False),'gateway directory extended metadata needs review')
+    return (st.st_dev,st.st_ino,st.st_uid,st.st_gid,stat.S_IMODE(st.st_mode))
+
+
+def validate_metadata(group,name,meta,prime):
+    if group=='gateway':
+        # The four exact source targets are PRIME-owned 0664 on this host.
+        # This permits backup preparation only, never proves exclusive writes.
+        require(meta=={'uid':prime.pw_uid,'gid':prime.pw_gid,'mode':0o664},
+                'unexpected gateway metadata: '+name)
+    else:
+        require(meta['uid']==0 and not meta['mode'] & 0o022,
+                'untrusted control source: '+name)
+
+
 def main(expected,bundle):
     require(os.geteuid()==0,'root required for protected journal preparation')
     trusted_path(HERE)
@@ -115,15 +150,18 @@ def main(expected,bundle):
     require(not os.path.lexists(Path(prime.pw_dir)/'.hermes/ryz3n-autobridge'),'claims state already exists; reconcile')
     trusted_path(ctrl)
     before=service_snapshot()
+    prime_private_group(prime)
+    directory_before=gateway_directory(gw,prime)
     entries=[]
+    original_metadata={}
     for group,name,old,new in rehearsal.MANIFEST:
         target=(ctrl if group=='control' else gw)/name
         original,meta=tx._regular(target)
         require((old is None and original is None) or tx.matches(original,old),'installed input differs: '+name)
         if original is not None:
             require(not os.listxattr(target,follow_symlinks=False),'extended metadata requires separate review: '+name)
-            require(meta['uid'] in (0,prime.pw_uid) and not meta['mode'] & 0o022,'unexpected installed metadata: '+name)
-            if group=='control':require(meta['uid']==0,'control source not root-owned: '+name)
+            validate_metadata(group,name,meta,prime)
+        original_metadata[str(target)]=meta
         entries.append(tx.Replacement(group+'/'+name,target,bundle/group/name,old,'sha256:'+new))
     if not BASE.exists():
         BASE.mkdir(mode=0o700)
@@ -132,6 +170,10 @@ def main(expected,bundle):
     slot=Path(tempfile.mkdtemp(prefix='prepared-',dir=BASE))
     journal=tx.prepare(entries,slot/'journal')
     require(all(state=='old' for _,state in tx.inspect(journal)),'live original drift after preparation')
+    for row,target,_,_ in tx._load(journal):
+        require(row['old_meta']==original_metadata[str(target)],'original metadata moved during preparation')
+    prime_private_group(prime)
+    require(gateway_directory(gw,prime)==directory_before,'gateway directory changed during preparation')
     after=service_snapshot()
     require(before==after,'service topology changed during preparation')
     require(not os.path.lexists(ctrl/'autowake-canary.json') and
