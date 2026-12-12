@@ -95,6 +95,8 @@ def prepare(entries, journal):
             raise ValueError('unexpected original: '+e.name)
         if not e.new.startswith('sha256:') or not matches(after,e.new):
             raise ValueError('unexpected candidate: '+e.name)
+        if before == after:
+            raise ValueError('unchanged replacement: '+e.name)
         compile(after,target.name,'exec')
         newmeta=meta or {'uid':os.geteuid(),'gid':os.getegid(),'mode':0o644}
         rows.append(({'name':e.name,'target':str(target),'old':None if before is None else fingerprint(before,'sha256'),
