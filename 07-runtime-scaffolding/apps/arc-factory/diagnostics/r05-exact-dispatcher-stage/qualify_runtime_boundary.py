@@ -33,7 +33,8 @@ FIELDS=('Id','ActiveState','MainPID','ControlGroup','User','ProtectHome','Protec
         'NoNewPrivileges','ReadWritePaths')
 PROBE=r'''
 import importlib, importlib.abc, importlib.util, pathlib, sys
-root, control, native, expected_prefix = map(pathlib.Path,sys.argv[1:])
+root, control, native, expected_prefix = map(pathlib.Path,sys.argv[1:5])
+for dependency in reversed(sys.argv[5:]):sys.path.insert(0,dependency)
 assert pathlib.Path(sys.prefix).resolve()==expected_prefix, "interpreter prefix changed"
 sys.path.insert(0,str(root))
 sys.path.insert(0,str(control))
@@ -115,22 +116,54 @@ def peer_gate(prep):
         print('PEER EFFECTIVE FENCE',unit,'processes',len(pids),'PASS',flush=True)
     return tuple(result)
 
+def interpreter_candidates(exe,argv,env):
+    """Preserve virtualenv aliases; resolving them loses the Python prefix."""
+    candidates=[]
+    virtual=env.get('VIRTUAL_ENV')
+    if virtual:candidates.append(Path(virtual)/'bin/python')
+    if argv and argv[0].startswith('/'):candidates.append(Path(argv[0]))
+    for folder in env.get('PATH','').split(':'):
+        if folder.startswith('/'):
+            candidates.extend((Path(folder)/'python',Path(folder)/'python3'))
+    result=[]
+    for candidate in candidates:
+        try:
+            if (candidate.is_absolute() and candidate.is_relative_to(Path('/home/prime'))
+                    and '..' not in candidate.parts and candidate.is_file()
+                    and os.path.samefile(candidate,exe) and candidate not in result):
+                result.append(candidate)
+        except OSError:continue
+    return tuple(result)
+
+
 def interpreter(pid):
     proc=Path('/proc')/str(pid)
     exe=Path(os.readlink(proc/'exe'))
-    argv=(proc/'cmdline').read_bytes().split(b'\0')
-    env=(proc/'environ').read_bytes().split(b'\0')
-    virtual=next((x.split(b'=',1)[1] for x in env if x.startswith(b'VIRTUAL_ENV=')),None)
-    candidates=[]
-    if argv and argv[0].startswith(b'/'):candidates.append(Path(os.fsdecode(argv[0])))
-    if virtual:candidates.append(Path(os.fsdecode(virtual))/'bin/python')
-    for candidate in candidates:
-        try:
-            if candidate.is_file() and os.path.samefile(candidate,exe):
-                require(candidate.is_relative_to(Path('/home/prime')),'unexpected PRIME interpreter path')
-                return candidate
-        except OSError:continue
-    raise RuntimeError('actual Python invocation path not established; base executable alone insufficient')
+    argv=[os.fsdecode(x) for x in (proc/'cmdline').read_bytes().split(b'\0')]
+    env={}
+    # Read only dependency-selection variables. Never reproduce the process environment.
+    for field in (proc/'environ').read_bytes().split(b'\0'):
+        key,sep,value=field.partition(b'=')
+        if sep and key in (b'VIRTUAL_ENV',b'PATH',b'PYTHONPATH',b'PYTHONUSERBASE',b'PYTHONHOME'):
+            env[os.fsdecode(key)]=os.fsdecode(value)
+    candidates=interpreter_candidates(exe,argv,env)
+    require(bool(candidates),'actual Python invocation path not established')
+    # Explicit, existing source roots from the live service; no arbitrary cwd,
+    # user environment replay, implicit .pth processing, or new dependency install.
+    roots=[]
+    for field in env.get('PYTHONPATH','').split(':'):
+        if not field:continue
+        path=Path(field)
+        require(path.is_absolute() and path.is_dir(),'unqualified live PYTHONPATH entry')
+        resolved=path.resolve()
+        require(any(resolved.is_relative_to(root) for root in
+                    (Path('/home/prime'),Path('/usr/lib'),Path('/usr/local/lib'),Path('/opt'))),
+                'unqualified dependency root')
+        if resolved not in roots:roots.append(resolved)
+    print('INTERPRETER CANDIDATES',len(candidates),'explicit dependency roots',len(roots),
+          'custom userbase',bool(env.get('PYTHONUSERBASE')),'custom pythonhome',bool(env.get('PYTHONHOME')),flush=True)
+    return candidates,tuple(roots)
+
 
 def service_probe(python,base,home,code,args):
     # No inherited gateway credentials or model configuration. All host trees
@@ -153,7 +186,7 @@ def service_probe(python,base,home,code,args):
         raise RuntimeError('isolated interpreter/import probe failed')
     return r.stdout.strip()
 
-def import_gate(tx,journal,python,prime):
+def import_gate(tx,journal,selection,prime):
     # PrivateTmp hides host /tmp and /var/tmp inside the transient unit.
     base=Path(tempfile.mkdtemp(prefix='ryz3n-r05-import-',dir='/run'))
     base.chmod(0o755)
@@ -175,9 +208,38 @@ def import_gate(tx,journal,python,prime):
             actual=hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()
             require(actual==want,'installed dependency differs: '+name)
             path.write_bytes(raw);path.chmod(0o444)
-        prefix=service_probe(python,base,home,'import sys;print(sys.prefix)',[])
-        require(prefix.startswith('/home/prime/') and '\n' not in prefix,'unexpected interpreter prefix')
-        out=service_probe(python,base,home,PROBE,[GW.parent,control,native,Path(prefix).resolve()])
+        candidates,roots=selection
+        selected=None
+        # Compare the original native imports in the same constrained environment
+        # before testing modified sources. A baseline failure is not candidate evidence.
+        baseline=r"""
+import importlib, pathlib, sys
+root=pathlib.Path(sys.argv[1])
+sys.path[:0]=[str(root),*sys.argv[2:]]
+for name in ('gateway.run_inbound','gateway.session_authority',
+             'gateway.session_automation','gateway.run_goals'):
+    module=importlib.import_module(name)
+    assert pathlib.Path(module.__file__).resolve()==root.joinpath(*name.split('.')).with_suffix('.py')
+print('R05_BASELINE_OK')
+print(sys.prefix)
+"""
+        for python in candidates:
+            print('PROBE INTERPRETER',python,flush=True)
+            try:
+                result=service_probe(python,base,home,baseline,[GW.parent,*roots])
+            except RuntimeError:
+                print('BASELINE REFUSED: original native modules in isolated environment',flush=True)
+                continue
+            lines=result.splitlines()
+            require(len(lines)>=2 and lines[-2]=='R05_BASELINE_OK','original module origin evidence missing')
+            prefix=lines[-1]
+            require(prefix.startswith('/home/prime/'),'unexpected interpreter prefix')
+            selected=(python,prefix)
+            break
+        require(selected is not None,'original imports unavailable in isolated runtime; inspect dependency configuration')
+        python,prefix=selected
+        print('BASELINE PASS: four original native modules',flush=True)
+        out=service_probe(python,base,home,PROBE,[GW.parent,control,native,Path(prefix).resolve(),*roots])
         require(out.splitlines()[-1:] == ['R05_IMPORT_OK: 11 exact candidate module origins'],
                 'candidate module origin evidence missing')
         print('PRIME INTERPRETER',python,'prefix',prefix,flush=True)
