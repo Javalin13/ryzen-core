@@ -1,0 +1,198 @@
+"""Runtime isolation and actual candidate import qualification; no installation.
+
+The peer gate checks current effective filesystem views, not merely unit settings.
+The import probe uses the actual PRIME interpreter, with candidate modules overlaid
+in memory, no live source writes and a transient network-isolated systemd unit.
+No gateway startup, provider requests, authorization or persistent policy changes.
+"""
+from contextlib import redirect_stdout
+import hashlib
+import importlib.util
+from io import StringIO
+import json
+import os
+from pathlib import Path
+import pwd
+import shutil
+import stat
+import subprocess
+import sys
+import tempfile
+
+HERE=Path(__file__).resolve().parent
+CTRL=Path('/opt/ryz3n-prime-control')
+GW=Path('/home/prime/.hermes/hermes-agent/gateway')
+PEERS=('hermes-violet-gateway.service','ryz3n-violet-bridge-prime.service')
+FIELDS=('Id','ActiveState','MainPID','ControlGroup','User','ProtectHome','ProtectSystem',
+        'NoNewPrivileges','ReadWritePaths')
+PROBE=r'''
+import importlib, importlib.abc, importlib.util, pathlib, sys
+root, control, native, expected_prefix = map(pathlib.Path,sys.argv[1:])
+assert pathlib.Path(sys.prefix).resolve()==expected_prefix, "interpreter prefix changed"
+sys.path.insert(0,str(root))
+sys.path.insert(0,str(control))
+names={
+ 'gateway.run_inbound':native/'run_inbound.py',
+ 'gateway.session_authority':native/'session_authority.py',
+ 'gateway.session_automation':native/'session_automation.py',
+ 'gateway.run_goals':native/'run_goals.py',
+}
+class CandidateFinder(importlib.abc.MetaPathFinder):
+    def find_spec(self,fullname,path=None,target=None):
+        if fullname in names:
+            return importlib.util.spec_from_file_location(fullname,names[fullname])
+sys.meta_path.insert(0,CandidateFinder())
+for name,path in names.items():
+    module=importlib.import_module(name)
+    assert pathlib.Path(module.__file__).resolve()==path, name
+for name in ('dispatch_freshness','autobridge_native_ingress','autobridge_manual_host',
+             'autobridge_auto_host','autobridge_hermes_route','autobridge_wake',
+             'mission_publication_gate'):
+    module=importlib.import_module(name)
+    assert pathlib.Path(module.__file__).resolve()==control/(name+'.py'), name
+assert callable(sys.modules['dispatch_freshness'].stage_pinned)
+assert callable(sys.modules['autobridge_manual_host'].manual_consume)
+assert callable(sys.modules['autobridge_auto_host'].schedule_tick)
+assert callable(sys.modules['gateway.session_authority']._ryz3n_manual_fence)
+assert callable(sys.modules['gateway.session_automation']._ryz3n_auto_write_gate)
+print("R05_IMPORT_OK: 11 exact candidate module origins")
+'''
+
+def require(ok,why):
+    if not ok:raise RuntimeError(why)
+
+def load(name,file):
+    spec=importlib.util.spec_from_file_location(name,HERE/file)
+    module=importlib.util.module_from_spec(spec);sys.modules[name]=module
+    spec.loader.exec_module(module);return module
+
+def group_pids(group):
+    require(group.startswith('/') and group!='/' and '..' not in Path(group).parts,'invalid peer cgroup')
+    root=Path('/sys/fs/cgroup')/group.lstrip('/')
+    require(root.is_dir(),'peer cgroup missing')
+    return {int(line) for path in root.rglob('cgroup.procs') for line in path.read_text().splitlines()}
+
+def process_fence(pid):
+    proc=Path('/proc')/str(pid)
+    status=dict(line.split(':',1) for line in (proc/'status').read_text().splitlines() if ':' in line)
+    require(int(status['CapEff'].strip(),16)==0 and status['NoNewPrivs'].strip()=='1',
+            'peer process privilege boundary differs')
+    view=proc/'root'
+    # ProtectHome must actually hide the target tree in the peer mount view.
+    try:(view/GW.relative_to('/')).stat()
+    except (FileNotFoundError,PermissionError):pass
+    else:raise RuntimeError('PRIME gateway visible to peer process')
+    require(os.statvfs(view/CTRL.relative_to('/')).f_flag & os.ST_RDONLY,
+            'control directory not read-only in peer view')
+    # Existing descriptors can survive mount restrictions. Refuse visible source handles.
+    for fd in (proc/'fd').iterdir():
+        try:target=os.readlink(fd)
+        except FileNotFoundError:continue
+        if target.startswith(str(GW.parent)+'/') or target.startswith(str(CTRL)+'/'):
+            raise RuntimeError('peer holds PRIME source/control descriptor')
+
+def peer_gate(prep):
+    result=[]
+    for unit in PEERS:
+        d=prep.show(['/usr/bin/systemctl'],unit,FIELDS)
+        require(d['Id']==unit and d['ActiveState']=='active','peer not active')
+        require(d['ProtectHome']=='yes' and d['ProtectSystem']=='strict'
+                and d['NoNewPrivileges']=='yes','peer sandbox settings differ')
+        expected='/var/lib/violet /var/lib/violet/founder-conversation' if unit==PEERS[0] else ''
+        require(set(d['ReadWritePaths'].split())==set(expected.split()),'peer writable paths differ')
+        require(d['User']==('violet' if unit==PEERS[0] else 'prime'),'peer user differs')
+        pids=group_pids(d['ControlGroup'])
+        require(int(d['MainPID']) in pids,'peer main PID not in cgroup')
+        for pid in sorted(pids):process_fence(pid)
+        require(group_pids(d['ControlGroup'])==pids,'peer process set changed')
+        result.append((unit,d['MainPID'],d['ControlGroup'],tuple(sorted(pids))))
+        print('PEER EFFECTIVE FENCE',unit,'processes',len(pids),'PASS',flush=True)
+    return tuple(result)
+
+def interpreter(pid):
+    proc=Path('/proc')/str(pid)
+    exe=Path(os.readlink(proc/'exe'))
+    argv=(proc/'cmdline').read_bytes().split(b'\0')
+    env=(proc/'environ').read_bytes().split(b'\0')
+    virtual=next((x.split(b'=',1)[1] for x in env if x.startswith(b'VIRTUAL_ENV=')),None)
+    candidates=[]
+    if argv and argv[0].startswith(b'/'):candidates.append(Path(os.fsdecode(argv[0])))
+    if virtual:candidates.append(Path(os.fsdecode(virtual))/'bin/python')
+    for candidate in candidates:
+        try:
+            if candidate.is_file() and os.path.samefile(candidate,exe):
+                require(candidate.is_relative_to(Path('/home/prime')),'unexpected PRIME interpreter path')
+                return candidate
+        except OSError:continue
+    raise RuntimeError('actual Python invocation path not established; base executable alone insufficient')
+
+def service_probe(python,base,home,code,args):
+    # No inherited gateway credentials or model configuration. All host trees
+    # read-only; only private test home writable. No network or provider calls.
+    cmd=['/usr/bin/systemd-run','--quiet','--wait','--collect','--pipe','--uid=prime',
+         '--property=ProtectSystem=strict','--property=ProtectHome=read-only',
+         '--property=PrivateNetwork=yes','--property=NoNewPrivileges=yes',
+         '--property=PrivateTmp=yes','--property=RuntimeMaxSec=120',
+         '--property=ReadWritePaths='+str(home),'--working-directory='+str(home),
+         '/usr/bin/env','-i','HOME='+str(home),'HERMES_HOME='+str(home),
+         'PATH=/usr/bin:/bin','LANG=C.UTF-8',str(python),'-I','-B','-c',code,*map(str,args)]
+    r=subprocess.run(cmd,capture_output=True,text=True,timeout=150)
+    if r.returncode!=0:
+        # Never disclose arbitrary module error text (may contain configuration).
+        detail=[line for line in r.stderr.splitlines() if line.startswith(('ModuleNotFoundError:','ImportError:','AssertionError:'))]
+        print('IMPORT PROBE REFUSAL',detail[-1].split(':',1)[0] if detail else 'nonzero exit',flush=True)
+        raise RuntimeError('isolated interpreter/import probe failed')
+    return r.stdout.strip()
+
+def import_gate(tx,journal,python,prime):
+    base=Path(tempfile.mkdtemp(prefix='ryz3n-r05-import-',dir='/var/tmp'))
+    base.chmod(0o755)
+    home=base/'home';home.mkdir(mode=0o700);os.chown(home,prime.pw_uid,prime.pw_gid)
+    control=base/'control';control.mkdir(mode=0o755)
+    native=base/'native';native.mkdir(mode=0o755)
+    try:
+        for row,target,old,new in tx._load(journal):
+            group,name=row['name'].split('/')
+            path=(control if group=='control' else native)/name
+            path.write_bytes(new);path.chmod(0o444)
+        for name in ('master_alignment_guard.py','worklist_context.py','mission_context_integration.py','mission_context.py'):
+            path=control/name
+            path.write_bytes((CTRL/name).read_bytes());path.chmod(0o444)
+        prefix=service_probe(python,base,home,'import sys;print(sys.prefix)',[])
+        require(prefix.startswith('/home/prime/') and '\n' not in prefix,'unexpected interpreter prefix')
+        out=service_probe(python,base,home,PROBE,[GW.parent,control,native,Path(prefix).resolve()])
+        require(out.splitlines()[-1:] == ['R05_IMPORT_OK: 11 exact candidate module origins'],
+                'candidate module origin evidence missing')
+        print('PRIME INTERPRETER',python,'prefix',prefix,flush=True)
+        print(out.splitlines()[-1],flush=True)
+    finally:
+        # Scratch home is PRIME-owned; shutil.rmtree uses fd-safe traversal on Linux.
+        shutil.rmtree(base)
+
+def main(expected,journal):
+    require(os.geteuid()==0,'root required')
+    prep=load('r05_prep','prepare_production_journal.py')
+    for p in (HERE,HERE/'qualify_runtime_boundary.py',HERE/'prepare_production_journal.py',
+              HERE/'inspect_maintenance.py',HERE/'rehearse_host_transaction.py',HERE/'deployment_transaction.py'):
+        prep.trusted_path(p)
+    inspection=load('r05_inspection','inspect_maintenance.py')
+    rehearsal=load('r05_rehearsal','rehearse_host_transaction.py')
+    journal=Path(journal)
+    inspection.main(expected,str(journal))
+    before=peer_gate(prep)
+    baseline=prep.service_snapshot()
+    pid=int(baseline[0]['MainPID']);ticks=inspection.start_time(pid)
+    python=interpreter(pid)
+    import_gate(rehearsal.tx,journal,python,pwd.getpwnam('prime'))
+    require(peer_gate(prep)==before,'peer fence changed')
+    require(prep.service_snapshot()==baseline and inspection.start_time(pid)==ticks,'service identity changed')
+    inspection.main(expected,str(journal))
+    print('PASS: effective peer filesystem fence and isolated candidate import qualification',flush=True)
+    print('NO INSTALL: same-UID operational writer exclusion still requires maintenance gate',flush=True)
+
+if __name__=='__main__':
+    if len(sys.argv)!=3:raise SystemExit('usage: qualify_runtime_boundary.py EXACT_COMMIT PROTECTED_JOURNAL')
+    try:main(sys.argv[1],sys.argv[2])
+    except Exception as exc:
+        print('BLOCKED:',str(exc) if isinstance(exc,RuntimeError) else type(exc).__name__,file=sys.stderr)
+        raise SystemExit(1)
