@@ -152,6 +152,9 @@ def rehearse(drain):
         drain.begin()
         require(drain.wait('draining',idle=True,owned=True,after=stamp),
                 'fresh idle native drain not confirmed')
+        drained,stamp=drain.status()
+        require(drained['state']=='draining' and drained['active_work_count']==0
+                and drained['telegram_connected'],'drain state changed before release')
         print('PASS: native draining state, zero aggregate work, Telegram connected',flush=True)
     finally:
         drain.clear()
