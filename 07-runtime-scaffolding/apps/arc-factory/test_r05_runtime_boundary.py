@@ -1,0 +1,90 @@
+"""Peer sandbox and isolated interpreter probe fixtures, no real systemd calls."""
+import importlib.util
+import os
+from pathlib import Path
+import tempfile
+import types
+import unittest
+from unittest.mock import Mock,patch
+
+SOURCE=Path(__file__).parent/'diagnostics'/'r05-exact-dispatcher-stage'/'qualify_runtime_boundary.py'
+spec=importlib.util.spec_from_file_location('r05_runtime_boundary',SOURCE)
+q=importlib.util.module_from_spec(spec);spec.loader.exec_module(q)
+
+class PeerTests(unittest.TestCase):
+    def setUp(self):
+        self.prep=Mock()
+        self.rows={}
+        for i,unit in enumerate(q.PEERS):
+            self.rows[unit]={'Id':unit,'ActiveState':'active','MainPID':str(i+1),
+                'ControlGroup':'/fixture/'+unit,'User':'violet' if i==0 else 'prime',
+                'ProtectHome':'yes','ProtectSystem':'strict','NoNewPrivileges':'yes',
+                'ReadWritePaths':'/var/lib/violet /var/lib/violet/founder-conversation' if i==0 else ''}
+        self.prep.show.side_effect=lambda cmd,unit,fields:self.rows[unit]
+    def gate(self):
+        with patch.object(q,'group_pids',side_effect=lambda group:{1} if group.endswith(q.PEERS[0]) else {2}), \
+             patch.object(q,'process_fence') as fence,patch('builtins.print'):
+            result=q.peer_gate(self.prep)
+        self.assertEqual(fence.call_count,2)
+        return result
+    def test_exact_peer_settings_and_process_sets(self):
+        self.assertEqual(len(self.gate()),2)
+    def test_missing_home_protection_refused(self):
+        self.rows[q.PEERS[1]]['ProtectHome']='no'
+        with self.assertRaises(RuntimeError):self.gate()
+    def test_unexpected_peer_write_exception_refused(self):
+        self.rows[q.PEERS[1]]['ReadWritePaths']='/home/prime'
+        with self.assertRaises(RuntimeError):self.gate()
+    def test_peer_main_pid_must_be_in_cgroup(self):
+        self.rows[q.PEERS[1]]['MainPID']='99'
+        with self.assertRaises(RuntimeError):self.gate()
+
+class EffectiveFenceTests(unittest.TestCase):
+    def setUp(self):
+        tmp=tempfile.TemporaryDirectory();self.addCleanup(tmp.cleanup)
+        self.proc=Path(tmp.name)/'proc';self.p=self.proc/'42'
+        (self.p/'fd').mkdir(parents=True)
+        (self.p/'root'/q.CTRL.relative_to('/')).mkdir(parents=True)
+        (self.p/'status').write_text('CapEff:\t0000000000000000\nNoNewPrivs:\t1\n')
+        self.patcher=patch.object(q,'Path',side_effect=lambda value:self.proc if value=='/proc' else Path(value))
+        self.patcher.start();self.addCleanup(self.patcher.stop)
+        self.flags=os.ST_RDONLY
+        p=patch.object(q.os,'statvfs',side_effect=lambda path:types.SimpleNamespace(f_flag=self.flags))
+        p.start();self.addCleanup(p.stop)
+    def test_hidden_gateway_readonly_control_passes(self):
+        q.process_fence(42)
+    def test_visible_gateway_refuses(self):
+        (self.p/'root'/q.GW.relative_to('/')).mkdir(parents=True)
+        with self.assertRaises(RuntimeError):q.process_fence(42)
+    def test_writable_control_refuses(self):
+        self.flags=0
+        with self.assertRaises(RuntimeError):q.process_fence(42)
+    def test_retained_source_descriptor_refuses(self):
+        (self.p/'fd'/'9').symlink_to(q.GW/'run_inbound.py')
+        with self.assertRaises(RuntimeError):q.process_fence(42)
+    def test_capability_or_privilege_drift_refuses(self):
+        for status in ('CapEff:\t1\nNoNewPrivs:\t1\n','CapEff:\t0\nNoNewPrivs:\t0\n'):
+            (self.p/'status').write_text(status)
+            with self.assertRaises(RuntimeError):q.process_fence(42)
+
+class ProbeTests(unittest.TestCase):
+    def test_candidate_probe_is_valid_python(self):
+        compile(q.PROBE,'candidate-probe','exec')
+    def test_service_probe_uses_nonroot_clean_env_network_and_write_boundary(self):
+        with patch.object(q.subprocess,'run',return_value=types.SimpleNamespace(
+            returncode=0,stdout='OK\n',stderr='')) as run:
+            self.assertEqual(q.service_probe('/fixture/python',Path('/fixture'),Path('/fixture/home'),'print("OK")',[]),'OK')
+        cmd=run.call_args.args[0]
+        for flag in ('--uid=prime','--property=PrivateNetwork=yes','--property=ProtectSystem=strict',
+                     '--property=ProtectHome=read-only','--property=ReadWritePaths=/fixture/home',
+                     '--property=NoNewPrivileges=yes','-i','-I','-B'):
+            self.assertIn(flag,cmd)
+    def test_nonzero_probe_never_passes_or_prints_raw_error(self):
+        with patch.object(q.subprocess,'run',return_value=types.SimpleNamespace(
+            returncode=1,stdout='R05_IMPORT_OK: 11 exact candidate module origins',stderr='secret-value')),\
+             patch('builtins.print') as output:
+            with self.assertRaises(RuntimeError):
+                q.service_probe('/fixture/python',Path('/fixture'),Path('/fixture/home'),'pass',[])
+            self.assertNotIn('secret-value',str(output.call_args_list))
+
+if __name__=='__main__':unittest.main()
