@@ -60,6 +60,8 @@ class ProductionHost:
         return self.drain.wait('draining',idle=True,owned=True,after=self.before)
 
     def stop_prime(self):
+        if self.drain.raw is None or self.drained() is not True:
+            raise RuntimeError('owned idle drain not confirmed at stop boundary')
         if not (self.drain.identity() is True and self.peers_unchanged() is True
                 and self.writer_gate('before_stop') is True and self.disabled() is True):
             raise RuntimeError('stop boundary moved')
