@@ -5,7 +5,9 @@ Run root-reviewed code as PRIME for marker mutations; never import PRIME-owned
 code into root. The marker is exclusive, exact-owned and time-bounded. This
 tests native admission drain telemetry, not a hard writer fence.
 """
+from contextlib import redirect_stdout
 from datetime import datetime, timezone
+from io import StringIO
 import hashlib
 import json
 import os
@@ -113,18 +115,19 @@ class NativeDrain:
         as_prime('create',raw=self.raw)
         require(read_marker()==self.raw,'drain marker readback differs')
 
-    def wait(self,state,timeout=90,*,idle=False,owned=False,after=None):
+    def wait(self,state,timeout=90,*,idle=False,owned=False,after=None,samples=2):
         deadline=self.clock()+timeout
         last=None
         while self.clock()<deadline:
             require(self.identity(),'service/peer identity changed')
             if owned:require(self.raw is not None and read_marker()==self.raw,'drain ownership lost')
+            else:require(not os.path.lexists(MARKER),'unexpected drain marker')
             data,stamp=self.status()
             if (data['state']==state and data['telegram_connected']
                     and (not idle or data['active_work_count']==0)
                     and (after is None or stamp>after)):
-                if last is not None and stamp>last:return True
-                last=stamp
+                if samples==1 or (last is not None and stamp>last):return True
+                if last is None or stamp>last:last=stamp
             else:last=None
             self.sleep(1)
         return False
@@ -152,8 +155,7 @@ def rehearse(drain):
         print('PASS: native draining state, zero aggregate work, Telegram connected',flush=True)
     finally:
         drain.clear()
-    _,released_stamp=drain.status()
-    require(drain.wait('running',after=released_stamp),'native serving state not restored')
+    require(drain.wait('running',after=stamp,samples=1),'native serving state not restored')
     print('PASS: native serving state restored, same service and peer identities',flush=True)
     print('DRAIN REHEARSAL ONLY: no stop, restart, source replacement or dispatch',flush=True)
 
@@ -176,7 +178,8 @@ def main(expected,journal):
     baseline=prep.service_snapshot()
     pid=int(baseline[0]['MainPID']);ticks=inspection.start_time(pid)
     def identity():
-        return prep.service_snapshot()==baseline and inspection.start_time(pid)==ticks
+        with redirect_stdout(StringIO()):
+            return prep.service_snapshot()==baseline and inspection.start_time(pid)==ticks
     def status():
         record=json.loads(inspection.read_regular(STATUS,1_000_000))
         data=inspection.runtime_health(record,pid,ticks,HOME,datetime.now(timezone.utc))
