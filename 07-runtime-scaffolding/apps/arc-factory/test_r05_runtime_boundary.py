@@ -87,4 +87,31 @@ class ProbeTests(unittest.TestCase):
                 q.service_probe('/fixture/python',Path('/fixture'),Path('/fixture/home'),'pass',[])
             self.assertNotIn('secret-value',str(output.call_args_list))
 
+class InterpreterSelectionTests(unittest.TestCase):
+    def test_virtualenv_alias_preferred_without_resolving_prefix(self):
+        virtual=Path('/home/prime/runtime/venv/bin/python')
+        argv=Path('/home/prime/tools/python')
+        with patch.object(Path,'is_file',return_value=True), \
+             patch.object(q.os.path,'samefile',return_value=True):
+            candidates=q.interpreter_candidates(argv,[str(argv)],
+                {'VIRTUAL_ENV':'/home/prime/runtime/venv','PATH':'/home/prime/runtime/venv/bin:/usr/bin'})
+        self.assertEqual(candidates[0],virtual)
+        self.assertEqual(candidates.count(virtual),1)
+        self.assertIn(argv,candidates)
+        self.assertNotIn(Path('/usr/bin/python'),candidates)
+
+    def test_unmatched_interpreter_never_selected(self):
+        with patch.object(Path,'is_file',return_value=True), \
+             patch.object(q.os.path,'samefile',return_value=False):
+            self.assertEqual(q.interpreter_candidates('/fixture/python',
+                ['/home/prime/python'],{'PATH':'/home/prime/bin'}),())
+
+    def test_path_candidates_are_bound_to_actual_executable(self):
+        with patch.object(Path,'is_file',return_value=True), \
+             patch.object(q.os.path,'samefile',side_effect=lambda a,b:a==Path('/home/prime/tools/bin/python')):
+            result=q.interpreter_candidates('/fixture/python',['/home/prime/other'],
+                {'PATH':'/home/prime/tools/bin:relative:/usr/bin'})
+        self.assertEqual(result,(Path('/home/prime/tools/bin/python'),))
+
+
 if __name__=='__main__':unittest.main()
