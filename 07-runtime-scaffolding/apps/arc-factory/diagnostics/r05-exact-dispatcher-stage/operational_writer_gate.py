@@ -35,6 +35,51 @@ def trusted_exe(exe):
         return stat.S_ISREG(path.stat().st_mode)
     except OSError:return False
 
+TRUSTED_EXE = '/usr/lib/systemd/systemd-executor'
+TRUSTED_MANAGER = '/usr/lib/systemd/systemd'
+EXPECTED_CGROUP = USER_ROOT + '/init.scope'
+
+
+def _process_identity(pid):
+    """Read exact unified cgroup, effective UID, parent and process role."""
+    if not isinstance(pid, int) or pid <= 0:
+        raise ValueError('invalid process identity')
+    proc = Path('/proc') / str(pid)
+    status = dict(line.split(':', 1) for line in
+                  (proc / 'status').read_text().splitlines() if ':' in line)
+    groups = [line.split(':', 2)[2] for line in
+              (proc / 'cgroup').read_text().splitlines() if line.startswith('0::')]
+    if len(groups) != 1 or len(status['Uid'].split()) != 4:
+        raise ValueError('ambiguous process identity')
+    return (os.readlink(proc / 'exe'), groups[0], int(status['Uid'].split()[1]),
+            int(status['PPid']), (proc / 'comm').read_text().strip())
+
+
+def qualify_systemd_executor(exe, pid):
+    """Recognize only PRIME's systemd PAM helper during cooperative maintenance."""
+    try:
+        if exe != TRUSTED_EXE or not trusted_exe(exe):
+            return False
+        child = _process_identity(pid)
+        child_exe, group, uid, parent_pid, role = child
+        if (child_exe != exe or group != EXPECTED_CGROUP or uid != UID
+                or role != '(sd-pam)' or parent_pid <= 0 or parent_pid == pid):
+            return False
+        parent = _process_identity(parent_pid)
+        parent_exe, parent_group, parent_uid, _, parent_role = parent
+        if (parent_exe != TRUSTED_MANAGER or parent_group != EXPECTED_CGROUP
+                or parent_uid != UID or parent_role != 'systemd'
+                or not trusted_exe(parent_exe)):
+            return False
+        manager = subprocess.check_output(
+            ['systemctl', 'show', 'user@1001.service', '-p', 'MainPID', '--value'],
+            text=True, timeout=20).strip()
+        return (int(manager) == parent_pid and _process_identity(pid) == child
+                and _process_identity(parent_pid) == parent)
+    except (OSError, ValueError, KeyError, IndexError, subprocess.SubprocessError):
+        return False
+
+
 def within(path,group):
     return bool(group) and (path==group or path.startswith(group+'/'))
 
@@ -46,8 +91,11 @@ def classify(row,gateway,peers,phase,trust=trusted_exe):
         return 'gateway'
     if within(group,USER_ROOT):
         names=group.split('/')
-        if any(unit in names and Path(exe).name in permitted
-               for unit,permitted in INFRA.items()) and trust(exe):
+        if exe == TRUSTED_EXE:
+            if group == EXPECTED_CGROUP and qualify_systemd_executor(exe,pid) and trust(exe):
+                return 'infrastructure'
+        elif any(unit in names and Path(exe).name in permitted
+                 for unit,permitted in INFRA.items()) and trust(exe):
             return 'infrastructure'
     raise RuntimeError('unreviewed potential source writer: PID '+str(pid)+' cgroup '+group)
 
@@ -105,4 +153,3 @@ def inventory(service,peer_snapshot,phase):
     require(relevant_processes()==before,'potential writer set changed during inspection')
     if phase!='stopped':require(counts.get('gateway',0)>0,'gateway process not observed')
     return counts
-
