@@ -169,7 +169,7 @@ def inspect(journal):
     return tuple((r['name'],_classify(r,p)) for r,p,_,_ in _load(journal))
 
 
-def apply(journal):
+def apply(journal, *, guard=None):
     """Apply only from all-old state. On interruption preserve journal for rollback.
 
     No resume/retry of partially applied installation. Caller must keep service
@@ -179,13 +179,14 @@ def apply(journal):
     if any(_classify(r,p)!='old' for r,p,_,_ in rows):
         raise ValueError('not all original; rollback before new application')
     for r,p,_,new in rows:
+        if guard is not None and guard() is not True:raise RuntimeError('replacement guard refused')
         if _classify(r,p)!='old':raise ValueError('target moved before replacement')
         _replace(p,new,r['new_meta'])
         if _classify(r,p)!='new':raise RuntimeError('replacement readback differs')
     return inspect(journal)
 
 
-def rollback(journal):
+def rollback(journal, *, guard=None):
     """Restore a known mixed/all-new state, preserving any unknown drift.
 
     Check every target first. Idempotent after success or process interruption.
@@ -197,6 +198,8 @@ def rollback(journal):
     for r,p,old,_ in reversed(rows):
         state=_classify(r,p)
         if state=='new':
+            if guard is not None and guard() is not True:raise RuntimeError('rollback guard refused')
+            if _classify(r,p)!='new':raise ValueError('target moved before rollback')
             _replace(p,old,r['old_meta'])
             if _classify(r,p)!='old':raise RuntimeError('rollback readback differs')
     return inspect(journal)
