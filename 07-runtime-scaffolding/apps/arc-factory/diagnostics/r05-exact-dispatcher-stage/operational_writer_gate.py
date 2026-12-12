@@ -1,0 +1,108 @@
+"""Operational writer inventory for R05 maintenance.
+
+This is a cooperative maintenance gate, not a sandbox against malicious PRIME
+or another root operator. Only known infrastructure and the qualified peer
+cgroup may remain while the gateway is stopped. Unknown processes or automatic
+user activators block installation; no process is killed or permission changed.
+"""
+import os
+from pathlib import Path
+import stat
+import subprocess
+
+UID=1001
+USER_ROOT='/user.slice/user-1001.slice/user@1001.service'
+INFRA={
+    'init.scope':{'systemd'},
+    'gpg-agent.service':{'gpg-agent'},
+    'dbus.service':{'dbus-daemon','dbus-broker','dbus-broker-launch'},
+}
+ALLOWED_UNITS={'hermes-gateway.service','gpg-agent.service','dbus.service'}
+ALLOWED_SOCKETS={'gpg-agent.socket','gpg-agent-extra.socket','gpg-agent-browser.socket',
+                 'gpg-agent-ssh.socket','dirmngr.socket','keyboxd.socket','dbus.socket',
+                 'systemd-ask-password.socket'}
+
+def require(ok,why):
+    if not ok:raise RuntimeError(why)
+
+def trusted_exe(exe):
+    path=Path(exe)
+    if not path.is_absolute() or not path.is_relative_to(Path('/usr')):return False
+    try:
+        for p in (path,*path.parents):
+            st=p.stat()
+            if st.st_uid!=0 or st.st_mode&0o022:return False
+        return stat.S_ISREG(path.stat().st_mode)
+    except OSError:return False
+
+def within(path,group):
+    return bool(group) and (path==group or path.startswith(group+'/'))
+
+def classify(row,gateway,peers,phase,trust=trusted_exe):
+    pid,group,exe=row
+    if any(within(group,p) for p in peers):return 'peer'
+    if within(group,gateway):
+        require(phase!='stopped','gateway process remains during stopped maintenance')
+        return 'gateway'
+    if within(group,USER_ROOT):
+        names=group.split('/')
+        if any(unit in names and Path(exe).name in permitted
+               for unit,permitted in INFRA.items()) and trust(exe):
+            return 'infrastructure'
+    raise RuntimeError('unreviewed potential source writer: PID '+str(pid)+' cgroup '+group)
+
+def relevant_processes():
+    result=[]
+    for proc in Path('/proc').iterdir():
+        if not proc.name.isdecimal():continue
+        try:
+            status=dict(line.split(':',1) for line in (proc/'status').read_text().splitlines() if ':' in line)
+            uids={int(x) for x in status['Uid'].split()}
+            gids={int(x) for x in status['Gid'].split()+status.get('Groups','').split()}
+            if UID not in uids and (UID not in gids or 0 in uids):continue
+            groups=[x.split(':',2)[2] for x in (proc/'cgroup').read_text().splitlines() if x.startswith('0::')]
+            require(len(groups)==1,'unqualified potential writer cgroup')
+            exe=os.readlink(proc/'exe')
+            ticks=int((proc/'stat').read_text().rsplit(')',1)[1].split()[19])
+            result.append((int(proc.name),groups[0],exe,ticks))
+        except (FileNotFoundError,ProcessLookupError):
+            if proc.exists():raise RuntimeError('potential writer changed during inspection')
+    return tuple(sorted(result))
+
+def active_units(command):
+    raw=subprocess.check_output(command+['list-units','--all','--plain','--no-legend','--no-pager',
+        '--type=service,socket,timer,path'],text=True,timeout=20)
+    units=[]
+    for line in raw.splitlines():
+        fields=line.split()
+        if len(fields)<4:continue
+        name,load,active,sub=fields[:4]
+        if active in ('inactive','failed'):continue
+        require(active=='active','user unit transition: '+name)
+        if name.endswith('.service'):
+            require(name in ALLOWED_UNITS,'unreviewed active user service: '+name)
+        elif name.endswith('.socket'):
+            require(name in ALLOWED_SOCKETS,'unreviewed user socket: '+name)
+        else:
+            raise RuntimeError('active user automatic trigger: '+name)
+        units.append(name)
+    return tuple(sorted(units))
+
+def inventory(service,peer_snapshot,phase):
+    require(phase in ('preflight','before_stop','stopped'),'invalid maintenance phase')
+    peers=tuple(row[2] for row in peer_snapshot)
+    units=active_units(service.command)
+    if phase=='stopped':
+        require(service.stopped(),'PRIME not cleanly stopped')
+        require('hermes-gateway.service' not in units,'gateway unit still active')
+    else:
+        require('hermes-gateway.service' in units,'gateway not active')
+    before=relevant_processes()
+    counts={}
+    for pid,group,exe,ticks in before:
+        kind=classify((pid,group,exe),service.group,peers,phase)
+        counts[kind]=counts.get(kind,0)+1
+    require(relevant_processes()==before,'potential writer set changed during inspection')
+    if phase!='stopped':require(counts.get('gateway',0)>0,'gateway process not observed')
+    return counts
+
