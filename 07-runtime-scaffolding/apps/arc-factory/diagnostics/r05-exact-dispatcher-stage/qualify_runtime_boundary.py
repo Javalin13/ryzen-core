@@ -23,6 +23,12 @@ HERE=Path(__file__).resolve().parent
 CTRL=Path('/opt/ryz3n-prime-control')
 GW=Path('/home/prime/.hermes/hermes-agent/gateway')
 PEERS=('hermes-violet-gateway.service','ryz3n-violet-bridge-prime.service')
+DEPENDENCIES={
+ 'master_alignment_guard.py':'3d37d4e19680c35517ec7c45fc8d116b7a709915',
+ 'worklist_context.py':'2d481e20ff03da8325017fc02dc659cb6f913b33',
+ 'mission_context_integration.py':'fe11226d7baadefa3a338708e27c2649f4f2d027',
+ 'mission_context.py':'fedc1c51586e58fb8972bc6047b03e1bb1758868',
+}
 FIELDS=('Id','ActiveState','MainPID','ControlGroup','User','ProtectHome','ProtectSystem',
         'NoNewPrivileges','ReadWritePaths')
 PROBE=r'''
@@ -139,8 +145,11 @@ def service_probe(python,base,home,code,args):
     r=subprocess.run(cmd,capture_output=True,text=True,timeout=150)
     if r.returncode!=0:
         # Never disclose arbitrary module error text (may contain configuration).
+        import re
         detail=[line for line in r.stderr.splitlines() if line.startswith(('ModuleNotFoundError:','ImportError:','AssertionError:'))]
-        print('IMPORT PROBE REFUSAL',detail[-1].split(':',1)[0] if detail else 'nonzero exit',flush=True)
+        missing=re.search(r"No module named '([A-Za-z0-9_.]+)'",detail[-1]) if detail else None
+        print('IMPORT PROBE REFUSAL',detail[-1].split(':',1)[0] if detail else 'nonzero exit',
+              missing.group(1) if missing else '',flush=True)
         raise RuntimeError('isolated interpreter/import probe failed')
     return r.stdout.strip()
 
@@ -155,9 +164,16 @@ def import_gate(tx,journal,python,prime):
             group,name=row['name'].split('/')
             path=(control if group=='control' else native)/name
             path.write_bytes(new);path.chmod(0o444)
-        for name in ('master_alignment_guard.py','worklist_context.py','mission_context_integration.py','mission_context.py'):
+        for name,want in DEPENDENCIES.items():
             path=control/name
-            path.write_bytes((CTRL/name).read_bytes());path.chmod(0o444)
+            source=CTRL/name
+            info=source.lstat()
+            require(stat.S_ISREG(info.st_mode) and info.st_uid==0 and not info.st_mode&0o022,
+                    'untrusted installed dependency: '+name)
+            raw=source.read_bytes()
+            actual=hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()
+            require(actual==want,'installed dependency differs: '+name)
+            path.write_bytes(raw);path.chmod(0o444)
         prefix=service_probe(python,base,home,'import sys;print(sys.prefix)',[])
         require(prefix.startswith('/home/prime/') and '\n' not in prefix,'unexpected interpreter prefix')
         out=service_probe(python,base,home,PROBE,[GW.parent,control,native,Path(prefix).resolve()])
