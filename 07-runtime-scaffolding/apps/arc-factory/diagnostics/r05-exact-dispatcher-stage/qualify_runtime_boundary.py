@@ -136,6 +136,45 @@ def interpreter_candidates(exe,argv,env):
     return tuple(result)
 
 
+def committed_dependency(root, home, exe, maps, handles):
+    """Read PM's committed generation without executing PM or altering its state.
+
+    Do not use an arbitrary cached venv. Require the exact committed install
+    record, a matching Python binary, and live mapped-library or lease evidence.
+    """
+    import re
+    key=hashlib.sha256(str(root.resolve()).encode()).hexdigest()[:16]
+    install=home/'installs'/key
+    facts=install/'facts.json'
+    if not facts.is_file():return None
+    raw=facts.read_bytes()
+    require(len(raw)<=4_000_000,'oversized PM dependency record')
+    value=json.loads(raw.decode('utf-8-sig')).get('packages',{}).get('venv',{}).get('environment')
+    if value is None:return None
+    require(isinstance(value,str) and Path(value).is_absolute(),'invalid PM environment record')
+    venv=Path(value).resolve()
+    generations=(install/'environments').resolve()
+    require(venv.is_relative_to(generations) and generations.is_relative_to(home.resolve()),
+            'committed PM environment outside PRIME install')
+    cfg=venv/'pyvenv.cfg'
+    require(cfg.is_file(),'committed PM environment missing')
+    version=re.search(r'(?m)^\s*(?:version|version_info)\s*=\s*(\d+)\.(\d+)',cfg.read_text())
+    require(version is not None,'committed Python version unknown')
+    site_root=venv/('lib/python'+'.'.join(version.groups()))/'site-packages'
+    require(site_root.is_dir() and (site_root/'ruamel'/'yaml').is_dir(),
+            'committed dependency tree does not contain ruamel.yaml')
+    gen=venv.parent
+    lease=install/'leases'/'environments'/gen.name
+    mapped=any(line.split(maxsplit=5)[-1].startswith(str(venv)+'/') for line in maps.splitlines() if len(line.split(maxsplit=5))==6)
+    leased=any(item.startswith(str(lease)+'/') or item.startswith(str(gen/'.leases')+'/') for item in handles)
+    require(mapped or leased,'committed generation not evidenced in live process')
+    python=venv/'bin/python'
+    require(python.is_file(),'committed generation interpreter missing')
+    require(os.path.samefile(python,exe) or hashlib.sha256(python.read_bytes()).digest()==hashlib.sha256(exe.read_bytes()).digest(),
+            'committed interpreter binary differs from running PRIME')
+    return python,site_root,hashlib.sha256(raw).hexdigest()
+
+
 def interpreter(pid):
     proc=Path('/proc')/str(pid)
     exe=Path(os.readlink(proc/'exe'))
@@ -160,6 +199,23 @@ def interpreter(pid):
                     (Path('/home/prime'),Path('/usr/lib'),Path('/usr/local/lib'),Path('/opt'))),
                 'unqualified dependency root')
         if resolved not in roots:roots.append(resolved)
+    # PM activation changes sys.path after exec; /proc/environ need not reflect that.
+    pm_source=GW.parent/'pm/environments.py'
+    if pm_source.is_file():
+        raw=pm_source.read_bytes()
+        require(hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()==
+                '7e2de7b2f20aa2f6da9e0385e7ede03d4ce924fe','installed PM environment contract differs')
+        handles=[]
+        for fd in (proc/'fd').iterdir():
+            try:handles.append(os.readlink(fd))
+            except FileNotFoundError:continue
+        committed=committed_dependency(GW.parent,Path('/home/prime/.hermes'),exe,
+                                       (proc/'maps').read_text(),handles)
+        if committed is not None:
+            python,site_root,facts_sha=committed
+            candidates=(python,)+tuple(c for c in candidates if c!=python)
+            roots=[site_root,*[r for r in roots if r!=site_root]]
+            print('PM COMMITTED GENERATION',site_root,'facts SHA256',facts_sha,flush=True)
     print('INTERPRETER CANDIDATES',len(candidates),'explicit dependency roots',len(roots),
           'custom userbase',bool(env.get('PYTHONUSERBASE')),'custom pythonhome',bool(env.get('PYTHONHOME')),flush=True)
     return candidates,tuple(roots)
@@ -174,7 +230,7 @@ def service_probe(python,base,home,code,args):
          '--property=PrivateTmp=yes','--property=RuntimeMaxSec=120',
          '--property=ReadWritePaths='+str(home),'--working-directory='+str(home),
          '/usr/bin/env','-i','HOME='+str(home),'HERMES_HOME='+str(home),
-         'PATH=/usr/bin:/bin','LANG=C.UTF-8',str(python),'-I','-B','-c',code,*map(str,args)]
+         'PATH=/usr/bin:/bin','LANG=C.UTF-8','HERMES_INSTALL_STATE_DIR='+str(home/'pm-state'),str(python),'-I','-B','-c',code,*map(str,args)]
     r=subprocess.run(cmd,capture_output=True,text=True,timeout=150)
     if r.returncode!=0:
         # Never disclose arbitrary module error text (may contain configuration).
@@ -216,6 +272,10 @@ def import_gate(tx,journal,selection,prime):
 import importlib, pathlib, sys
 root=pathlib.Path(sys.argv[1])
 sys.path[:0]=[str(root),*sys.argv[2:]]
+from importlib.util import find_spec
+spec=find_spec('ruamel.yaml')
+assert spec is not None and spec.origin is not None, 'ruamel.yaml unavailable'
+print('R05_RUAMEL_ORIGIN',spec.origin)
 for name in ('gateway.run_inbound','gateway.session_authority',
              'gateway.session_automation','gateway.run_goals'):
     module=importlib.import_module(name)
