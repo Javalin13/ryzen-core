@@ -131,6 +131,19 @@ class TransactionTests(unittest.TestCase):
         with self.assertRaises(ValueError):tx.apply(self.journal)
         self.assertEqual(self.a.read_bytes(),self.original)
 
+    def test_guard_refusal_between_replacements_preserves_recoverable_state(self):
+        self.prepare()
+        checks=iter((True,False))
+        with self.assertRaises(RuntimeError):tx.apply(self.journal,guard=lambda:next(checks))
+        self.assertEqual(tx.inspect(self.journal),(('a','new'),('b','old')))
+        self.assertEqual(tx.rollback(self.journal,guard=lambda:True),(('a','old'),('b','old')))
+
+    def test_guard_refusal_during_rollback_preserves_candidate(self):
+        self.prepare()
+        tx.apply(self.journal)
+        with self.assertRaises(RuntimeError):tx.rollback(self.journal,guard=lambda:False)
+        self.assertEqual(tx.inspect(self.journal),(('a','new'),('b','new')))
+
     def test_noop_replacement_refused(self):
         (self.candidates/'a.py').write_bytes(self.original)
         self.entries[0]=tx.Replacement('a',self.a,self.candidates/'a.py',
