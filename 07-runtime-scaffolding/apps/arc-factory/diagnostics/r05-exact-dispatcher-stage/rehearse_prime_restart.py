@@ -8,6 +8,7 @@ is intentionally interrupted for this rehearsal; ordinary auto-wake stays off.
 from contextlib import redirect_stdout
 from datetime import datetime, timezone
 import fcntl
+import hashlib
 import importlib.util
 from io import StringIO
 import json
@@ -104,6 +105,17 @@ class PrimeService:
         stamp=datetime.fromisoformat(record['updated_at'].replace('Z','+00:00'))
         return data,stamp
 
+    def await_native_status(self,pid,ticks,timeout=120):
+        deadline=time.monotonic()+timeout
+        while time.monotonic()<deadline:
+            require(self.identity(pid,ticks),'new service or peer identity changed')
+            try:
+                self.status(pid,ticks)
+                return
+            except (OSError,ValueError,KeyError,RuntimeError):
+                time.sleep(1)
+        raise RuntimeError('fresh native startup status unavailable')
+
     def await_new_identity(self,timeout=120):
         deadline=time.monotonic()+timeout
         while time.monotonic()<deadline:
@@ -131,6 +143,7 @@ def restart_original(service,drain,record,assert_original,make_new_drain):
     record('begin')
     try:
         drain.begin()
+        record('drain_owned',hashlib.sha256(drain.raw).hexdigest())
         require(drain.wait('draining',idle=True,owned=True,after=stamp),'drain not confirmed')
         assert_original()
         require(drain.identity(),'PRIME or peer identity changed')
@@ -141,6 +154,7 @@ def restart_original(service,drain,record,assert_original,make_new_drain):
         record('start_requested')
         service.start()
         pid,ticks=service.await_new_identity()
+        service.await_native_status(pid,ticks)
         new=make_new_drain(pid,ticks)
         new.raw=drain.raw
         require(new.wait('draining',idle=True,owned=True,after=stamp),'new process drained health unconfirmed')
@@ -186,6 +200,10 @@ def main(expected,journal):
     lock=os.open(journal.parent/'maintenance.lock',os.O_CREAT|os.O_RDWR|os.O_NOFOLLOW,0o600)
     try:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        for previous in journal.parent.glob('restart-rehearsal-*.jsonl'):
+            lines=previous.read_text().splitlines()
+            require(bool(lines) and json.loads(lines[-1])['state']=='original_restarted_healthy',
+                    'previous restart rehearsal needs operator reconciliation')
         baseline=prep.service_snapshot()
         service=PrimeService(prep,baseline,inspection)
         prime=prep.pwd.getpwnam('prime')
@@ -203,7 +221,10 @@ def main(expected,journal):
         def interrupted(*args):raise KeyboardInterrupt()
         signal.signal(signal.SIGINT,interrupted);signal.signal(signal.SIGTERM,interrupted)
         restart_original(service,drain,record,assert_original,new_drain)
-        inspection.main(expected,str(journal))
+        try:inspection.main(expected,str(journal))
+        except Exception:
+            record('postflight_review_required')
+            raise
         print('RESTART REHEARSAL ONLY: originals unchanged; no policy, DB, installation or dispatch',flush=True)
     finally:
         os.close(lock)
