@@ -62,4 +62,56 @@ class ServicePreparationTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):prep.main('a'*40,'/fixture')
 
 
+class MetadataTests(unittest.TestCase):
+    def setUp(self):
+        self.prime=types.SimpleNamespace(pw_name='prime',pw_uid=1001,pw_gid=1001)
+        self.group=types.SimpleNamespace(gr_name='prime',gr_gid=1001,gr_mem=[])
+        self.meta={'uid':1001,'gid':1001,'mode':0o664}
+
+    def test_exact_observed_gateway_mode_allowed_for_preparation(self):
+        prep.validate_metadata('gateway','run_inbound.py',self.meta,self.prime)
+
+    def test_gateway_other_write_or_wrong_identity_refused(self):
+        for changed in ({'mode':0o666},{'gid':997},{'uid':0},{'mode':0o775},{'mode':0o644}):
+            with self.subTest(changed=changed), self.assertRaises(RuntimeError):
+                prep.validate_metadata('gateway','run_inbound.py',self.meta|changed,self.prime)
+
+    def test_control_guard_not_weakened(self):
+        prep.validate_metadata('control','dispatch_freshness.py',{'uid':0,'gid':0,'mode':0o644},self.prime)
+        for meta in (self.meta,{'uid':0,'gid':1001,'mode':0o664}):
+            with self.assertRaises(RuntimeError):
+                prep.validate_metadata('control','dispatch_freshness.py',meta,self.prime)
+
+    def test_private_primary_group_accepted(self):
+        with patch.object(prep.grp,'getgrgid',return_value=self.group), \
+             patch.object(prep.grp,'getgrall',return_value=[self.group]), \
+             patch.object(prep.pwd,'getpwall',return_value=[self.prime]):
+            prep.prime_private_group(self.prime)
+
+    def test_extra_primary_group_account_refused(self):
+        extra=types.SimpleNamespace(pw_name='other',pw_gid=1001)
+        with patch.object(prep.grp,'getgrgid',return_value=self.group), \
+             patch.object(prep.grp,'getgrall',return_value=[self.group]), \
+             patch.object(prep.pwd,'getpwall',return_value=[self.prime,extra]), \
+             self.assertRaises(RuntimeError):
+            prep.prime_private_group(self.prime)
+
+    def test_extra_supplementary_group_member_refused(self):
+        alias=types.SimpleNamespace(gr_name='alias',gr_gid=1001,gr_mem=['other'])
+        with patch.object(prep.grp,'getgrgid',return_value=self.group), \
+             patch.object(prep.grp,'getgrall',return_value=[self.group,alias]), \
+             patch.object(prep.pwd,'getpwall',return_value=[self.prime]), \
+             self.assertRaises(RuntimeError):
+            prep.prime_private_group(self.prime)
+
+    def test_observed_gateway_directory_and_unsafe_drift(self):
+        gw=types.SimpleNamespace(resolve=lambda:gw,lstat=lambda:types.SimpleNamespace(
+            st_mode=0o40775,st_uid=1001,st_gid=1001,st_dev=1,st_ino=2))
+        with patch.object(prep.os,'listxattr',return_value=[]):
+            self.assertEqual(prep.gateway_directory(gw,self.prime),(1,2,1001,1001,0o775))
+            gw.lstat=lambda:types.SimpleNamespace(st_mode=0o40777,st_uid=1001,st_gid=1001,st_dev=1,st_ino=2)
+            with self.assertRaises(RuntimeError):
+                prep.gateway_directory(gw,self.prime)
+
+
 if __name__=='__main__':unittest.main()
