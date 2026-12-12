@@ -154,7 +154,8 @@ def service_probe(python,base,home,code,args):
     return r.stdout.strip()
 
 def import_gate(tx,journal,python,prime):
-    base=Path(tempfile.mkdtemp(prefix='ryz3n-r05-import-',dir='/var/tmp'))
+    # PrivateTmp hides host /tmp and /var/tmp inside the transient unit.
+    base=Path(tempfile.mkdtemp(prefix='ryz3n-r05-import-',dir='/run'))
     base.chmod(0o755)
     home=base/'home';home.mkdir(mode=0o700);os.chown(home,prime.pw_uid,prime.pw_gid)
     control=base/'control';control.mkdir(mode=0o755)
