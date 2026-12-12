@@ -1,10 +1,12 @@
 # CURRENT — RYZ3N operational bridge
 Scope: existing nonprivileged operational authority
 
-## R01/R05 — HOLD; exact installed-host review passed, activation not authorized
+## R01/R05 — HOLD; installed-host review and reversible scratch rehearsal passed, activation not authorized
 Founder-operated read-only review of draft PR #18 exact head 5d8179b15ed6a140b3c5b9cad3f377a745ce8c08 returned PASS on 2026-12-11. Actual installed dispatcher/control/native source hashes matched. All eleven candidate files assembled/compiled in private scratch; dispatcher 6/6 tests in 1.088s, existing parser checks and 13 receipt fixtures passed. Independent GitHub CI 116/116 at the same head (run 48859570889, merge 4c4c999); native/remote boundaries mocked in CI. No installation, runtime import, restart, policy/database creation, or mission execution. This is installed-source compatibility evidence, not live automatic behavior.
 
-Next: review reversible installation, actual native tool/cost authorization and single-flight recovery before activating a bounded canary. Require exact policy/route/epoch binding and actual native admission/receipt evidence; qualify two consecutive real automatic cycles and independent LUX synchronization. Hourly LUX polling is not a native push receiver or acknowledgement. Preserve reviewed scratch and existing runtime. No new Consume, automatic wake, production modifications or replay under this HOLD. Ordinary previously authorized work remains unaffected.
+Founder-operated VPS rehearsal on 2026-12-12 at review head 01f126560743e9407876544ffda9dfb74dabd9fb: all eleven exact candidate/input gates matched; eleven scratch replacements/readbacks passed; exact originals restored, proposed new files absent, repeat rollback safe. Live originals unchanged. Independent CI 129/129 (run 48971314892). This qualifies scratch rollback only, not a production maintenance transaction.
+
+Next: bind the actual PRIME service maintenance boundary and review a reversible production installer, actual native tool/cost authorization and single-flight recovery before activating a bounded canary. Require exact policy/route/epoch binding and actual native admission/receipt evidence; qualify two consecutive real automatic cycles and independent LUX synchronization. Hourly LUX polling is not a native push receiver or acknowledgement. Preserve reviewed scratch and existing runtime. No new Consume, automatic wake, production modifications or replay under this HOLD. Ordinary previously authorized work remains unaffected.
 
 # HISTORY — superseded and pending historical directives
 Prior rejection HOLD 69d7f91b304f91adf115a0f7b8d8b82060b1982e:TO_PRIME.md; documentation-only branch 9d24e81 remains rejected.
