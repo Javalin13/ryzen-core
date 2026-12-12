@@ -114,4 +114,45 @@ class InterpreterSelectionTests(unittest.TestCase):
         self.assertEqual(result,(Path('/home/prime/tools/bin/python'),))
 
 
+class CommittedDependencyTests(unittest.TestCase):
+    def setUp(self):
+        import hashlib,json
+        tmp=tempfile.TemporaryDirectory();self.addCleanup(tmp.cleanup)
+        self.home=Path(tmp.name).resolve()
+        self.root=self.home/'hermes-agent';self.root.mkdir()
+        key=hashlib.sha256(str(self.root).encode()).hexdigest()[:16]
+        self.install=self.home/'installs'/key
+        self.venv=self.install/'environments'/'generation-1'/'venv'
+        self.site=self.venv/'lib/python3.14/site-packages'
+        (self.site/'ruamel/yaml').mkdir(parents=True)
+        (self.venv/'pyvenv.cfg').write_text('version = 3.14.9\n')
+        self.python=self.venv/'bin/python';self.python.parent.mkdir()
+        self.exe=self.home/'python';self.exe.write_bytes(b'fixture executable')
+        self.python.symlink_to(self.exe)
+        self.facts=self.install/'facts.json'
+        self.facts.write_text(json.dumps({'packages':{'venv':{'environment':str(self.venv)}}}))
+        self.maps='1000-2000 r-xp 00000000 00:01 123 '+str(self.site/'native.so')
+        self.lease=str(self.install/'leases/environments/generation-1/lease')
+    def resolve(self,maps='',handles=()):
+        return q.committed_dependency(self.root,self.home,self.exe,maps,handles)
+    def test_committed_tree_with_live_mapping(self):
+        result=self.resolve(self.maps)
+        self.assertEqual(result[:2],(self.python,self.site))
+        self.assertEqual(len(result[2]),64)
+    def test_committed_tree_with_live_lease(self):
+        self.assertEqual(self.resolve(handles=[self.lease])[:2],(self.python,self.site))
+    def test_no_live_evidence_refuses(self):
+        with self.assertRaises(RuntimeError):self.resolve()
+    def test_unrelated_dependency_record_refuses(self):
+        import json
+        self.facts.write_text(json.dumps({'packages':{'venv':{'environment':str(self.home/'other')}}}))
+        with self.assertRaises(RuntimeError):self.resolve(self.maps)
+    def test_foreign_python_binary_refuses(self):
+        self.python.unlink();self.python.write_bytes(b'different')
+        with self.assertRaises(RuntimeError):self.resolve(self.maps)
+    def test_missing_committed_record_does_not_guess(self):
+        self.facts.unlink()
+        self.assertIsNone(self.resolve(self.maps))
+
+
 if __name__=='__main__':unittest.main()
