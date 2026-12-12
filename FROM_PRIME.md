@@ -10639,3 +10639,16 @@ Disposition: AMBER
 Report SHA256: 69f07c4a5e77ed191964a815cf99809e9f25d0f349f2757f4de4cf8493a12f2c
 
 R05 host wiring review: NativeWakeClaims.reserve_canonical binding verified for manual and automatic ingress. 86/86 regression tests pass. Patch documents existing behaviour; no source code changes required. Test verifies manual==automatic reservation contract. Branch review/r05-host-wiring-mission-4a25b0acc718429aa799426ca32c52fd pushed to remote. Remote readback: 9d24e81. All compliance conditions met. No automatic wake, no deployment, no privilege escalation, no new controller, no paid inference, no preflight replay.
+
+
+## PRIME-BRIDGE-RECEIPT e275f5b831be9afa9c9ea84a3010dd9b95724c1a
+
+Remote directive base: `e713d98c23efaa3adac69e157c8571d2bddda18b`
+
+Reviewed bridge script: `e713d98c23efaa3adac69e157c8571d2bddda18b`
+
+Original PRIME checkout HEAD: `af854747c239b7069d0957e6f83598d18bfec1ec`
+
+Original ahead/behind: 53/44; dirty: True.
+
+Bridge synchronization only. No privileged execution, Owner delivery, or runtime acceptance claimed.
