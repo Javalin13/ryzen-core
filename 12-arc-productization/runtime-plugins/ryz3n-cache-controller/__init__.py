@@ -1,6 +1,6 @@
-"""RYZ3N Cache Controller v0.1.7 — shadow telemetry only.
+"""RYZ3N Cache Controller v0.1.8 — shadow telemetry only.
 
-E1.22 contract:
+E1.22 contract (R05 additive measurement correction):
 - NEVER mutates an LLM request.
 - NEVER short-circuits provider execution.
 - NEVER persists prompt/response content, credentials, chat/user ids, or private memory.
@@ -38,17 +38,19 @@ def _now() -> str:
 
 
 def _arc_id() -> str:
+    """Never attribute an unrecognized profile to PRIME by default."""
     explicit = (os.environ.get("RYZ3N_ARC_ID") or "").strip()
     if explicit:
         return explicit
-    low = os.environ.get("HERMES_HOME", "").lower().replace("\\", "/")
-    if "/profiles/cargo" in low:
-        return "cargo"
-    if "/profiles/narc" in low:
-        return "narc"
-    if "/profiles/vonda" in low:
-        return "vonda"
-    return "prime"
+    home = Path(os.environ.get("HERMES_HOME") or (Path.home() / ".hermes"))
+    prime_home = Path("/home/prime/.hermes")
+    if home == prime_home:
+        return "prime"
+    for known in ("cargo", "narc", "vonda"):
+        if home == prime_home / "profiles" / known:
+            return known
+    # Other ARC installations must provide a trusted explicit ARC identity.
+    return "unknown"
 
 
 def _telemetry_path() -> Path:
@@ -79,8 +81,10 @@ def _serialized_chars(value: Any) -> int:
 
 def _ratio(numerator: int | float | None, denominator: int | float | None) -> float | None:
     try:
-        n = float(numerator or 0)
-        d = float(denominator or 0)
+        if numerator is None or denominator is None:
+            return None
+        n = float(numerator)
+        d = float(denominator)
         if d <= 0:
             return None
         return round(n / d, 6)
@@ -333,21 +337,36 @@ def _builder_tier_measurements(kwargs: Mapping[str, Any]) -> dict[str, Any]:
         "builder_volatile_share": _ratio(volatile, total),
     }
 
-def _get(obj: Any, *names: str, default: int = 0) -> int:
+def _get(obj: Any, *names: str) -> int | None:
+    """Return a reported non-negative integral count, not an invented zero."""
     for name in names:
         try:
-            value = obj[name] if isinstance(obj, Mapping) and name in obj else getattr(obj, name)
-            if value is not None:
-                return int(value)
+            value = obj.get(name) if isinstance(obj, Mapping) else getattr(obj, name)
+            if isinstance(value, bool) or value is None:
+                continue
+            if isinstance(value, int):
+                count = value
+            elif isinstance(value, str) and value.isascii() and value.isdecimal():
+                count = int(value)
+            else:
+                continue
+            if count >= 0:
+                return count
         except Exception:
             continue
-    return default
+    return None
 
 
 def _usage(kwargs: Mapping[str, Any]) -> dict[str, Any]:
-    usage = kwargs.get("canonical_usage") or kwargs.get("usage") or kwargs.get("response_usage")
-    if usage is None:
-        return {}
+    # Preserve the source precedence, including an explicitly empty canonical
+    # record. Do not mix incompatible provider and normalized token semantics.
+    usage = None
+    source = None
+    for name in ("canonical_usage", "usage", "response_usage"):
+        if kwargs.get(name) is not None:
+            usage = kwargs[name]
+            source = name
+            break
 
     input_tokens = _get(usage, "input_tokens", "prompt_tokens")
     output_tokens = _get(usage, "output_tokens", "completion_tokens")
@@ -359,13 +378,32 @@ def _usage(kwargs: Mapping[str, Any]) -> dict[str, Any]:
     except Exception:
         details = None
     if details is not None:
-        if not cache_read:
+        if cache_read is None:
             cache_read = _get(details, "cached_tokens")
-        if not cache_write:
+        if cache_write is None:
             cache_write = _get(details, "cache_write_tokens", "cache_creation_input_tokens")
 
-    total_tokens = _get(usage, "total_tokens") or (input_tokens + output_tokens)
-    uncached = max(0, input_tokens - cache_read)
+    total_tokens = _get(usage, "total_tokens")
+    if total_tokens is not None:
+        total_source = "reported"
+    elif input_tokens is not None and output_tokens is not None:
+        total_tokens = input_tokens + output_tokens
+        total_source = "derived_input_plus_output"
+    else:
+        total_source = "unavailable"
+
+    uncached = (
+        input_tokens - cache_read
+        if input_tokens is not None and cache_read is not None
+        and input_tokens >= cache_read
+        else None
+    )
+    components = (input_tokens, output_tokens, cache_read, cache_write)
+    status = (
+        "complete" if all(v is not None for v in components)
+        else "partial" if any(v is not None for v in (*components, total_tokens))
+        else "unavailable"
+    )
 
     return {
         "input_tokens": input_tokens,
@@ -376,6 +414,9 @@ def _usage(kwargs: Mapping[str, Any]) -> dict[str, Any]:
         "provider_cache_write_ratio": _ratio(cache_write, input_tokens),
         "output_tokens": output_tokens,
         "total_tokens": total_tokens,
+        "usage_measurement_status": status,
+        "usage_measurement_source": source,
+        "usage_total_source": total_source,
     }
 
 
