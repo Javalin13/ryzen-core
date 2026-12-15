@@ -156,7 +156,7 @@ for F in __init__.py plugin.yaml; do
   install -o prime -g "$G" -m 0600 "$D/plugin/$F" "$S/home/.hermes/plugins/$NAME/$F"
 done
 # Read-only bind of the real PRIME home in a private mount namespace; no network.
-# The CLI works on the disposable config, never on the live one.
+# The native enable handler works on the disposable config; the live home is read-only.
 cd "$S"
 timeout 120s unshare --mount --net --propagation private -- bash -c '
 set -eu
@@ -165,13 +165,22 @@ mount -o remount,bind,ro /home/prime
 exec runuser -u prime -- env -i HOME="$1/home" HERMES_HOME="$1/home/.hermes" TMPDIR="$1" PATH=/usr/bin:/bin "$2" -I -B - "$3" "$4"
 ' _ "$S" "$PY" "$R" "$PKG" >"$A/native-enable.log" 2>&1 <<'PYCODE'
 import sys
-from importlib.metadata import entry_points
+import inspect
+from pathlib import Path
 sys.path[:0] = [sys.argv[1], sys.argv[2]]
-eps = list(entry_points(group="console_scripts", name="hermes"))
-if len(eps)!=1 or eps[0].module.split(".")[0]!="hermes_cli":
-    raise SystemExit("BLOCKED: native Hermes console entrypoint not uniquely identified")
-sys.argv=["hermes","plugins","enable","ryz3n-cache-controller","--no-allow-tool-override"]
-raise SystemExit(eps[0].load()())
+from hermes_cli.plugins_cmd import cmd_enable
+
+# The installed CLI dispatch table delegates enable to exactly this handler.
+# Use its native function, not the top-level managed-runtime bootstrap.
+expected = Path(sys.argv[1]) / "hermes_cli/plugins_cmd.py"
+actual = Path(inspect.getsourcefile(cmd_enable) or "")
+if actual.resolve() != expected.resolve():
+    raise SystemExit("BLOCKED: native enable handler source mismatch")
+inspect.signature(cmd_enable).bind("ryz3n-cache-controller", allow_tool_override=False)
+result = cmd_enable("ryz3n-cache-controller", allow_tool_override=False)
+if result is not None and (isinstance(result, bool) or not isinstance(result, int) or result != 0):
+    raise SystemExit("BLOCKED: unexpected native enable result")
+
 PYCODE
 echo "NATIVE ENABLE COMMAND: PASS"
 
@@ -225,6 +234,13 @@ PYCODE
 runuser -u prime -- cat "$S/home/.hermes/config.yaml" > "$A/config.yaml.after"
 cmp -s "$H/config.yaml" "$D/config.yaml.before" || { echo "BLOCKED: live config drift"; exit 1; }
 (cd "$A"; sha256sum config.yaml.after > SHA256SUMS; sha256sum -c SHA256SUMS)
+
+if [ "${1:-}" = "--prepare-only" ]; then
+  echo "NATIVE ENABLE PREPARATION: PASS"
+  echo "PRODUCTION UNCHANGED"
+  exit 0
+fi
+test "$#" -eq 0 || { echo "BLOCKED: unknown argument"; exit 1; }
 
 echo "=== PRIME-ONLY CONTROLLED STOP / INSTALL / START ==="
 guard_policy
