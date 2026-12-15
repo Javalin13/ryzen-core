@@ -1,0 +1,224 @@
+"""Host-owned AutoBridge producer; candidate for the existing Hermes watcher.
+
+No new scheduler, simulated Founder event, or fallback delivery. A root-reviewed
+one-directive policy is required; this module never creates or arms it.
+"""
+import asyncio
+import json
+import logging
+import os
+from pathlib import Path
+import re
+import stat
+import time
+from dataclasses import dataclass
+
+from autobridge_manual_host import CONTROL, _root_file, open_claims
+from autobridge_native_ingress import observe_master_wake
+from autobridge_wake import ConsumeWake
+from autobridge_hermes_route import HermesRouteBinding, StagedWake
+
+POLICY = CONTROL / 'autowake-canary.json'
+LAUNCH_HOME = Path('/home/prime/.hermes')
+INTERVAL = 60.0
+logger = logging.getLogger(__name__)
+
+
+@dataclass(frozen=True)
+class CanaryPolicy:
+    blob: str
+    route: str
+    session: str
+    runtime_epoch: str
+    stop_epoch: int
+    native_epoch: int
+
+
+def read_policy():
+    """Missing file is disabled. Invalid or insecure file is a refusal."""
+    parent = POLICY.parent.lstat()
+    if not stat.S_ISDIR(parent.st_mode) or parent.st_uid != 0 or parent.st_mode & 0o022:
+        raise PermissionError('untrusted control directory')
+    try:
+        fd = os.open(POLICY, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    except FileNotFoundError:
+        return None
+    with os.fdopen(fd, 'rb') as stream:
+        st = os.fstat(stream.fileno())
+        if not stat.S_ISREG(st.st_mode) or st.st_uid != 0 or st.st_mode & 0o022:
+            raise PermissionError('untrusted automatic policy')
+        raw = stream.read(4097)
+    if len(raw) > 4096:
+        raise ValueError('oversized automatic policy')
+    def unique(pairs):
+        data = {}
+        for k, v in pairs:
+            if k in data:
+                raise ValueError('duplicate automatic policy key')
+            data[k] = v
+        return data
+    data = json.loads(raw, object_pairs_hook=unique)
+    keys = {'enabled','scope','blob','route','session','runtime_epoch','stop_epoch','native_epoch'}
+    if not isinstance(data, dict) or set(data) != keys:
+        raise ValueError('invalid automatic policy fields')
+    if data['enabled'] is not True:
+        return None
+    if data['scope'] != 'reviewed-read-only-canary':
+        raise PermissionError('automatic scope not approved')
+    if not isinstance(data['blob'], str) or not re.fullmatch(r'[0-9a-f]{40}', data['blob']):
+        raise ValueError('exact reviewed directive required')
+    if any(not isinstance(data[k], str) or not 0 < len(data[k]) <= 512
+           or any(ord(c) < 32 for c in data[k]) for k in ('route','session','runtime_epoch')):
+        raise ValueError('invalid route binding')
+    if any(type(data[k]) is not int or data[k] < 0 for k in ('stop_epoch','native_epoch')):
+        raise ValueError('invalid stop epoch')
+    return CanaryPolicy(*(data[k] for k in ('blob','route','session','runtime_epoch','stop_epoch','native_epoch')))
+
+
+def route_identity(source):
+    return (getattr(source, 'profile', None), getattr(getattr(source, 'platform', None), 'value', None),
+            str(source.chat_id), str(source.user_id), getattr(source, 'chat_type', None),
+            getattr(source, 'thread_id', None), getattr(source, 'is_bot', False))
+
+
+def bound_route(runner, policy):
+    from agent.estop import check_paused
+    from gateway.session_authorities import active_authority
+    from gateway.session_automation import committed_route_envelope
+    from gateway.session_envelope import restore_native_source
+    authority = active_authority(runner)
+    if (authority is None or authority is not getattr(runner, 'session_authority', None)
+            or Path(str(authority.profile_id)).resolve() != LAUNCH_HOME
+            or str(authority.epoch) != policy.runtime_epoch
+            or not runner._running or runner._draining or runner._external_drain_active
+            or getattr(authority, 'retiring', False) or check_paused('autowake', logger)):
+        return None
+    if (runner._route_stop_epoch(policy.route) != policy.stop_epoch
+            or authority.route_epoch(policy.route) != policy.native_epoch
+            or runner._is_session_running(policy.route)):
+        return None
+    entry = runner.session_store.lookup_by_session_key(policy.route)
+    if entry is None or entry.session_id != policy.session:
+        return None
+    founder = _root_file(CONTROL / 'founder.id')
+    human = committed_route_envelope(authority, entry, human_only=True, user_id=founder)
+    latest = committed_route_envelope(authority, entry)
+    if not founder or human is None or latest is None:
+        return None
+    source = restore_native_source({'native_text_v1': human}, runner)
+    borrowed = restore_native_source({'native_text_v1': latest}, runner)
+    identity = route_identity(source)
+    if (identity != route_identity(borrowed)
+            or identity[1:5] != ('telegram', founder, founder, 'dm')
+            or identity[5] not in (None, '') or identity[6]
+            or runner._session_key_for_source(source) != policy.route
+            or not runner._is_user_authorized_for_source(source)
+            or not runner._is_user_authorized_for_source(borrowed)):
+        return None
+    adapter = runner._delivery_adapter_for(source)
+    if adapter is None or getattr(adapter, 'gateway_runner', None) is not runner:
+        return None
+    return authority, adapter, source
+
+
+async def tick(runner):
+    import dispatch_freshness as dispatcher
+    # A missing policy is disabled, without any Git or SQLite access.
+    policy = read_policy()
+    if policy is None:
+        return 'disabled'
+    claims = await asyncio.to_thread(open_claims)
+    active = await asyncio.to_thread(claims.active_mission)
+    if active is not None:
+        mission, state = active
+        if state != 'dispatched':
+            return 'reconciliation_required'
+        receipt = await asyncio.to_thread(claims.reconcile_remote_receipt, mission, dispatcher.REPO)
+        # Receipt is already on remote main; the durable claim closes only on exact verification.
+        # Existing independent LUX polling can observe it, but no push ACK is asserted.
+        return 'receipt_verified_sync_pending' if receipt is not None else 'receipt_pending'
+    route = bound_route(runner, policy)
+    if route is None:
+        return 'route_unavailable'
+    authority, adapter, source = route
+    # A canonical Git observation, not an external payload or synthetic command.
+    wake, _, _ = await asyncio.to_thread(observe_master_wake, dispatcher.REPO, None,
+        authenticated=True, approved_blob=policy.blob, extract_active=dispatcher.active_task_bytes)
+
+    def authorized():
+        if read_policy() != policy:
+            return False
+        current = bound_route(runner, policy)
+        return (current is not None and current[0] is authority and current[1] is adapter
+                and route_identity(current[2]) == route_identity(source))
+
+    async def stage(mission):
+        if not authorized():
+            return None
+        prompt = await asyncio.to_thread(dispatcher.stage_pinned, mission,
+                                         approved_blob=policy.blob, automatic=True)
+        if not authorized():
+            # Staging already had a side effect; retain uncertain slot, not a clean denial.
+            raise RuntimeError('authorization changed after staging')
+        expected = 'Reviewed AutoBridge wake. '+mission.cycle+' '+mission.base
+        if not isinstance(prompt, str) or prompt.splitlines()[0] != expected:
+            raise ValueError('automatic staging origin or identity mismatch')
+        return StagedWake(mission.cycle, mission.base, mission.blob, mission.digest, prompt)
+
+    async def reauthorize(mission):
+        return mission.blob == policy.blob and authorized()
+
+    if not authorized():
+        return 'authorization_changed'
+    def commit_guard(mission):
+        # Runs at the native writer gate. No Git/network/SQLite reads here.
+        # The native authority already gates its runtime and queued admission.
+        from agent.estop import check_paused
+        return (mission.blob == policy.blob and read_policy() == policy
+                and runner._running and not runner._draining and not runner._external_drain_active
+                and getattr(runner, 'session_authority', None) is authority
+                and not getattr(authority, 'retiring', False)
+                and str(authority.epoch) == policy.runtime_epoch
+                and runner._route_stop_epoch(policy.route) == policy.stop_epoch
+                and authority.route_epoch(policy.route) == policy.native_epoch
+                and runner._session_key_for_source(source) == policy.route
+                and runner._is_user_authorized_for_source(source)
+                and not check_paused('autowake-commit', logger))
+
+    binding = HermesRouteBinding(runner=runner, adapter=adapter, source=source, stage=stage,
+                                 commit_guard=commit_guard)
+    return await binding.admit_canonical(claims, dispatcher.REPO, wake, '',
+        authenticated=True, approved_blob=policy.blob, extract_active=dispatcher.active_task_bytes,
+        reauthorize=reauthorize)
+
+
+async def _guarded_tick(runner):
+    try:
+        result = await tick(runner)
+        if result not in ('disabled','receipt_pending','no_new_admission','route_unavailable'):
+            logger.info('RYZ3N AutoBridge: %s', result)
+    except Exception as exc:
+        # Never log policy data, route IDs, prompts, or exception messages.
+        logger.warning('RYZ3N AutoBridge tick refused: %s', type(exc).__name__)
+
+
+def schedule_tick(runner):
+    """Call from the existing launch-profile Hermes loop watcher, at most once/minute."""
+    if not os.path.lexists(POLICY):
+        return
+    if not runner._running or runner._draining or runner._external_drain_active:
+        return
+    tasks = getattr(runner, '_background_tasks', None)
+    if not isinstance(tasks, set):
+        return  # no untracked task
+    previous = getattr(runner, '_ryz3n_auto_tick', None)
+    now = time.monotonic()
+    if previous is not None and not previous.done():
+        return
+    if now < getattr(runner, '_ryz3n_auto_due', 0):
+        return
+    runner._ryz3n_auto_due = now + INTERVAL
+    task = asyncio.create_task(_guarded_tick(runner))
+    runner._ryz3n_auto_tick = task
+    tasks.add(task)
+    task.add_done_callback(tasks.discard)

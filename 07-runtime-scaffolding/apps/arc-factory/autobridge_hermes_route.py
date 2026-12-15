@@ -29,12 +29,15 @@ class HermesRouteBinding:
     must check current authority, route, freshness and the read-only canary scope.
     It must not dispatch. This review candidate does not install that hook.
     """
-    def __init__(self, *, runner, adapter, source, stage):
+    def __init__(self, *, runner, adapter, source, stage, commit_guard=None):
         if getattr(adapter, 'gateway_runner', None) is not runner:
             raise ValueError('adapter/runner mismatch')
         if not getattr(adapter, 'supports_async_delivery', True):
             raise ValueError('push route required')
         self.runner, self.adapter, self.source, self.stage = runner, adapter, source, stage
+        if commit_guard is not None and not callable(commit_guard):
+            raise TypeError('host commit guard required')
+        self.commit_guard = commit_guard
 
     def _available(self):
         return (getattr(self.adapter, 'gateway_runner', None) is self.runner
@@ -73,6 +76,9 @@ class HermesRouteBinding:
         # True here means committed to the existing native route FIFO only.
         # False or exception: no fallback. The claim owner must reconcile.
         replay = AdmissionReplay()
+        if self.commit_guard is not None:
+            # Consumed only by the reviewed native automation write hook.
+            replay.ryz3n_commit_guard = lambda: self.commit_guard(mission)
         admitted = await admit_route_wake(
             self.runner, self.adapter, self.source, staged.prompt,
             'ryz3n-autowake', request_id=mission.cycle, replay=replay)

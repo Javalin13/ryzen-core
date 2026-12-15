@@ -188,6 +188,18 @@ class NativeWakeClaims(WakeClaims):
                 WHERE digest=? AND state='dispatched'""",
                 (receipt_commit, mission.digest)).rowcount == 1
 
+    def active_mission(self):
+        """Read the exact durable outstanding claim; never retry or mutate it."""
+        with closing(self._connect()) as db, db:
+            row = db.execute("""SELECT c.digest, c.admitted_commit, c.admitted_blob,
+                m.cycle, c.state FROM wake_claims c LEFT JOIN wake_missions m USING(digest)
+                WHERE c.state != 'receipted'""").fetchone()
+        if row is None:
+            return None
+        if row[3] is None:
+            raise RuntimeError("legacy active claim; reconcile first")
+        return PinnedMission(*row[:4]), row[4]
+
     def reconcile_remote_receipt(self, mission, repo):
         """Close a dispatched claim only on the existing installed verifier.
 
