@@ -161,5 +161,62 @@ class ObserverRecoveryTests(unittest.TestCase):
             self.assertNotIn("PRIVATE-ERROR-MARKER", raw)
 
 
+    @staticmethod
+    def native_usage(**overrides):
+        # Installed Hermes CanonicalUsage serialized with asdict(), plus
+        # prompt_tokens/total_tokens, and without the raw_usage field.
+        usage = {"input_tokens": 70, "output_tokens": 20,
+                 "cache_read_tokens": 25, "cache_write_tokens": 5,
+                 "reasoning_tokens": 8, "request_count": 1,
+                 "cache_write_by_ttl": (), "prompt_tokens": 100,
+                 "total_tokens": 120}
+        usage.update(overrides)
+        return usage
+
+    def test_native_canonical_buckets_no_double_subtraction(self):
+        actual = observer._usage({"usage": self.native_usage()})
+        self.assertEqual(actual["input_tokens"], 100)
+        self.assertEqual(actual["uncached_input_tokens"], 70)
+        self.assertEqual(actual["cached_input_tokens"], 25)
+        self.assertEqual(actual["cache_write_tokens"], 5)
+        self.assertEqual(actual["output_tokens"], 20)
+        self.assertEqual(actual["total_tokens"], 120)
+        self.assertEqual(actual["reasoning_tokens"], 8)
+        self.assertEqual(actual["usage_request_count"], 1)
+        self.assertEqual(actual["provider_cache_read_ratio"], .25)
+        self.assertEqual(actual["provider_cache_write_ratio"], .05)
+        self.assertEqual(actual["usage_total_source"], "hermes_normalized_total")
+        self.assertEqual(actual["usage_measurement_status"], "normalized")
+        self.assertTrue(actual["usage_bucket_consistency"])
+
+    def test_native_zero_provenance_not_provider_truth(self):
+        actual = observer._usage({"usage": self.native_usage(
+            input_tokens=100, cache_read_tokens=0, cache_write_tokens=0,
+            reasoning_tokens=0)})
+        self.assertEqual(actual["cached_input_tokens"], 0)
+        self.assertEqual(actual["cache_write_tokens"], 0)
+        self.assertEqual(actual["usage_provider_field_presence"],
+                         "unavailable_after_normalization")
+        self.assertEqual(actual["usage_token_semantics"], "hermes_canonical_buckets")
+
+    def test_native_inconsistent_buckets_preserved_without_ratios(self):
+        actual = observer._usage({"usage": self.native_usage(prompt_tokens=90)})
+        self.assertEqual(actual["input_tokens"], 90)
+        self.assertEqual(actual["uncached_input_tokens"], 70)
+        self.assertEqual(actual["total_tokens"], 120)
+        self.assertEqual(actual["usage_measurement_status"], "inconsistent")
+        self.assertFalse(actual["usage_bucket_consistency"])
+        self.assertIsNone(actual["provider_cache_read_ratio"])
+        self.assertIsNone(actual["provider_cache_write_ratio"])
+
+    def test_native_partial_bucket_stays_unknown(self):
+        actual = observer._usage({"usage": self.native_usage(cache_read_tokens=None)})
+        self.assertIsNone(actual["cached_input_tokens"])
+        self.assertEqual(actual["input_tokens"], 100)
+        self.assertEqual(actual["usage_measurement_status"], "partial")
+        self.assertIsNone(actual["usage_bucket_consistency"])
+        self.assertIsNone(actual["provider_cache_read_ratio"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
