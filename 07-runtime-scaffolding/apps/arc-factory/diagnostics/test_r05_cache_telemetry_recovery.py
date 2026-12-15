@@ -114,5 +114,52 @@ class ObserverRecoveryTests(unittest.TestCase):
             self.assertEqual(observer._ACTIVE, 0)
 
 
+    def test_native_structured_error_and_retry(self):
+        # Shape from installed api_request_hooks.py, not a provider invocation.
+        with tempfile.TemporaryDirectory() as home, patch.dict(os.environ, {
+                "HERMES_HOME": home, "RYZ3N_ARC_ID": "fixture"}):
+            common = {"api_request_id": "native-error", "task_id": "fixture-task",
+                      "turn_id": "fixture-turn", "session_id": "fixture-session",
+                      "provider": "offline", "model": "fixture", "api_mode": "chat_completions",
+                      "request": {"body": {"tools": []}}}
+            observer.on_pre_api_request(**common, retry_count=1)
+            observer.on_api_request_error(**common, error={
+                "type": "APITimeoutError", "message": "PRIVATE-ERROR-MARKER"},
+                retry_count=2, status_code=None)
+            next_call = dict(common, api_request_id="native-success")
+            observer.on_pre_api_request(**next_call, retry_count=2)
+            observer.on_post_api_request(**next_call, usage={"prompt_tokens": 100,
+                    "completion_tokens": 20, "prompt_tokens_details": {"cached_tokens": 0}})
+            path = Path(home) / "ryz3n-telemetry/cache-controller-shadow.jsonl"
+            raw = path.read_text()
+            events = [json.loads(line) for line in raw.splitlines()]
+            self.assertEqual(len(events), 4)
+            self.assertEqual(events[1]["provider_error_class"], "timeout")
+            self.assertEqual(events[1]["retry_count"], 2)
+            self.assertEqual(events[1]["pre_request_retry_count"], 1)
+            self.assertEqual(events[3]["retry_count"], 2)
+            self.assertEqual(events[3]["request_id"], "native-success")
+            self.assertEqual(events[3]["usage_measurement_source"], "usage")
+            self.assertEqual(events[3]["input_tokens"], 100)
+            self.assertEqual(events[3]["cached_input_tokens"], 0)
+            self.assertIsNone(events[3]["cache_write_tokens"])
+            self.assertNotIn("PRIVATE-ERROR-MARKER", raw)
+            self.assertEqual(observer._ACTIVE, 0)
+
+    def test_native_rate_limit_status_normalization(self):
+        with tempfile.TemporaryDirectory() as home, patch.dict(os.environ, {
+                "HERMES_HOME": home, "RYZ3N_ARC_ID": "fixture"}):
+            common = {"api_request_id": "native-429"}
+            observer.on_pre_api_request(**common)
+            observer.on_api_request_error(**common, status_code="429",
+                error={"type": "RateLimitError", "message": "PRIVATE-ERROR-MARKER"})
+            path = Path(home) / "ryz3n-telemetry/cache-controller-shadow.jsonl"
+            raw = path.read_text()
+            event = json.loads(raw.splitlines()[-1])
+            self.assertTrue(event["rate_limit_event"])
+            self.assertEqual(event["provider_error_class"], "rate_limited")
+            self.assertNotIn("PRIVATE-ERROR-MARKER", raw)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
