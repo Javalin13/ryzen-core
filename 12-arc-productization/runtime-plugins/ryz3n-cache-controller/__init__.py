@@ -1,4 +1,4 @@
-"""RYZ3N Cache Controller v0.1.9 — shadow telemetry only.
+"""RYZ3N Cache Controller v0.1.10 — shadow telemetry only.
 
 E1.22 contract (R05 additive measurement correction):
 - NEVER mutates an LLM request.
@@ -368,6 +368,62 @@ def _usage(kwargs: Mapping[str, Any]) -> dict[str, Any]:
             source = name
             break
 
+    # Hermes' current post_api_request summary is asdict(CanonicalUsage)
+    # plus prompt_tokens and total_tokens, with raw_usage removed. Its
+    # input_tokens is the *uncached* bucket, unlike a raw Chat API prompt total.
+    # Recognize the full native shape, not an isolated field name.
+    native_keys = {
+        "input_tokens", "output_tokens", "cache_read_tokens", "cache_write_tokens",
+        "reasoning_tokens", "request_count", "cache_write_by_ttl",
+        "prompt_tokens", "total_tokens",
+    }
+    if isinstance(usage, Mapping) and native_keys.issubset(usage):
+        uncached = _get(usage, "input_tokens")
+        cache_read = _get(usage, "cache_read_tokens")
+        cache_write = _get(usage, "cache_write_tokens")
+        output = _get(usage, "output_tokens")
+        prompt = _get(usage, "prompt_tokens")
+        total = _get(usage, "total_tokens")
+        buckets = (uncached, cache_read, cache_write)
+        prompt_matches = (
+            prompt == sum(buckets)
+            if prompt is not None and all(v is not None for v in buckets)
+            else None
+        )
+        total_matches = (
+            total == prompt + output
+            if total is not None and prompt is not None and output is not None
+            else None
+        )
+        # Preserve every supplied native count even on a mismatch. Suppress
+        # derived ratios for inconsistent buckets, flag the inconsistency.
+        consistent = (
+            False if False in (prompt_matches, total_matches)
+            else True if prompt_matches is True and total_matches is True
+            else None
+        )
+        return {
+            "input_tokens": prompt,
+            "cached_input_tokens": cache_read,
+            "cache_write_tokens": cache_write,
+            "uncached_input_tokens": uncached,
+            "provider_cache_read_ratio": _ratio(cache_read, prompt) if consistent is True else None,
+            "provider_cache_write_ratio": _ratio(cache_write, prompt) if consistent is True else None,
+            "output_tokens": output,
+            "total_tokens": total,
+            "reasoning_tokens": _get(usage, "reasoning_tokens"),
+            "usage_request_count": _get(usage, "request_count"),
+            "usage_measurement_status": "normalized" if consistent is True else (
+                "inconsistent" if consistent is False else "partial"),
+            "usage_measurement_source": source,
+            "usage_total_source": "hermes_normalized_total" if total is not None else "unavailable",
+            "usage_token_semantics": "hermes_canonical_buckets",
+            "usage_bucket_consistency": consistent,
+            # Native normalization uses zero defaults; the observer cannot
+            # recover which zero buckets were actually present on the wire.
+            "usage_provider_field_presence": "unavailable_after_normalization",
+        }
+
     input_tokens = _get(usage, "input_tokens", "prompt_tokens")
     output_tokens = _get(usage, "output_tokens", "completion_tokens")
     cache_read = _get(usage, "cache_read_tokens", "cache_read_input_tokens", "cached_tokens")
@@ -417,6 +473,8 @@ def _usage(kwargs: Mapping[str, Any]) -> dict[str, Any]:
         "usage_measurement_status": status,
         "usage_measurement_source": source,
         "usage_total_source": total_source,
+        "usage_token_semantics": "legacy_observer_shape" if source is not None else "unavailable",
+        "usage_provider_field_presence": "not_verified",
     }
 
 
