@@ -1,4 +1,4 @@
-"""RYZ3N Cache Controller v0.1.8 — shadow telemetry only.
+"""RYZ3N Cache Controller v0.1.9 — shadow telemetry only.
 
 E1.22 contract (R05 additive measurement correction):
 - NEVER mutates an LLM request.
@@ -431,7 +431,12 @@ def _error_class(kwargs: Mapping[str, Any]) -> str:
     if status_i is not None and 500 <= status_i <= 599:
         return "provider_5xx"
     err = kwargs.get("error")
-    name = type(err).__name__.lower() if err is not None else ""
+    # Current Hermes emits an error mapping, not necessarily an exception.
+    if isinstance(err, Mapping):
+        kind = err.get("type")
+        name = kind.lower() if isinstance(kind, str) else ""
+    else:
+        name = type(err).__name__.lower() if err is not None else ""
     reason = str(kwargs.get("reason") or "").lower()
     joined = f"{name} {reason}"
     if "timeout" in joined:
@@ -498,6 +503,7 @@ def on_pre_api_request(**kwargs: Any) -> None:
 
     pre = {
         "approx_input_tokens": kwargs.get("approx_input_tokens"),
+        "pre_request_retry_count": kwargs.get("retry_count"),
         "request_char_count": kwargs.get("request_char_count"),
         "message_count": kwargs.get("message_count"),
         "tool_count": kwargs.get("tool_count"),
@@ -543,6 +549,8 @@ def _finish(kwargs: Mapping[str, Any], event_type: str) -> tuple[dict[str, Any],
     event["active_concurrency_after"] = active_after
     event.update(pre)
     event.update(_usage(kwargs))
+    if event["retry_count"] is None:
+        event["retry_count"] = pre.get("pre_request_retry_count")
 
     approx = event.get("approx_input_tokens")
     actual = event.get("input_tokens")
@@ -569,7 +577,7 @@ def on_api_request_error(**kwargs: Any) -> None:
         "provider_error_class": _error_class(kwargs),
         "retryable": kwargs.get("retryable"),
         "max_retries": kwargs.get("max_retries"),
-        "rate_limit_event": kwargs.get("status_code") == 429,
+        "rate_limit_event": _error_class(kwargs) == "rate_limited",
     })
     _write(event)
 
