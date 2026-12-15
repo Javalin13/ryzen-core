@@ -86,7 +86,6 @@ S=$(runuser -u prime -- mktemp -d /tmp/ryz3n-native-production-XXXXXX)
 STOPPED=0
 CREATED=0
 ATTEMPTED=0
-SUCCESS=0
 # Execute reviewed native CLI handler in the actual PRIME home with the
 # already-installed application dependencies. Network isolated; PM uses its
 # own selected runtime, its own lock, selection publication and recovery.
@@ -231,14 +230,18 @@ def normalize(doc):
         if isinstance(obj,list): return [clean(x,path) for x in obj]
         return obj
     if not pl: doc.pop("plugins",None)
-    return clean(doc)
+    result=clean(doc)
+    if result.get("plugins")=={}: result.pop("plugins",None)
+    return result
 assert normalize(before)==normalize(after),"unrelated or unexpected config delta"
 print("NATIVE SELECTION / CONFIG SCOPE: PASS")
 PYCODE
+  local check_rc=$?
+  test "$check_rc" -eq 0 || return "$check_rc"
   test "$(sha256sum "$FACTS" | cut -d' ' -f1)" = "$FACT_SHA" || { echo "BLOCKED: application dependency facts changed"; return 1; }
-  test ! -e "$I/publication.json" && test ! -L "$I/publication.json"
-  cmp -s "$P/selected.json" "$A/pm-selected.before"
-  guard_policy
+  { test ! -e "$I/publication.json" && test ! -L "$I/publication.json"; } || return 1
+  cmp -s "$P/selected.json" "$A/pm-selected.before" || return 1
+  guard_policy || return 1
   echo "DEPENDENCY FACTS / PM GENERATION UNCHANGED: PASS"
 }
 cleanup() {
@@ -251,8 +254,9 @@ cleanup() {
       exit "$rc"
     fi
     if [ "$CREATED" -eq 1 ]; then
-      if [ "$ATTEMPTED" -eq 0 ]; then
-        # No native transaction attempted: retain newly staged source outside discovery.
+      if [ "$ATTEMPTED" -eq 0 ] || { cmp -s "$H/config.yaml" "$A/config.before" && test "$(sha256sum "$FACTS" | cut -d' ' -f1)" = "$FACT_SHA" && test ! -e "$I/publication.json" && test ! -L "$I/publication.json"; }; then
+        # No selection committed: retain exact staged source outside discovery.
+        test -d "$TARGET" && test ! -L "$TARGET" || exit "$rc"
         mv -T -- "$TARGET" "$A/disabled-plugin" || exit "$rc"
       else
         # No direct YAML restoration; require native inverse and verify full scope.
@@ -347,4 +351,3 @@ echo "PRIME SERVICE START: PASS"
 echo "LIVE HOOK / TELEMETRY ACCEPTANCE: PENDING"
 echo "AUTOWAKE: DISABLED"
 STOPPED=0
-SUCCESS=1
