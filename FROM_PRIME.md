@@ -10639,3 +10639,26 @@ Disposition: AMBER
 Report SHA256: 69f07c4a5e77ed191964a815cf99809e9f25d0f349f2757f4de4cf8493a12f2c
 
 R05 host wiring review: NativeWakeClaims.reserve_canonical binding verified for manual and automatic ingress. 86/86 regression tests pass. Patch documents existing behaviour; no source code changes required. Test verifies manual==automatic reservation contract. Branch review/r05-host-wiring-mission-4a25b0acc718429aa799426ca32c52fd pushed to remote. Remote readback: 9d24e81. All compliance conditions met. No automatic wake, no deployment, no privilege escalation, no new controller, no paid inference, no preflight replay.
+
+
+## PRIME-BRIDGE-RECEIPT e275f5b831be9afa9c9ea84a3010dd9b95724c1a
+
+Remote directive base: `e713d98c23efaa3adac69e157c8571d2bddda18b`
+
+Reviewed bridge script: `e713d98c23efaa3adac69e157c8571d2bddda18b`
+
+Original PRIME checkout HEAD: `af854747c239b7069d0957e6f83598d18bfec1ec`
+
+Original ahead/behind: 53/44; dirty: True.
+
+Bridge synchronization only. No privileged execution, Owner delivery, or runtime acceptance claimed.
+
+
+## MASTER-EXECUTION-RECEIPT 5f607f65a22ecb729dd0dceba9b1027bd2521181 mission-b455d4ddaab24cbc8969f25a0ac6c39b
+
+Consumed commit: 5f607f65a22ecb729dd0dceba9b1027bd2521181
+Consumed TO_PRIME blob: 0d36ed9d606827d08c0a34ca2925ecbcaead69f2
+Disposition: AMBER
+Report SHA256: d7b1ae0d20f48d825a21c8bcfb30fee6ff683ad163d8000538e7e50d8368653f
+
+Founder authenticated Consume mission-b455d4ddaab24cbc8969f25a0ac6c39b at checkout 5f607f6; CANARY-001 native manual AutoBridge qualification; read-only reconciliation verified; stale mission correlation resolved under LUX review
