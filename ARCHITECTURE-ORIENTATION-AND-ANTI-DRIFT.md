@@ -314,3 +314,10 @@ A sophisticated system is not one with the most named parts. It is one whose nec
 ## Governing anti-drift principle
 
 > **Compression before expansion. Reuse before invention. Skill without authority inflation. Evidence before promotion.**
+
+
+## Founder clarification — 2026-12-16: construction continuity and sovereignty
+
+The existing model/substrate rule, anti-inflation rule, authority order and canonical owners remain authoritative. HTL is a Factory implementation methodology for existing alignment (Layer 11), lineage (15), flow integrity (16), migration (18), continuity (21) and reliability feedback responsibilities; not a new sovereign owner or architecture tier. See [HTL](07-runtime-scaffolding/apps/arc-factory/HOLD-THE-LINE.md) and [construction doctrine](07-runtime-scaffolding/apps/arc-factory/SOVEREIGN-ENGINEERING-DOCTRINE.md). On context recovery, use this capsule and targeted authoritative reads, reconcile active mission and verified checkpoint, flag discrepancies and continue unaffected authorized work. No automatic HOLD from HTL alone.
+
+Plan A: existing PRIME/LUX/Hermes AutoBridge construction. Plan B: optional Claude Code engineering assistance only if evidence warrants and authority/cost are approved. Preserve replaceability; no new mandatory dependency. Sequence M01 AutoBridge → M02 LUX & PRIME → M03 VIOLET → M04 Factory (HTL mandatory by completion) → M05 LUX ARC → M06 ITSARC ARC. Freeze active scope; backlog unrelated ideas. This navigation clarification neither supersedes Canon nor authorizes deployment, automatic wake or a new mission.
