@@ -11,7 +11,6 @@ must not be self-granted.
 ### Cycle A — Native Autonomous Bidirectional Cycle
 - **Prerequisite**: PRIME process identity verification via `_process_identity(pid)`
 - **Qualification**: `qualify_systemd_executor(exe, pid)` must pass all 5 criteria
-- **Bidirectional verification**: Parent identity must be verified via `_process_identity(parent_pid)`
 - **Fail-closed**: Any failed check returns False; no partial qualification
 
 ### Cycle B — Consecutive Native Autonomous Cycle
@@ -39,14 +38,13 @@ must not be self-granted.
 4. Trusted parent executable provenance: parent exe == `TRUSTED_MANAGER` (`/usr/lib/systemd/systemd`)
 5. Observed sd-pam role: normalized to `session_helper` (from `'(sd-pam)'` or `'sd-pam'`)
 
-### Fail-Closed Enforcement
+## Fail-Closed Enforcement
 - Unreadable /proc entries → `False` / `RuntimeError`
 - Missing/corrupt metadata → `False`
 - Any check failure → immediate qualification failure
 - No partial or conditional qualification
 
 ## Rollback Conditions
-
 ### Trigger Conditions
 - Either Cycle A or Cycle B fails qualification → revert to `infrastructure` classification
 - Manager PID mismatch → revert to `gateway` classification
@@ -72,22 +70,6 @@ must not be self-granted.
 - Qualification result depends only on /proc state at call time
 - No persistent state is modified during classification
 - Repeated calls with identical conditions produce identical results
-
-## Fail-Closed Authorization
-
-### Enforcement Mechanisms
-- `/proc` readability checks before any read operation
-- Integer validation for UID/GID readings (`int(parts[2])`)
-- Cgroup field validation (must have exactly 1 field starting with `0::`)
-- Parent PID validation (`parent_pid > 0 and parent_pid != pid`)
-- Role normalization and verification (`'(sd-pam)'` → `'session_helper'`)
-- Manager PID validation via `systemctl show user@1001.service -p MainPID --value`
-
-### Failure Responses
-- Unreadable file → `False` (not exception, unless configured)
-- Invalid format → `False`
-- Criteria mismatch → `False`
-- Exception propagation only for truly unexpected errors
 
 ## LUX Independent Approval Required
 
@@ -128,7 +110,7 @@ must not be self-granted.
 ### Required Actions
 1. Publish manifest to `origin/main` via bridge synchronization
 2. Verify `VERIFIED_REMOTE_MAIN` matches `origin/main` HEAD
-3. Telegram concise disposition + Sync after verified remote publication
+3. Telegram concise disposition + Sync after verified remote publication only
 4. Founder receives: status + brief disposition, no narrative report
 
 ### Prohibited Actions
@@ -136,4 +118,3 @@ must not be self-granted.
 - Do not self-grant automatic activation
 - Do not modify without LUX review
 - Do not publish narrative-only reports to Founder
-

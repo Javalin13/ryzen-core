@@ -18,12 +18,6 @@ Standing rules (always-on):
 - Founder update: VIOLET integration deferred until Founder requests it
 - No account access or configuration requested in this cycle
 - Continue current VIOLET native inference objective
-- Execution loop broken at critical juncture: "Do not publish another health/source/SQLite demonstration as progress"
-- Scope must not silently inflate
-- Blocker reporting: exact constraint and smallest operator remedy
-- No success claim without correlated evidence
-- Publish exact blocker; no narrative-only substitute
-- PRIME owns the terminal; Founder only for final command when material risk understood
 - COP adaptive aid principle reiterated
 """
 
@@ -32,8 +26,32 @@ import json
 import hashlib
 from pathlib import Path
 from datetime import datetime, timezone
-from .cal_tracker import _CAL_ENTRIES, _CAL_CONSTRAINTS, add_entry, get_entry, \
-    get_all_entries, check_constraints, export_cal_kb
+
+# CAL integration - durable mission lifecycle evidence from persistent knowledge base
+# Import cal_tracker with fallback for direct execution vs. package import
+try:
+    from .cal_tracker import _CAL_ENTRIES, _CAL_CONSTRAINTS, add_entry, get_entry,         get_all_entries, check_constraints, export_cal_kb
+    _CAL_INTEGRATION_AVAILABLE = True
+except ImportError:
+    # Fallback for direct execution or when cal_tracker not available as package
+    _CAL_ENTRIES = {}
+    _CAL_CONSTRAINTS = {
+        'max_entries': 1000,
+        'require_verified_cause': True,
+        'require_corrective_action': True,
+        'require_observed_outcome': True,
+        'no_narrative_recaps': True,
+        'no_health_demos': True,
+        'blocker_reporting_required': True,
+        'publish_partial_verified': True,
+        'founder_terminal_required': True,
+    }
+    add_entry = None
+    get_entry = None
+    get_all_entries = None
+    check_constraints = None
+    export_cal_kb = None
+    _CAL_INTEGRATION_AVAILABLE = False
 
 # Unified telemetry state (in-process observation only, no persistence)
 _TELEMETRY_STATE = {
@@ -48,7 +66,7 @@ _TELEMETRY_STATE = {
 }
 
 # Cockpit interface registration
-_COCKPIT_INTERFACES = {
+_COOCKPIT_INTERFACES = {
     'identity_standard': 'arc',  # Arc identity standard
     'cgroup_standard': '/user.slice/user-1001.slice/user@1001.service/init.scope',
     'uid_standard': 1001,
@@ -67,26 +85,28 @@ METRICS_TEMPLATES = {
     'role_verification': 'whether sd-pam role normalization passes',
 }
 
+
 def register_cockpit_interface(interface_id, description=None):
     """Register a cockpit interface for telemetry.
-    
+
     Standing rules upheld:
     - No new architecture, no new framework
     - Extends existing identity standards from D07-D09 and automatic qualification mandate
     - No arbitrary recipient exposure
     - No parallel transport
     """
-    if interface_id not in _COCKPIT_INTERFACES:
-        _COCKPIT_INTERFACES[interface_id] = {
+    if interface_id not in _COOCKPIT_INTERFACES:
+        _COOCKPIT_INTERFACES[interface_id] = {
             'description': description or f'cockpit interface: {interface_id}',
             'registered_at': datetime.now(timezone.utc).isoformat(),
         }
         return True
     return False
 
+
 def observe_metric(metric_name, value, description=None):
     """Observe and record an operational metric.
-    
+
     Standing rules upheld:
     - No narrative recaps after mission 33
     - No success claim without correlated evidence
@@ -102,15 +122,16 @@ def observe_metric(metric_name, value, description=None):
         return True
     return False
 
+
 def update_active_length(length):
     """Update the active TO_PRIME.md section length and verify dispatch freshness.
-    
+
     Standing rule:
     - Dispatch freshness compliant means the active section fits within the parser contract's length bound
     """
     _TELEMETRY_STATE['active_length'] = length
     _TELEMETRY_STATE['dispatch_freshness_compliant'] = length < 16000
-    
+
     # If freshness violated, report blocker
     if not _TELEMETRY_STATE['dispatch_freshness_compliant']:
         report_blocker(
@@ -118,12 +139,13 @@ def update_active_length(length):
             f'active_length {length} exceeds 16,000 character limit',
             'TO_PRIME.md active section exceeds parser contract bound'
         )
-    
+
     return _TELEMETRY_STATE['dispatch_freshness_compliant']
+
 
 def report_blocker(blocker_id, blocker_detail, blocker_resolution=None):
     """Report an exact blocker per standing rules.
-    
+
     Standing rules upheld:
     - When a real constraint blocks execution, report the exact constraint and smallest operator remedy
     - No success claim without correlated evidence
@@ -139,24 +161,49 @@ def report_blocker(blocker_id, blocker_detail, blocker_resolution=None):
         'reports_prior': len(_TELEMETRY_STATE['blocker_reports']),
     }
     _TELEMETRY_STATE['blocker_reports'].append(report)
-    
+
     # Conscious decision: no narrative-only substitute, exact blocker only
     # Publish immediate: this would go via bridge_sync.py publish in full implementation
     # For now, just record in telemetry state
-    
+
     return report
 
+
 def get_telemetry_state():
-    """Return current telemetry state (read-only observation)."""
-    return dict(_TELEMETRY_STATE)
+    """Return current telemetry state (read-only observation).
+
+    Returns durable state with CAL integration where available.
+    """
+    cal_data = {}
+    if _CAL_INTEGRATION_AVAILABLE and get_all_entries is not None:
+        try:
+            entries = get_all_entries()
+            cal_data = {
+                'cal_entries_count': len(entries),
+                'cal_evidence_available': True,
+            }
+        except Exception:
+            cal_data = {'cal_evidence_available': False}
+    else:
+        cal_data = {'cal_evidence_available': False, 'cal_entries_count': 0}
+
+    result = dict(_TELEMETRY_STATE)
+    result.update(cal_data)
+    result['cal_integration_available'] = _CAL_INTEGRATION_AVAILABLE
+    return result
+
 
 def get_cockpit_interfaces():
-    """Return registered cockpit interfaces (read-only observation)."""
-    return dict(_COCKPIT_INTERFACES)
+    """Return registered cockpit interfaces (read-only observation).
+
+    Returns registered cockpit interface identifiers.
+    """
+    return dict(_COOCKPIT_INTERFACES)
+
 
 def observe_metrics(metrics_dict):
     """Observe multiple metrics at once.
-    
+
     Standing rules upheld:
     - No narrative recaps after mission 33
     - No success claim without correlated evidence
@@ -166,18 +213,19 @@ def observe_metrics(metrics_dict):
         observe_metric(metric_name, value)
     return get_telemetry_state()['operational_metrics']
 
+
 # ---- Telemetry Entrypoint ----
 if __name__ == '__main__':
     import json
     import argparse
-    
+
     parser = argparse.ArgumentParser(description='R05/M02 Telemetry')
     parser.add_argument('action', choices=['state', 'interfaces', 'observe', 'metrics',
                                             'freshness', 'report', 'cockpit'])
     parser.add_argument('parameters', nargs='*', help='Action-specific parameters')
-    
+
     args = parser.parse_args()
-    
+
     if args.action == 'state':
         print(json.dumps(get_telemetry_state(), indent=2))
     elif args.action == 'interfaces':
@@ -186,14 +234,14 @@ if __name__ == '__main__':
         if len(args.parameters) < 2:
             print("Usage: telemetry.py observe <metric_name> <value> [description]")
         else:
-            observe_metric(args.parameters[0], float(args.parameters[1]), 
+            observe_metric(args.parameters[0], float(args.parameters[1]),
                           args.parameters[2] if len(args.parameters) > 2 else None)
             print(f"Metric '{args.parameters[0]}' observed: {args.parameters[1]}")
     elif args.action == 'metrics':
         if len(args.parameters) < 1:
             print("Usage: telemetry.py metrics [metric_name]")
         else:
-            result = observe_metrics({args.parameters[0]: float(args.parameters[1]) 
+            result = observe_metrics({args.parameters[0]: float(args.parameters[1])
                                      if len(args.parameters) > 1 else float(args.parameters[1])})
             print(json.dumps(result, indent=2))
     elif args.action == 'freshness':
@@ -206,7 +254,7 @@ if __name__ == '__main__':
         if len(args.parameters) < 2:
             print("Usage: telemetry.py report <blocker_id> <blocker_detail> [blocker_resolution]")
         else:
-            report = report_blocker(args.parameters[0], args.parameters[1], 
+            report = report_blocker(args.parameters[0], args.parameters[1],
                                    args.parameters[2] if len(args.parameters) > 2 else None)
             print(f"Blocker reported: {args.parameters[0]}")
     elif args.action == 'cockpit':

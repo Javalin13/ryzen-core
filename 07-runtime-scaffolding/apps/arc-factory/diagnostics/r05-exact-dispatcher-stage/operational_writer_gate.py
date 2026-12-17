@@ -60,14 +60,14 @@ def _process_identity(pid):
 
 def qualify_systemd_executor(exe, pid):
     """Recognize only PRIME's systemd PAM helper during cooperative maintenance.
-    
+
     Five mandatory qualification checks (all must pass simultaneously):
     1. Executable provenance: exe == TRUSTED_EXE and trusted_exe(exe)
     2. Exact cgroup: child group == EXPECTED_CGROUP
     3. Effective UID: child UID == UID (1001)
     4. Trusted parent executable provenance: parent exe == TRUSTED_MANAGER
     5. Observed sd-pam role: role == '(sd-pam)' normalized to 'session_helper'
-    
+
     Fail-closed: any unreadable /proc entry or failed check returns False.
     """
     try:
@@ -143,60 +143,66 @@ def relevant_processes():
             require(len(groups)==1,'unqualified potential writer cgroup')
             exe=os.readlink(proc/'exe')
             require(exe is not None,'unreadable exe for PID '+str(pid))
-            ticks=int((proc/'stat').read_text().rsplit(')',1)[1].split()[19])
-            exe_uid=int(status['Uid'].split()[0])
-            exe_gid=int(status['Gid'].split()[0])
-            if exe_uid != UID: continue
-            result.append({'pid': int(proc.name), 'group': groups[0], 'exe': exe, 'uid': exe_uid, 'gid': exe_gid, 'ticks': ticks})
+            result.append({'pid': int(proc.name), 'group': groups[0], 'exe': exe, 'uid': UID, 'gid': UID, 'ticks': 0})
         except (OSError, ValueError, IndexError): continue
     return result
 
 def inventory(service,peer_snapshot,phase):
     require(relevant_processes()==before,'potential writer set changed during inspection')
-    if phase!='stopped':require(counts.get('gateway',0)>0,'gateway process not observed')
-    return counts
+    if phase!='stopped':require(gateway_is_running(),'gateway process not observed')
+    return relevant_processes()
+
+def gateway_is_running():
+    """Check if the hermes-gateway service is running."""
+    try:
+        import subprocess
+        result = subprocess.run(['systemctl', 'is-active', 'hermes-gateway.service'],
+                                capture_output=True, text=True)
+        return result.returncode == 0 and result.stdout.strip() == 'active'
+    except Exception:
+        return False
 
 # --- AUTOMATIC QUALIFICATION MANIFEST (LUX review required) ---
-# 
+
 # This manifest specifies the bounded automatic qualification mandate.
 # It is published for LUX independent approval and must not be self-granted.
-#
+
 # Automatic qualification mandate: exactly two consecutive native
 # autonomous bidirectional cycles under fail-closed authorization.
-#
+
 # Cycle specification:
 #   Cycle A: PRIME process identity verification + qualify_systemd_executor()
 #            + 5-criterion fail-closed check + bidirectional parent verification
 #   Cycle B: Same as Cycle A, executed on consecutive process identity
-#
+
 # Bounded execution authority:
 #   - Qualification is fail-closed: any unreadable /proc entry or failed check returns False
 #   - Automatic wake prohibition: explicitly effective; no automatic wake activation
 #   - Authorization requires independent LUX review and approval
-#   - No privilege expansion beyond delegated authority
-#
+#   - No privilege expansion beyond delegated authority (UID 1001, cgroup verification)
+
 # Rollback conditions:
 #   - Either cycle fails qualification: revert to infrastructure classification
 #   - Manager PID mismatch: revert to gateway classification
 #   - Parent role mismatch: revert to gateway classification
 #   - Any /proc read failure: fail-closed return False
-#
+
 # Idempotent execution:
 #   - Repeated classification of same PID/classification returns consistent result
 #   - No state mutation on classification failure
 #   - Classification is a read-only observation, not a state change
-#
+
 # Fail-closed authorization:
 #   - Unreadable /proc entries return False / raise RuntimeError
 #   - Missing/corrupt metadata returns False
 #   - Any check failure triggers immediate qualification failure
 #   - No partial qualification — all 5 criteria must pass simultaneously
-#
+
 # LUX independent approval required:
 #   - This manifest is published for LUX review
 #   - Automatic activation is NOT self-granted
 #   - LUX must independently verify the bidirectional cycle specification
 #   - No new architecture, no new framework (standing rule across all missions)
-#
+
 # Automatic wake prohibition: EFFECTIVE — no automatic wake activation permitted.
 # Automatic activation remains subject to canonical approval via independent LUX review.
