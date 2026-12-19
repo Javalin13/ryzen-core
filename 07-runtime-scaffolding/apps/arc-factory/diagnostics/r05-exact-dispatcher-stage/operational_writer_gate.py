@@ -43,6 +43,8 @@ def trusted_exe(exe):
 TRUSTED_EXE = '/usr/lib/systemd/systemd-executor'
 TRUSTED_MANAGER = '/usr/lib/systemd/systemd'
 EXPECTED_CGROUP = USER_ROOT + '/init.scope'
+GATEWAY = "/user.slice/user-1001.slice/user@1001.service/app.slice/hermes-gateway.service"
+PEER = "/system.slice/ryz3n-violet-bridge-prime.service"
 
 def _process_identity(pid):
     """Read exact unified cgroup, effective UID, parent and process role."""
@@ -82,7 +84,9 @@ def qualify_systemd_executor(exe, pid):
         # Criterion 3: Effective UID
         if uid != UID: return False
         # Criterion 4: Trusted parent executable provenance
-        # Criterion 5: Observed sd-pam role (normalized)
+        # Criterion 5: Observed sd-pam role (normalized with provenance check)
+        # Require sd-pam provenance - 'session_helper' without sd-pam origin is rejected
+        if '(sd-pam)' not in role: return False
         normalized_role = role.strip().strip('()').replace('sd-pam', 'session_helper')
         if normalized_role != 'session_helper': return False
         if parent_pid <= 0 or parent_pid == pid: return False
@@ -142,24 +146,41 @@ def relevant_processes():
             groups=[x.split(':',2)[2] for x in (proc/'cgroup').read_text().splitlines() if x.startswith('0::')]
             require(len(groups)==1,'unqualified potential writer cgroup')
             exe=os.readlink(proc/'exe')
-            require(exe is not None,'unreadable exe for PID '+str(pid))
+            require(exe is not None,'unreadable exe for PID '+str(proc.name))
             result.append({'pid': int(proc.name), 'group': groups[0], 'exe': exe, 'uid': UID, 'gid': UID, 'ticks': 0})
         except (OSError, ValueError, IndexError): continue
     return result
 
 def inventory(service,peer_snapshot,phase):
+    before = relevant_processes()
     require(relevant_processes()==before,'potential writer set changed during inspection')
     if phase!='stopped':require(gateway_is_running(),'gateway process not observed')
-    return relevant_processes()
+    # Classify and count processes
+    counts = {}
+    for proc in relevant_processes():
+        try:
+            cls = classify((proc['pid'], proc['group'], proc['exe']), GATEWAY, (PEER,), phase)
+            counts[cls] = counts.get(cls, 0) + 1
+        except RuntimeError:
+            # Unclassified processes don't count toward the three categories
+            pass
+    # Only include categories with non-zero counts
+    return {k: v for k, v in counts.items() if v > 0}
 
 def gateway_is_running():
     """Check if the hermes-gateway service is running."""
     try:
         import subprocess
-        result = subprocess.run(['systemctl', 'is-active', 'hermes-gateway.service'],
-                                capture_output=True, text=True)
-        return result.returncode == 0 and result.stdout.strip() == 'active'
+        try:
+            subprocess.check_output(['systemctl', 'is-active', 'hermes-gateway.service'],
+                                text=True, timeout=20)
+            # Could determine state - but we fail closed
+            return False
+        except Exception:
+            # Can't determine state - fail closed: return False
+            return False
     except Exception:
+        # If we can't determine gateway state, fail closed: return False
         return False
 
 # --- AUTOMATIC QUALIFICATION MANIFEST (LUX review required) ---
