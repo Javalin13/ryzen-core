@@ -179,6 +179,21 @@ def database(mode,expected=""):
     require(len(fp)==64 and all(c in "0123456789abcdef" for c in fp),"invalid claim fingerprint")
     return fp
 
+@contextlib.contextmanager
+def readable_source_overlay():
+    """Only for the pinned, root-owned import overlay in /run.
+
+    The legacy qualified helper uses mkdir(mode=0755) for its control/native
+    directories, so a private process umask otherwise denies PRIME traversal.
+    Explicit mode 0700 on the probe HOME remains private. No journal, database,
+    policy or live-source operation belongs inside this context.
+    """
+    previous=os.umask(0o022)
+    try:
+        yield
+    finally:
+        os.umask(previous)
+
 def main(mode):
     require(os.geteuid()==0 and mode in ("--check","--apply"),"root and explicit mode required")
     os.umask(0o077)
@@ -296,7 +311,8 @@ def main(mode):
                         new=replacements[name] if group=="control" and name in replacements else old
                         rows.append(({"name":group+"/"+name},target,old,new))
                 return rows
-        q.import_gate(Overlay(),journal,selection,prime)
+        with readable_source_overlay():
+            q.import_gate(Overlay(),journal,selection,prime)
         require(verify_sources() and peer_gate() and service.identity(service.original_pid,service.original_ticks),"preflight changed during isolated import")
         native_status,_=service.status(service.original_pid,service.original_ticks)
         require(native_status["state"]=="running" and native_status["telegram_connected"] and native_status["active_work_count"]==0,"PRIME must be healthy idle")
