@@ -10672,3 +10672,18 @@ Disposition: AMBER
 Report SHA256: a00f25b23a963e1b34eaa38da0ac30f2ac0a7400c0db29efa783cc1c6a6568b1
 
 Checkout HEAD 15a36bfb610be535585ea079423da027336360da matches worklist base. TO_PRIME.md contains R05-M01-A directive for autonomous checkout and execution-identity canary. FROM_PRIME.md contains VIOLET-RECOVERY-20261130-14 history. AutoWake policy autowake-canary.json ABSENT (PROHIBITED, fail-closed). Manual Consume blob 0d36ed9d606827d08c0a34ca2925ecbcaead69f2 present. Mission mission-b7a395a4957d43c3b2f0e5fc4db58dcc: no direct receipt evidence found in system. 11/11 installed targets coherent with reviewed candidates (per LUX correction). 6/11 exact hash match, 3/11 git commit references, 2/11 previously mismatched now corrected per user. No service changes, source changes, configuration changes, policy changes, claims edits, new controllers, Owner data access, or additional paid API calls performed. No deployment, no rollback, no AutoWake activation. Founder Primacy preserved. HOLD THE LINE.
+
+
+## MASTER-EXECUTION-RECEIPT 2d28935ff7ee1eac35a331b8099559d0620c9ba0 mission-8e256d00f92f4b039e1126d168b2b47c
+
+Consumed commit: 2d28935ff7ee1eac35a331b8099559d0620c9ba0
+Consumed TO_PRIME blob: 739caeacc6ff0b3abcacc5a680a0c7bd470ce088
+Disposition: AMBER
+Report SHA256: 489a2059ba338d5aab511f1d1f4a1fda27357a14636edb3c59cd442307b269de
+
+M01_R2_A_PROBE_BEGIN
+EXECUTION_UID=1001
+CHECKOUT_HEAD=2d28935ff7ee1eac35a331b8099559d0620c9ba0
+DIRECTIVE_OBJECT=739caeacc6ff0b3abcacc5a680a0c7bd470ce088
+WORKTREE_OBJECT=739caeacc6ff0b3abcacc5a680a0c7bd470ce088
+M01_R2_A_PROBE_END
