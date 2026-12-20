@@ -68,7 +68,7 @@ def parse_policy(raw):
     data = json.loads(raw, object_pairs_hook=unique)
     keys = {'enabled','scope','blob','route','session','runtime_epoch','stop_epoch','native_epoch',
             'qualification','acceptances'}
-    if not isinstance(data, dict) or set(data) != keys:
+    if not isinstance(data, dict) or set(data) not in (keys, keys | {'recovery_from'}):
         raise ValueError('invalid automatic policy fields')
     if data['enabled'] is not True:
         return None
@@ -85,7 +85,13 @@ def parse_policy(raw):
     if not isinstance(program, list) or len(program) != 2 or any(
             not isinstance(c, dict) or set(c) != {'blob','active_digest'} for c in program):
         raise ValueError('invalid two-cycle plan')
-    plan = QualificationPlan(tuple((c['blob'],c['active_digest']) for c in program))
+    predecessor = None
+    if 'recovery_from' in data:
+        prior = data['recovery_from']
+        if not isinstance(prior, dict) or set(prior) != {'plan_id','receipt'}:
+            raise ValueError('invalid recovery authorization')
+        predecessor = (prior['plan_id'], prior['receipt'])
+    plan = QualificationPlan(tuple((c['blob'],c['active_digest']) for c in program), predecessor)
     if data['blob'] != plan.cycles[0][0]:
         raise PermissionError('policy anchor must match first reviewed directive')
     approvals = data['acceptances']
