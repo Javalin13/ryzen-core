@@ -40,6 +40,7 @@ class QualificationPlan:
     """Immutable, ordered, exactly-two-distinct-directive authorization."""
     cycles: tuple
     predecessor: tuple | None = None
+    amended_b: tuple | None = None
 
     def __post_init__(self):
         if (type(self.cycles) is not tuple or len(self.cycles) != 2
@@ -57,6 +58,18 @@ class QualificationPlan:
                 or not isinstance(self.predecessor[1], str)
                 or not re.fullmatch(r'[a-f0-9]{40}', self.predecessor[1])):
             raise ValueError('exact failed predecessor plan and receipt required')
+        if self.amended_b is not None and (
+                self.predecessor is None or type(self.amended_b) is not tuple
+                or len(self.amended_b)!=2 or not isinstance(self.amended_b[0],str)
+                or not re.fullmatch(r'[a-f0-9]{40}',self.amended_b[0])
+                or not isinstance(self.amended_b[1],str)
+                or not re.fullmatch(r'[a-f0-9]{64}',self.amended_b[1])
+                or any(self.amended_b[0]==b or self.amended_b[1]==d for b,d in self.cycles)):
+            raise ValueError('distinct amended remaining B directive required')
+
+    def at(self,ordinal):
+        return self.amended_b if ordinal==1 and self.amended_b is not None else self.cycles[ordinal]
+
 
     @property
     def identity(self):
@@ -83,6 +96,28 @@ class QualificationAcceptance:
         if (any(not isinstance(v, str) or not re.fullmatch(p, v) for v,p in fields)
                 or self.decision not in ('accepted','rejected')):
             raise ValueError('invalid independent qualification decision')
+
+# This remediation is deliberately scoped to the one actual R2-A mission.
+R2_PLAN = '9481290042f86a354d0096a4d0d8b0bfb89ee0c1478714038e400a73870da7de'
+R2_A = ('mission-8e256d00f92f4b039e1126d168b2b47c',
+        '2d28935ff7ee1eac35a331b8099559d0620c9ba0',
+        '739caeacc6ff0b3abcacc5a680a0c7bd470ce088',
+        '0951d61a7c08ee9c47b5ea730f19d1fa48913536884fa77dd9ed11d21c16b272',
+        'e1d31e0902dc215aa83da6f4e373786154c9a7d3')
+
+
+@dataclass(frozen=True)
+class EvidenceAdjudication(QualificationAcceptance):
+    evidence_sha256: str
+
+    def __post_init__(self):
+        super().__post_init__()
+        if not isinstance(self.evidence_sha256,str) or not re.fullmatch(r'[a-f0-9]{64}',self.evidence_sha256):
+            raise ValueError('independent evidence digest required')
+
+    def identity_tuple(self):
+        return self.cycle,self.base,self.blob,self.digest,self.receipt
+
 
 def _active_at(repo, commit, blob, extract_active):
     """Read actual Git bytes, with the installed host's active-task parser."""
@@ -174,6 +209,16 @@ class NativeWakeClaims(WakeClaims):
                 digest TEXT NOT NULL UNIQUE,
                 disposition TEXT, current_instruction INTEGER,
                 decision TEXT CHECK(decision IN ('accepted','rejected')))""")
+            # Append a separate adjudication ledger; fail-stopped R2 and both
+            # historical dispositions are never rewritten. No new program.
+            db.execute("""CREATE TABLE IF NOT EXISTS wake_r2_resolution (
+                singleton INTEGER PRIMARY KEY CHECK(singleton=1),
+                plan_id TEXT NOT NULL, b_blob TEXT NOT NULL, b_digest TEXT NOT NULL,
+                a_evidence TEXT NOT NULL, state TEXT NOT NULL
+                    CHECK(state IN ('running','awaiting_b','complete','failed')),
+                reason TEXT, b_evidence TEXT, b_decision TEXT
+                    CHECK(b_decision IN ('accepted','rejected')))""")
+
 
 
     # Fixed SQL identifiers only, never interpolated from policy.
@@ -212,6 +257,90 @@ class NativeWakeClaims(WakeClaims):
         if any(blob == rows[0][6] or digest == rows[0][7] for blob,digest in plan.cycles):
             raise PermissionError('predecessor replay denied')
 
+    def _resolution(self, db):
+        return db.execute("""SELECT plan_id,b_blob,b_digest,a_evidence,state,reason,b_evidence,b_decision
+                             FROM wake_r2_resolution WHERE singleton=1""").fetchone()
+
+    def _r2_a_gate(self,db,plan):
+        if plan.identity!=R2_PLAN or plan.amended_b is None:
+            raise PermissionError('only the exact founder-approved R2 remaining slot')
+        self._predecessor_gate(db,plan)
+        p=db.execute("SELECT plan_id,state,reason FROM wake_qualification_r2 WHERE singleton=1").fetchone()
+        if p!=(R2_PLAN,'failed','non_green_or_historical_receipt'):
+            raise PermissionError('original R2 fail-stop must remain preserved')
+        a=db.execute("""SELECT m.cycle,c.admitted_commit,c.admitted_blob,c.digest,c.receipt,
+            c.state,s.disposition,s.current_instruction,s.decision
+            FROM wake_qualification_slots_r2 s JOIN wake_claims c USING(digest)
+            JOIN wake_missions m USING(digest) WHERE s.ordinal=0""").fetchone()
+        if a!=(*R2_A,'receipted','AMBER',1,None):
+            raise PermissionError('exact closed current AMBER R2-A required')
+
+    def adjudicate(self,plan,decision):
+        """Trusted host conveys independent proof, not a model disposition.
+        Exactly the already spent R2-A slot and one successor B may be adjudicated.
+        The root-controlled policy is the authority boundary.
+        """
+        if not isinstance(decision,EvidenceAdjudication):
+            raise PermissionError('independent evidence adjudication required')
+        with closing(self._connect()) as db,db:
+            db.execute('BEGIN IMMEDIATE')
+            self._r2_a_gate(db,plan)
+            r=self._resolution(db)
+            if decision.identity_tuple()==R2_A:
+                if decision.decision!='accepted':
+                    raise PermissionError('no continuation authorized')
+                if r:
+                    if r[:4]!=(R2_PLAN,*plan.amended_b,decision.evidence_sha256):
+                        raise PermissionError('adjudication cannot be rewritten')
+                    return True
+                if db.execute("SELECT COUNT(*) FROM wake_qualification_slots_r2").fetchone()!=(1,):
+                    raise PermissionError('remaining slot is not fresh')
+                if db.execute("SELECT 1 FROM wake_claims WHERE state!='receipted' OR digest=? OR admitted_blob=?",
+                              (plan.amended_b[1],plan.amended_b[0])).fetchone():
+                    raise PermissionError('active claim or amended B replay')
+                db.execute("INSERT INTO wake_r2_resolution VALUES (1,?,?,?,?,'running',NULL,NULL,NULL)",
+                           (R2_PLAN,*plan.amended_b,decision.evidence_sha256))
+                return True
+            if r is None or r[:3]!=(R2_PLAN,*plan.amended_b):
+                raise PermissionError('A adjudication absent or differs')
+            b=db.execute("""SELECT m.cycle,c.admitted_commit,c.admitted_blob,c.digest,c.receipt,
+                c.state,s.disposition,s.current_instruction,s.decision
+                FROM wake_qualification_slots_r2 s JOIN wake_claims c USING(digest)
+                JOIN wake_missions m USING(digest) WHERE s.ordinal=1""").fetchone()
+            if b is None or b[:5]!=decision.identity_tuple() or b[2:4]!=plan.amended_b or b[5]!='receipted':
+                raise PermissionError('B evidence is not correlated to remaining claim')
+            if r[7] is not None:
+                if r[6:]!=(decision.evidence_sha256,decision.decision):
+                    raise PermissionError('B adjudication cannot be rewritten')
+                return r[7]=='accepted'
+            if r[4]!='awaiting_b' or b[6] not in ('GREEN','AMBER') or b[7:]!=(1,None):
+                raise PermissionError('B is not eligible for independent adjudication')
+            accepted=decision.decision=='accepted'
+            db.execute("""UPDATE wake_r2_resolution SET state=?,reason=?,b_evidence=?,b_decision=?
+                WHERE singleton=1 AND state='awaiting_b'""",
+                ('complete' if accepted else 'failed',None if accepted else 'independent_rejection',
+                 decision.evidence_sha256,decision.decision))
+            return accepted
+
+    def _resolution_position(self,db,plan,r,rows):
+        self._r2_a_gate(db,plan)
+        if r is None or r[:3]!=(R2_PLAN,*plan.amended_b):
+            raise PermissionError('reviewed amended B requires durable A adjudication')
+        if not rows or rows[0]!=(0,R2_A[3],None) or len(rows)>2:
+            raise RuntimeError('historical A slot changed')
+        if len(rows)==2 and rows[1]!=(1,plan.amended_b[1],None):
+            raise RuntimeError('remaining slot differs')
+        if r[4]=='failed':return 'failed',None
+        if r[4]=='complete':
+            if len(rows)!=2 or r[7]!='accepted' or not r[6]:
+                raise RuntimeError('completed adjudication differs')
+            return 'complete',None
+        if r[4]=='awaiting_b':
+            if len(rows)!=2:raise RuntimeError('missing B slot')
+            return 'waiting',None
+        if r[4]!='running':raise RuntimeError('invalid continuation state')
+        return ('ready',1) if len(rows)==1 else ('waiting',None)
+
     def _qualification_position(self, db, plan):
         if not isinstance(plan, QualificationPlan):
             raise PermissionError('reviewed two-cycle plan required')
@@ -220,6 +349,12 @@ class NativeWakeClaims(WakeClaims):
         program_table, slots_table = self._tables(plan)
         program = db.execute(f"SELECT plan_id,state FROM {program_table} WHERE singleton=1").fetchone()
         rows = db.execute(f"SELECT ordinal,digest,decision FROM {slots_table} ORDER BY ordinal").fetchall()
+        if plan.predecessor is not None:
+            r=self._resolution(db)
+            if plan.amended_b is not None:
+                return self._resolution_position(db,plan,r,rows)
+            if r is not None:
+                raise PermissionError('original B directive permanently superseded by adjudication')
         if program is None:
             if rows: raise RuntimeError('orphan qualification slots')
             if plan.predecessor is not None:
@@ -272,7 +407,12 @@ class NativeWakeClaims(WakeClaims):
                 FROM {slots} s JOIN wake_claims c USING(digest)
                 JOIN wake_missions m USING(digest) WHERE s.digest=?""", (mission.digest,)).fetchone()
             if row != (mission.base, mission.blob, mission.cycle): return False
-            db.execute(f"UPDATE {program} SET state='failed', reason=? WHERE singleton=1 AND state='running'", (reason,))
+            if (program==self._RECOVERY[0] and slot[2]==1
+                    and self._resolution(db) is not None):
+                db.execute("UPDATE wake_r2_resolution SET state='failed',reason=? WHERE singleton=1 AND b_digest=? AND state='running'",
+                           (reason,mission.digest))
+            else:
+                db.execute(f"UPDATE {program} SET state='failed', reason=? WHERE singleton=1 AND state='running'", (reason,))
             return True
 
     def accept_qualification(self, plan, decision):
@@ -282,7 +422,7 @@ class NativeWakeClaims(WakeClaims):
         ledger checks exact immutable correlation and requires GREEN/current;
         receipt transport success alone never counts as independent acceptance.
         """
-        if not isinstance(decision, QualificationAcceptance):
+        if plan.amended_b is not None or not isinstance(decision, QualificationAcceptance):
             raise PermissionError('independent host decision required')
         with closing(self._connect()) as db, db:
             db.execute('BEGIN IMMEDIATE')
@@ -332,7 +472,7 @@ class NativeWakeClaims(WakeClaims):
                 if qualification is not None:
                     if (qualification_state[0] != 'waiting' or slot is None
                             or slot[:2] != self._tables(qualification)
-                            or qualification.cycles[slot[2]] != (current.blob, digest)):
+                            or qualification.at(slot[2]) != (current.blob, digest)):
                         return None
                 binding = db.execute("SELECT cycle FROM wake_missions WHERE digest=?",
                                      (digest,)).fetchone()
@@ -344,7 +484,7 @@ class NativeWakeClaims(WakeClaims):
             ordinal = None
             if qualification is not None:
                 phase, ordinal = qualification_state
-                if phase != 'ready' or qualification.cycles[ordinal] != (current.blob, digest):
+                if phase != 'ready' or qualification.at(ordinal) != (current.blob, digest):
                     return None
                 program, slots = self._tables(qualification)
                 db.execute(f"INSERT OR IGNORE INTO {program} VALUES (1,?,'running',NULL)", (qualification.identity,))
@@ -382,7 +522,11 @@ class NativeWakeClaims(WakeClaims):
                     JOIN wake_qualification p ON p.singleton=1 WHERE s.digest=wake_claims.digest
                     AND p.state!='running') AND NOT EXISTS (SELECT 1 FROM wake_qualification_slots_r2 s
                     JOIN wake_qualification_r2 p ON p.singleton=1 WHERE s.digest=wake_claims.digest
-                    AND p.state!='running') AND EXISTS (SELECT 1 FROM wake_missions
+                    AND p.state!='running' AND NOT (s.ordinal=1 AND EXISTS (
+                        SELECT 1 FROM wake_r2_resolution r WHERE r.singleton=1
+                        AND r.plan_id=p.plan_id AND r.b_digest=s.digest
+                        AND r.b_blob=wake_claims.admitted_blob AND r.state='running')))
+                    AND EXISTS (SELECT 1 FROM wake_missions
                 WHERE digest=? AND cycle=?)""",
                 (after, mission.digest, mission.base, mission.blob, before,
                  mission.digest, mission.cycle)).rowcount == 1
@@ -425,7 +569,12 @@ class NativeWakeClaims(WakeClaims):
                 program, slots, ordinal = slot
                 db.execute(f'UPDATE {slots} SET disposition=?,current_instruction=? WHERE ordinal=?',
                            (reported_disposition,int(current_instruction),ordinal))
-                if reported_disposition != 'GREEN' or not current_instruction:
+                if program==self._RECOVERY[0] and ordinal==1 and self._resolution(db) is not None:
+                    eligible=reported_disposition in ('GREEN','AMBER') and current_instruction
+                    count=db.execute("UPDATE wake_r2_resolution SET state=?,reason=? WHERE singleton=1 AND b_digest=? AND state='running'",
+                        ('awaiting_b' if eligible else 'failed',None if eligible else 'noneligible_b_receipt',mission.digest)).rowcount
+                    if count!=1:raise RuntimeError('remaining slot resolution drift')
+                elif reported_disposition != 'GREEN' or not current_instruction:
                     db.execute(f"UPDATE {program} SET state='failed',reason='non_green_or_historical_receipt' WHERE singleton=1 AND state='running'")
             return closed
 
