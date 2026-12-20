@@ -8,7 +8,7 @@ import asyncio
 from dataclasses import dataclass
 import re
 
-from autobridge_native_ingress import NativeWakeClaims, deliver_once, observe_master_wake
+from autobridge_native_ingress import NativeWakeClaims, QualificationPlan, deliver_once, observe_master_wake
 from autobridge_wake import ConsumeWake
 
 
@@ -121,7 +121,7 @@ class HermesRouteBinding:
 
     async def admit_canonical(self, claims, repo, wake, previous_active_digest,
                               *, authenticated, approved_blob, extract_active,
-                              reauthorize):
+                              reauthorize, qualification=None):
         """Host-owned automatic ingress; manual uses shared reservation separately.
 
         reauthorize is the existing host's async current authority/stop/scope
@@ -129,6 +129,8 @@ class HermesRouteBinding:
         """
         if not isinstance(wake, ConsumeWake):
             raise ValueError("automatic route requires an authenticated wake envelope")
+        if not isinstance(qualification, QualificationPlan) or self.commit_guard is None:
+            raise PermissionError("canonical automatic admission requires reviewed qualification and native commit guard")
         if not callable(reauthorize):
             raise TypeError("current host authorization check required")
         if not isinstance(claims, NativeWakeClaims):
@@ -138,7 +140,9 @@ class HermesRouteBinding:
         mission = await asyncio.to_thread(
             claims.reserve_canonical, repo, wake, previous_active_digest,
             authenticated=authenticated, approved_blob=approved_blob,
-            extract_active=extract_active)
+            extract_active=extract_active, qualification=qualification)
+        if mission is not None and not await asyncio.to_thread(claims.owns_qualification, qualification, mission):
+            raise PermissionError("canonical automatic claim is not owned by qualification")
 
         async def revalidate(pinned):
             # Repeat the actual Git observation after staging, not a cached
