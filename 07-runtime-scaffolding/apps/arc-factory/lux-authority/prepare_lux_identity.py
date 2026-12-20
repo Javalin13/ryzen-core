@@ -108,10 +108,14 @@ def group_names(user):
 
 
 def sudo_result(code,stdout,stderr):
-    raw=(stdout+stderr).lower()
-    if code==0: return "GRANTED_OR_REQUIRES_REVIEW"
-    if code==1 and (b"not allowed to run sudo" in raw or b"not in the sudoers" in raw):
+    # The live host reported an explicit negative listing with a successful
+    # list-query exit code. Accept only the complete, unambiguous English
+    # denial for the exact account (no appended grant or warning).
+    raw=b"\n".join(part.strip() for part in (stdout,stderr) if part.strip()).lower()
+    if code in (0,1) and re.fullmatch(
+            rb"user prime is not allowed to run sudo on [a-z0-9._-]+\.",raw):
         return "DENIED"
+    if code==0: return "GRANTED_OR_REQUIRES_REVIEW"
     return "UNKNOWN"
 
 
