@@ -7,6 +7,7 @@ a Git notification into a synthetic Founder message. No model or network loop.
 """
 from contextlib import closing
 from dataclasses import dataclass
+import json
 import hashlib
 import re
 import subprocess
@@ -32,6 +33,46 @@ class VerifiedRemoteReceipt:
     reported_disposition: str
     current_instruction: bool
 
+
+
+@dataclass(frozen=True)
+class QualificationPlan:
+    """Immutable, ordered, exactly-two-distinct-directive authorization."""
+    cycles: tuple
+
+    def __post_init__(self):
+        if (type(self.cycles) is not tuple or len(self.cycles) != 2
+                or any(type(c) is not tuple or len(c) != 2
+                       or not isinstance(c[0], str) or not re.fullmatch(r'[a-f0-9]{40}', c[0])
+                       or not isinstance(c[1], str) or not re.fullmatch(r'[a-f0-9]{64}', c[1])
+                       for c in self.cycles)
+                or self.cycles[0][0] == self.cycles[1][0]
+                or self.cycles[0][1] == self.cycles[1][1]):
+            raise ValueError('exactly two distinct reviewed directive blobs and active digests required')
+
+    @property
+    def identity(self):
+        return hashlib.sha256(json.dumps(('R05-two-cycle-v1', self.cycles),
+                            separators=(',', ':')).encode()).hexdigest()
+
+
+@dataclass(frozen=True)
+class QualificationAcceptance:
+    """Host-authenticated independent decision; never inferred from a receipt."""
+    cycle: str
+    base: str
+    blob: str
+    digest: str
+    receipt: str
+    decision: str
+
+    def __post_init__(self):
+        fields = ((self.cycle, r'mission-[a-f0-9]{32}'), (self.base, r'[a-f0-9]{40}'),
+                  (self.blob, r'[a-f0-9]{40}'), (self.digest, r'[a-f0-9]{64}'),
+                  (self.receipt, r'[a-f0-9]{40}'))
+        if (any(not isinstance(v, str) or not re.fullmatch(p, v) for v,p in fields)
+                or self.decision not in ('accepted','rejected')):
+            raise ValueError('invalid independent qualification decision')
 
 def _active_at(repo, commit, blob, extract_active):
     """Read actual Git bytes, with the installed host's active-task parser."""
@@ -101,10 +142,107 @@ class NativeWakeClaims(WakeClaims):
                 ON wake_claims((1)) WHERE state != 'receipted'""")
             db.execute("""CREATE TABLE IF NOT EXISTS wake_missions (
                 digest TEXT PRIMARY KEY, cycle TEXT NOT NULL UNIQUE)""")
+            # Same durable SQLite database and transaction as native claims.
+            # One immutable program; no auto-reset or second program after stop.
+            db.execute("""CREATE TABLE IF NOT EXISTS wake_qualification (
+                singleton INTEGER PRIMARY KEY CHECK(singleton=1),
+                plan_id TEXT NOT NULL, state TEXT NOT NULL
+                    CHECK(state IN ('running','failed','complete')),
+                reason TEXT)""")
+            db.execute("""CREATE TABLE IF NOT EXISTS wake_qualification_slots (
+                ordinal INTEGER PRIMARY KEY CHECK(ordinal IN (0,1)),
+                digest TEXT NOT NULL UNIQUE,
+                disposition TEXT, current_instruction INTEGER,
+                decision TEXT CHECK(decision IN ('accepted','rejected')))""")
+
+    def _qualification_position(self, db, plan):
+        if not isinstance(plan, QualificationPlan):
+            raise PermissionError('reviewed two-cycle plan required')
+        program = db.execute("SELECT plan_id,state FROM wake_qualification WHERE singleton=1").fetchone()
+        rows = db.execute("SELECT ordinal,digest,decision FROM wake_qualification_slots ORDER BY ordinal").fetchall()
+        if program is None:
+            if rows: raise RuntimeError('orphan qualification slots')
+            return 'ready', 0
+        if program[0] != plan.identity:
+            raise PermissionError('durable qualification identity differs; no reset')
+        for index, (ordinal,digest,decision) in enumerate(rows):
+            if (ordinal != index or digest != plan.cycles[index][1]
+                    or (index < len(rows)-1 and decision != 'accepted')):
+                raise RuntimeError('qualification slot integrity differs')
+        if program[1] == 'failed': return 'failed', None
+        if program[1] == 'complete':
+            if len(rows) != 2 or any(r[2] != 'accepted' for r in rows):
+                raise RuntimeError('invalid completed qualification')
+            return 'complete', None
+        if rows and rows[-1][2] is None: return 'waiting', None
+        if rows and rows[-1][2] != 'accepted': raise RuntimeError('invalid running qualification')
+        if len(rows) >= 2: raise RuntimeError('qualification budget exhausted without completion')
+        return 'ready', len(rows)
+
+    def qualification_status(self, plan):
+        with closing(self._connect()) as db, db:
+            db.execute('BEGIN')
+            return self._qualification_position(db, plan)
+
+    def owns_qualification(self, plan, mission):
+        with closing(self._connect()) as db, db:
+            db.execute('BEGIN')
+            self._qualification_position(db, plan)
+            row = db.execute("""SELECT c.admitted_commit,c.admitted_blob,m.cycle
+                FROM wake_qualification_slots s JOIN wake_claims c USING(digest)
+                JOIN wake_missions m USING(digest) WHERE s.digest=?""", (mission.digest,)).fetchone()
+            return row == (mission.base, mission.blob, mission.cycle)
+
+    def halt_qualification(self, mission, reason):
+        """Persist a fail-stop only for the exact qualification claim, not manual work."""
+        if reason not in ('staging_denied','uncertain_stage_or_dispatch','admission_unconfirmed','admission_record_failed'):
+            raise ValueError('invalid qualification failure reason')
+        with closing(self._connect()) as db, db:
+            db.execute('BEGIN IMMEDIATE')
+            row = db.execute("""SELECT c.admitted_commit,c.admitted_blob,m.cycle
+                FROM wake_qualification_slots s JOIN wake_claims c USING(digest)
+                JOIN wake_missions m USING(digest) WHERE s.digest=?""", (mission.digest,)).fetchone()
+            if row != (mission.base, mission.blob, mission.cycle): return False
+            db.execute("UPDATE wake_qualification SET state='failed', reason=? WHERE singleton=1 AND state='running'", (reason,))
+            return True
+
+    def accept_qualification(self, plan, decision):
+        """Only a trusted host's independently authenticated decision may call this.
+
+        The host must authenticate LUX/Founder provenance before calling. The
+        ledger checks exact immutable correlation and requires GREEN/current;
+        receipt transport success alone never counts as independent acceptance.
+        """
+        if not isinstance(decision, QualificationAcceptance):
+            raise PermissionError('independent host decision required')
+        with closing(self._connect()) as db, db:
+            db.execute('BEGIN IMMEDIATE')
+            phase, _ = self._qualification_position(db, plan)
+            row = db.execute("""SELECT s.ordinal,s.decision,s.disposition,s.current_instruction,
+                c.admitted_commit,c.admitted_blob,m.cycle,c.state,c.receipt
+                FROM wake_qualification_slots s JOIN wake_claims c USING(digest)
+                JOIN wake_missions m USING(digest) WHERE s.digest=?""", (decision.digest,)).fetchone()
+            if row is None or row[4:] != (decision.base,decision.blob,decision.cycle,'receipted',decision.receipt):
+                raise PermissionError('independent decision not correlated to durable receipt')
+            ordinal, existing, reported, current = row[:4]
+            if existing is not None:
+                if existing != decision.decision: raise PermissionError('independent decision cannot be rewritten')
+                return existing == 'accepted'
+            if phase == 'failed': return False
+            if phase != 'waiting': raise PermissionError('qualification decision not expected')
+            if decision.decision == 'rejected' or reported != 'GREEN' or current != 1:
+                db.execute("UPDATE wake_qualification_slots SET decision='rejected' WHERE ordinal=?", (ordinal,))
+                db.execute("UPDATE wake_qualification SET state='failed',reason='independent_rejection' WHERE singleton=1")
+                return False
+            db.execute("UPDATE wake_qualification_slots SET decision='accepted' WHERE ordinal=?", (ordinal,))
+            if ordinal == 1:
+                db.execute("UPDATE wake_qualification SET state='complete' WHERE singleton=1")
+            return True
+
 
     def reserve(self, wake, current, previous_active_digest, *, authenticated,
                 actionable, is_ancestor, observed_wake_blob,
-                observed_wake_active_digest):
+                observed_wake_active_digest, qualification=None):
         if authenticated is not True or actionable is not True:
             raise PermissionError("wake not authorized/actionable")
         digest = validate_consume_wake(
@@ -113,11 +251,18 @@ class NativeWakeClaims(WakeClaims):
             observed_wake_active_digest=observed_wake_active_digest)
         with closing(self._connect()) as db, db:
             db.execute("BEGIN IMMEDIATE")
+            qualification_state = self._qualification_position(db, qualification) if qualification is not None else None
             row = db.execute("""SELECT digest, admitted_commit, admitted_blob,
                 state FROM wake_claims WHERE state != 'receipted'""").fetchone()
             if row:
                 if row[0] != digest or row[3] != 'claimed':
                     return None  # busy or uncertain; reconcile, never replay
+                slot = db.execute('SELECT ordinal FROM wake_qualification_slots WHERE digest=?', (digest,)).fetchone()
+                if qualification is None and slot is not None: return None
+                if qualification is not None:
+                    if (qualification_state[0] != 'waiting' or slot is None
+                            or qualification.cycles[slot[0]] != (current.blob, digest)):
+                        return None
                 binding = db.execute("SELECT cycle FROM wake_missions WHERE digest=?",
                                      (digest,)).fetchone()
                 if binding is None:
@@ -125,15 +270,23 @@ class NativeWakeClaims(WakeClaims):
                 return PinnedMission(digest, row[1], row[2], binding[0])
             if db.execute("SELECT 1 FROM wake_claims WHERE digest=?", (digest,)).fetchone():
                 return None
+            ordinal = None
+            if qualification is not None:
+                phase, ordinal = qualification_state
+                if phase != 'ready' or qualification.cycles[ordinal] != (current.blob, digest):
+                    return None
+                db.execute("INSERT OR IGNORE INTO wake_qualification VALUES (1,?,'running',NULL)", (qualification.identity,))
             import uuid
             cycle = "mission-" + uuid.uuid4().hex
             db.execute("INSERT INTO wake_claims VALUES (?, ?, ?, 'claimed', NULL)",
                        (digest, current.commit, current.blob))
             db.execute("INSERT INTO wake_missions VALUES (?, ?)", (digest, cycle))
+            if ordinal is not None:
+                db.execute("INSERT INTO wake_qualification_slots VALUES (?,?,NULL,NULL,NULL)", (ordinal,digest))
             return PinnedMission(digest, current.commit, current.blob, cycle)
 
     def reserve_canonical(self, repo, wake, previous_active_digest, *,
-                          authenticated, approved_blob, extract_active):
+                          authenticated, approved_blob, extract_active, qualification=None):
         """Shared manual/automatic source observation and durable reservation.
 
         Both entrypoints must use this same database and the same installed
@@ -147,13 +300,15 @@ class NativeWakeClaims(WakeClaims):
         return self.reserve(
             wake, current, previous_active_digest, authenticated=True,
             actionable=True, is_ancestor=True, observed_wake_blob=wake.blob,
-            observed_wake_active_digest=observed)
+            observed_wake_active_digest=observed, qualification=qualification)
 
     def _pinned_transition(self, mission, before, after):
         with closing(self._connect()) as db, db:
             return db.execute("""UPDATE wake_claims SET state=?
                 WHERE digest=? AND admitted_commit=? AND admitted_blob=?
-                AND state=? AND EXISTS (SELECT 1 FROM wake_missions
+                AND state=? AND NOT EXISTS (SELECT 1 FROM wake_qualification_slots s
+                    JOIN wake_qualification p ON p.singleton=1 WHERE s.digest=wake_claims.digest
+                    AND p.state!='running') AND EXISTS (SELECT 1 FROM wake_missions
                 WHERE digest=? AND cycle=?)""",
                 (after, mission.digest, mission.base, mission.blob, before,
                  mission.digest, mission.cycle)).rowcount == 1
@@ -173,20 +328,31 @@ class NativeWakeClaims(WakeClaims):
     def admit(self, *args, **kwargs):
         raise RuntimeError("use shared native reserve/dispatch path")
 
-    def finish(self, mission, *, receipt_commit, verified_receipt):
+    def finish(self, mission, *, receipt_commit, verified_receipt,
+               reported_disposition=None, current_instruction=None):
         """Only a trusted verifier's exact binding can close the active claim."""
         if (not re.fullmatch(r"[0-9a-f]{40}", receipt_commit)
                 or verified_receipt != (mission.cycle, mission.base, mission.blob)):
             raise ValueError("receipt not correlated")
         with closing(self._connect()) as db, db:
+            db.execute("BEGIN IMMEDIATE")
             row = db.execute("""SELECT c.admitted_commit, c.admitted_blob, m.cycle
                 FROM wake_claims c JOIN wake_missions m USING(digest)
                 WHERE c.digest=?""", (mission.digest,)).fetchone()
             if row != (mission.base, mission.blob, mission.cycle):
                 raise ValueError("not the admitted mission")
-            return db.execute("""UPDATE wake_claims SET state='receipted', receipt=?
-                WHERE digest=? AND state='dispatched'""",
-                (receipt_commit, mission.digest)).rowcount == 1
+            slot = db.execute('SELECT ordinal FROM wake_qualification_slots WHERE digest=?', (mission.digest,)).fetchone()
+            if slot is not None and (reported_disposition not in ('GREEN','AMBER','RED','BLOCKED')
+                    or type(current_instruction) is not bool):
+                raise ValueError('qualification receipt must carry verified disposition and freshness')
+            closed = db.execute("""UPDATE wake_claims SET state='receipted', receipt=?
+                WHERE digest=? AND state='dispatched'""", (receipt_commit, mission.digest)).rowcount == 1
+            if closed and slot is not None:
+                db.execute('UPDATE wake_qualification_slots SET disposition=?,current_instruction=? WHERE ordinal=?',
+                           (reported_disposition,int(current_instruction),slot[0]))
+                if reported_disposition != 'GREEN' or not current_instruction:
+                    db.execute("UPDATE wake_qualification SET state='failed',reason='non_green_or_historical_receipt' WHERE singleton=1 AND state='running'")
+            return closed
 
     def active_mission(self):
         """Read the exact durable outstanding claim; never retry or mutate it."""
@@ -239,7 +405,9 @@ class NativeWakeClaims(WakeClaims):
         if after != before or _head(repo) != before.head:
             return None
         if not self.finish(mission, receipt_commit=before.head,
-                           verified_receipt=(mission.cycle, mission.base, mission.blob)):
+                           verified_receipt=(mission.cycle, mission.base, mission.blob),
+                           reported_disposition=match[2],
+                           current_instruction=match[4] == "Current instruction."):
             return None
         return VerifiedRemoteReceipt(mission, before.head, match[2],
                                      match[4] == "Current instruction.")
@@ -263,14 +431,21 @@ async def deliver_once(claims, mission, *, stage_and_authorize, native_admit):
     # An exception or cancellation leaves staging uncertain; never replay it.
     if not claims.begin_staging(mission):
         return "already_started"
-    if await stage_and_authorize(mission) is not True:
-        if not claims.release_denied_stage(mission):
-            raise RuntimeError("stage disposition uncertain; reconcile")
-        return "not_authorized_or_stale"
-    if not claims.begin_pinned(mission):
-        return "already_started"
-    if await native_admit(mission) is not True:
-        return "admission_unconfirmed"
-    if not claims.mark_dispatched(mission.digest):
-        raise RuntimeError("admission recorded by host; reconcile durable claim")
-    return "admitted_not_completed"
+    try:
+        if await stage_and_authorize(mission) is not True:
+            if not claims.halt_qualification(mission, 'staging_denied') and not claims.release_denied_stage(mission):
+                raise RuntimeError('stage disposition uncertain; reconcile')
+            return "not_authorized_or_stale"
+        if not claims.begin_pinned(mission):
+            return "already_started"
+        if await native_admit(mission) is not True:
+            claims.halt_qualification(mission, 'admission_unconfirmed')
+            return "admission_unconfirmed"
+        if not claims.mark_dispatched(mission.digest):
+            claims.halt_qualification(mission, 'admission_record_failed')
+            raise RuntimeError("admission recorded by host; reconcile durable claim")
+        return "admitted_not_completed"
+    except BaseException:
+        claims.halt_qualification(mission, 'uncertain_stage_or_dispatch')
+        raise
+
