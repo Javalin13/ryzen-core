@@ -15,7 +15,8 @@ from dataclasses import dataclass, replace
 
 from autobridge_manual_host import CONTROL, _root_file, open_claims
 from autobridge_native_ingress import (observe_master_wake, QualificationPlan,
-                                        QualificationAcceptance, EvidenceAdjudication)
+                                        QualificationAcceptance, EvidenceAdjudication,
+                                        SignedQualificationPlan)
 from autobridge_wake import ConsumeWake
 from autobridge_hermes_route import HermesRouteBinding, StagedWake
 
@@ -69,12 +70,19 @@ def parse_policy(raw):
     data = json.loads(raw, object_pairs_hook=unique)
     keys = {'enabled','scope','blob','route','session','runtime_epoch','stop_epoch','native_epoch',
             'qualification','acceptances'}
-    if not isinstance(data, dict) or set(data) not in (keys, keys | {'recovery_from'}, keys | {'recovery_from','amended_b','adjudications'}):
+    if not isinstance(data, dict) or set(data) not in (keys, keys | {'recovery_from'}, keys | {'recovery_from','amended_b','adjudications'}, keys | {'lux_key_id'}):
         raise ValueError('invalid automatic policy fields')
     if data['enabled'] is not True:
         return None
-    if data['scope'] != 'reviewed-read-only-canary':
+    signed='lux_key_id' in data
+    if data['scope'] != ('reviewed-signed-read-only-canary' if signed else 'reviewed-read-only-canary'):
         raise PermissionError('automatic scope not approved')
+    if signed:
+        from lux_native_handoff import KEY_ID
+        if data['lux_key_id']!=KEY_ID or data['acceptances']!=[]:
+            raise PermissionError('exact LUX signing authority and no unsigned decisions required')
+        if not isinstance(data['runtime_epoch'],str) or not re.fullmatch(r'0|[1-9][0-9]{0,15}',data['runtime_epoch']):
+            raise ValueError('signed policy runtime epoch differs')
     if not isinstance(data['blob'], str) or not re.fullmatch(r'[0-9a-f]{40}', data['blob']):
         raise ValueError('exact reviewed directive required')
     if any(not isinstance(data[k], str) or not 0 < len(data[k]) <= 512
@@ -98,7 +106,9 @@ def parse_policy(raw):
         if not isinstance(value,dict) or set(value)!={'blob','active_digest'}:
             raise ValueError('invalid amended B')
         amended=(value['blob'],value['active_digest'])
-    plan = QualificationPlan(tuple((c['blob'],c['active_digest']) for c in program), predecessor, amended)
+    cycles=tuple((c['blob'],c['active_digest']) for c in program)
+    plan=(SignedQualificationPlan(cycles,key_id=data['lux_key_id']) if signed else
+          QualificationPlan(cycles, predecessor, amended))
     if data['blob'] != plan.cycles[0][0]:
         raise PermissionError('policy anchor must match first reviewed directive')
     approvals = data['acceptances']
@@ -168,6 +178,53 @@ def bound_route(runner, policy):
     return authority, adapter, source
 
 
+async def consume_signed(runner,configured,claims,repo):
+    """Existing Hermes tick, one exact signed slot; no dispatch on this tick.
+
+    Network observation is outside SQLite. The commit and both local guard
+    checks run synchronously on the Hermes event-loop owner (no await between
+    guards and commit); later dispatch rechecks current native authority.
+    """
+    from lux_native_handoff import read_root_bundle,read_envelope,route_hash
+    from master_alignment_guard import capture
+    plan=configured.qualification
+    pending=await asyncio.to_thread(claims.pending_signed_slot,plan)
+    if pending is None:return 'qualification_acceptance_pending'
+    ordinal,mission,receipt=pending
+    route=bound_route(runner,configured)
+    if route is None:return 'route_unavailable'
+    authority,adapter,source=route
+    bundle=read_root_bundle(plan.identity,ordinal,plan.key_id)
+    if bundle is None:return 'lux_root_grant_pending'
+    envelope=read_envelope(plan.identity,ordinal)
+    if envelope is None:return 'lux_signed_decision_pending'
+    s=bundle.snapshot
+    if ((s.cycle,s.base,s.blob,s.digest,s.receipt)!=(mission.cycle,mission.base,mission.blob,mission.digest,receipt)
+            or s.route_sha256!=route_hash(configured)
+            or (s.runtime_epoch,s.stop_epoch,s.native_epoch)!=(int(configured.runtime_epoch),configured.stop_epoch,configured.native_epoch)):
+        raise PermissionError('root-reviewed claim or route differs')
+    observed=await asyncio.to_thread(capture,repo)
+    if (observed.head!=receipt or dict(observed.blobs).get('TO_PRIME.md')!=mission.blob
+            or dict(observed.blobs).get('FROM_PRIME.md')!=bundle.receipt_blob):
+        raise PermissionError('canonical receipt or instruction changed')
+
+    def review_current(i,m,r):
+        if (i,m,r)!=pending or read_policy()!=configured:
+            raise PermissionError('signed policy or claim changed')
+        current=bound_route(runner,configured)
+        if (current is None or current[0] is not authority or current[1] is not adapter
+                or route_identity(current[2])!=route_identity(source)):
+            raise PermissionError('native authority changed')
+        fresh=read_root_bundle(plan.identity,ordinal,plan.key_id)
+        if fresh!=bundle or read_envelope(plan.identity,ordinal)!=envelope:
+            raise PermissionError('trusted grant or signed handoff changed')
+        return fresh.snapshot,fresh.grant,fresh.public
+
+    # Deliberately no to_thread here: route/stop checks are event-loop owned.
+    accepted=claims.accept_signed_qualification(plan,envelope,review_current=review_current)
+    return 'lux_signed_decision_accepted' if accepted else 'lux_signed_decision_rejected'
+
+
 async def tick(runner):
     import dispatch_freshness as dispatcher
     # A missing policy is disabled, without any Git or SQLite access.
@@ -177,6 +234,9 @@ async def tick(runner):
     plan = configured.qualification
     if not isinstance(plan, QualificationPlan):
         return 'qualification_required'
+    if isinstance(plan,SignedQualificationPlan):
+        from lux_native_handoff import check_host_boundary
+        check_host_boundary(plan.key_id)
     claims = await asyncio.to_thread(open_claims)
     # Only root-owned reviewed host policy can convey an independent decision.
     # Neither a model-produced receipt nor a successful local classification is an ACK.
@@ -197,7 +257,10 @@ async def tick(runner):
         return 'receipt_verified_sync_pending' if receipt is not None else 'receipt_pending'
     if phase == 'complete': return 'qualification_complete'
     if phase == 'failed': return 'qualification_halted'
-    if phase != 'ready': return 'qualification_acceptance_pending'
+    if phase != 'ready':
+        if isinstance(plan,SignedQualificationPlan):
+            return await consume_signed(runner,configured,claims,dispatcher.REPO)
+        return 'qualification_acceptance_pending'
     policy = replace(configured, blob=plan.at(ordinal)[0])
     route = bound_route(runner, policy)
     if route is None:

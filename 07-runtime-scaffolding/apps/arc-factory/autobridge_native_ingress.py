@@ -558,6 +558,23 @@ class NativeWakeClaims(WakeClaims):
             return True
 
 
+    def pending_signed_slot(self,plan):
+        """Read exact waiting closed slot; write transaction rechecks it."""
+        if not isinstance(plan,SignedQualificationPlan):
+            raise PermissionError('signed qualification required')
+        with closing(self._connect()) as db,db:
+            db.execute('BEGIN')
+            phase,_=self._qualification_position(db,plan)
+            if phase!='waiting':return None
+            rows=db.execute("""SELECT s.ordinal,c.digest,c.admitted_commit,c.admitted_blob,m.cycle,
+                c.receipt,c.state,s.disposition,s.current_instruction
+                FROM wake_qualification_slots_lux s JOIN wake_claims c USING(digest)
+                JOIN wake_missions m USING(digest) WHERE s.decision IS NULL""").fetchall()
+            if len(rows)!=1:raise RuntimeError('signed waiting slot is not unique')
+            r=rows[0]
+            if r[6:]!=('receipted','GREEN',1):return None
+            return r[0],PinnedMission(*r[1:5]),r[5]
+
     def accept_signed_qualification(self,plan,raw_envelope,*,review_current):
         """One native transaction for signature, exact slot, archive and nonce.
 
@@ -566,7 +583,7 @@ class NativeWakeClaims(WakeClaims):
         public DER); it must do bounded local reads and independently evaluate
         route/evidence/fences. Never derive it from a transport envelope.
         The native host must serialize this operation with route/stop changes;
-        this method only owns the SQLite transaction. No live caller yet.
+        this method only owns the SQLite transaction.
         """
         from lux_native_decision import verify, ClaimSnapshot
         if not isinstance(plan,SignedQualificationPlan) or not callable(review_current):
