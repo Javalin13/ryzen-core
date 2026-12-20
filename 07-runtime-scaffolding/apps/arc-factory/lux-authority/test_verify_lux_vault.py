@@ -34,4 +34,26 @@ class VaultBoundaryTests(unittest.TestCase):
     def test_no_production_switch(self):
         self.assertNotEqual(v.ROOT,v.POLICY.parent)
 
+    def test_explicit_403_both_classifiers(self):
+        import ast
+        node=next(n for n in ast.parse(v.PRIME_PROBE).body
+                  if isinstance(n,ast.FunctionDef) and n.name=="denied")
+        ns={}
+        exec(compile(ast.Module(body=[node],type_ignores=[]),"<classifier>","exec"),ns)
+        cases=[
+            (128,b"remote: Write access to repository not granted.\nfatal: The requested URL returned error: 403",True),
+            (128,b"The requested URL returned error: 403",False),
+            (128,b"Write access to repository not granted.",False),
+            (128,b"Could not resolve host: github.com",False),
+            (128,b"Connection timed out",False),
+            (128,b"The requested URL returned error: 500",False),
+            (128,b"Repository not found",True),
+            (0,b"Write access to repository not granted. The requested URL returned error: 403",False),
+        ]
+        for code,raw,expected in cases:
+            with self.subTest(code=code,raw=raw):
+                r=response(code,raw)
+                self.assertEqual(v.explicit_read_denial(r),expected)
+                self.assertEqual(ns["denied"](r),expected)
+
 if __name__=="__main__":unittest.main()
