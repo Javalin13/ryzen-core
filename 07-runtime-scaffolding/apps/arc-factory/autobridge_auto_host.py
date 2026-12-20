@@ -15,7 +15,7 @@ from dataclasses import dataclass, replace
 
 from autobridge_manual_host import CONTROL, _root_file, open_claims
 from autobridge_native_ingress import (observe_master_wake, QualificationPlan,
-                                        QualificationAcceptance)
+                                        QualificationAcceptance, EvidenceAdjudication)
 from autobridge_wake import ConsumeWake
 from autobridge_hermes_route import HermesRouteBinding, StagedWake
 
@@ -35,6 +35,7 @@ class CanaryPolicy:
     native_epoch: int
     qualification: QualificationPlan | None = None
     acceptances: tuple = ()
+    adjudications: tuple = ()
 
 
 def read_policy():
@@ -68,7 +69,7 @@ def parse_policy(raw):
     data = json.loads(raw, object_pairs_hook=unique)
     keys = {'enabled','scope','blob','route','session','runtime_epoch','stop_epoch','native_epoch',
             'qualification','acceptances'}
-    if not isinstance(data, dict) or set(data) not in (keys, keys | {'recovery_from'}):
+    if not isinstance(data, dict) or set(data) not in (keys, keys | {'recovery_from'}, keys | {'recovery_from','amended_b','adjudications'}):
         raise ValueError('invalid automatic policy fields')
     if data['enabled'] is not True:
         return None
@@ -91,7 +92,13 @@ def parse_policy(raw):
         if not isinstance(prior, dict) or set(prior) != {'plan_id','receipt'}:
             raise ValueError('invalid recovery authorization')
         predecessor = (prior['plan_id'], prior['receipt'])
-    plan = QualificationPlan(tuple((c['blob'],c['active_digest']) for c in program), predecessor)
+    amended = None
+    if 'amended_b' in data:
+        value=data['amended_b']
+        if not isinstance(value,dict) or set(value)!={'blob','active_digest'}:
+            raise ValueError('invalid amended B')
+        amended=(value['blob'],value['active_digest'])
+    plan = QualificationPlan(tuple((c['blob'],c['active_digest']) for c in program), predecessor, amended)
     if data['blob'] != plan.cycles[0][0]:
         raise PermissionError('policy anchor must match first reviewed directive')
     approvals = data['acceptances']
@@ -102,8 +109,17 @@ def parse_policy(raw):
     decisions = tuple(QualificationAcceptance(**a) for a in approvals)
     if len({a.digest for a in decisions}) != len(decisions):
         raise ValueError('duplicate independent decision')
+    adjudications=()
+    if amended is not None:
+        values=data['adjudications']
+        if decisions or not isinstance(values,list) or not 1<=len(values)<=2 or any(
+                not isinstance(a,dict) or set(a)!=fields|{'evidence_sha256'} for a in values):
+            raise ValueError('invalid evidence adjudications')
+        adjudications=tuple(EvidenceAdjudication(**a) for a in values)
+        if len({a.digest for a in adjudications})!=len(adjudications):
+            raise ValueError('duplicate evidence adjudication')
     return CanaryPolicy(*(data[k] for k in ('blob','route','session','runtime_epoch','stop_epoch','native_epoch')),
-                        qualification=plan, acceptances=decisions)
+                        qualification=plan, acceptances=decisions, adjudications=adjudications)
 
 
 def route_identity(source):
@@ -166,6 +182,8 @@ async def tick(runner):
     # Neither a model-produced receipt nor a successful local classification is an ACK.
     for decision in configured.acceptances:
         await asyncio.to_thread(claims.accept_qualification, plan, decision)
+    for decision in configured.adjudications:
+        await asyncio.to_thread(claims.adjudicate, plan, decision)
     phase, ordinal = await asyncio.to_thread(claims.qualification_status, plan)
     active = await asyncio.to_thread(claims.active_mission)
     if active is not None:
@@ -180,7 +198,7 @@ async def tick(runner):
     if phase == 'complete': return 'qualification_complete'
     if phase == 'failed': return 'qualification_halted'
     if phase != 'ready': return 'qualification_acceptance_pending'
-    policy = replace(configured, blob=plan.cycles[ordinal][0])
+    policy = replace(configured, blob=plan.at(ordinal)[0])
     route = bound_route(runner, policy)
     if route is None:
         return 'route_unavailable'
