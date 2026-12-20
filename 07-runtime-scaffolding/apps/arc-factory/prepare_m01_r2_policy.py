@@ -14,10 +14,10 @@ MAINT=Path("/var/lib/ryz3n-r05-maintenance")
 HOME=Path("/home/prime/.hermes")
 PYTHON=HOME/"installs/a98afbf556c9f9a8/environments/35dacd25591449c2885299383baed187/venv/bin/python"
 RUNUSER=["/usr/sbin/runuser","-u","prime","--"]
-PIN="5f40eaf092746dafeed3f786352d1741f10b32d7"
+PIN="4e349dabd831fdb594dce14d6cdc515d9c15a97a"
 REPO="/home/prime/repos/ryzen-core"
 PREFIX="07-runtime-scaffolding/apps/arc-factory/commissioning/"
-BLOBS={"A":"0ea7f0067e7c7281f6564bb2fe4c98370ca3c7fb","B":"3a11e38fb2631e1020d33d5b39285f31e126dd80"}
+BLOBS={"A":"739caeacc6ff0b3abcacc5a680a0c7bd470ce088","B":"b01ba4acc1afcce6e25d0ae98b66f501407a9c45"}
 RECOVERY={"plan_id":"37947f8c77f0deafe9a3c490b4f226d369bab801cbb658b8e63d218565599859",
           "receipt":"33285447b1703c280ef6789e31864baa4d1960ef"}
 MANUAL="0d36ed9d606827d08c0a34ca2925ecbcaead69f2"
