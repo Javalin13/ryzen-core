@@ -39,6 +39,7 @@ class VerifiedRemoteReceipt:
 class QualificationPlan:
     """Immutable, ordered, exactly-two-distinct-directive authorization."""
     cycles: tuple
+    predecessor: tuple | None = None
 
     def __post_init__(self):
         if (type(self.cycles) is not tuple or len(self.cycles) != 2
@@ -49,10 +50,19 @@ class QualificationPlan:
                 or self.cycles[0][0] == self.cycles[1][0]
                 or self.cycles[0][1] == self.cycles[1][1]):
             raise ValueError('exactly two distinct reviewed directive blobs and active digests required')
+        if self.predecessor is not None and (
+                type(self.predecessor) is not tuple or len(self.predecessor) != 2
+                or not isinstance(self.predecessor[0], str)
+                or not re.fullmatch(r'[a-f0-9]{64}', self.predecessor[0])
+                or not isinstance(self.predecessor[1], str)
+                or not re.fullmatch(r'[a-f0-9]{40}', self.predecessor[1])):
+            raise ValueError('exact failed predecessor plan and receipt required')
 
     @property
     def identity(self):
-        return hashlib.sha256(json.dumps(('R05-two-cycle-v1', self.cycles),
+        payload = ('R05-two-cycle-v1', self.cycles) if self.predecessor is None else (
+            'R05-two-cycle-recovery-v2', self.predecessor, self.cycles)
+        return hashlib.sha256(json.dumps(payload,
                             separators=(',', ':')).encode()).hexdigest()
 
 
@@ -154,14 +164,69 @@ class NativeWakeClaims(WakeClaims):
                 digest TEXT NOT NULL UNIQUE,
                 disposition TEXT, current_instruction INTEGER,
                 decision TEXT CHECK(decision IN ('accepted','rejected')))""")
+            db.execute("""CREATE TABLE IF NOT EXISTS wake_qualification_r2 (
+                singleton INTEGER PRIMARY KEY CHECK(singleton=1),
+                plan_id TEXT NOT NULL, state TEXT NOT NULL
+                    CHECK(state IN ('running','failed','complete')),
+                reason TEXT)""")
+            db.execute("""CREATE TABLE IF NOT EXISTS wake_qualification_slots_r2 (
+                ordinal INTEGER PRIMARY KEY CHECK(ordinal IN (0,1)),
+                digest TEXT NOT NULL UNIQUE,
+                disposition TEXT, current_instruction INTEGER,
+                decision TEXT CHECK(decision IN ('accepted','rejected')))""")
+
+
+    # Fixed SQL identifiers only, never interpolated from policy.
+    _PRIMARY = ('wake_qualification', 'wake_qualification_slots')
+    _RECOVERY = ('wake_qualification_r2', 'wake_qualification_slots_r2')
+
+    @classmethod
+    def _tables(cls, plan):
+        return cls._PRIMARY if plan.predecessor is None else cls._RECOVERY
+
+    def _slot(self, db, digest):
+        matches = []
+        for program, slots in (self._PRIMARY, self._RECOVERY):
+            row = db.execute(f"SELECT ordinal FROM {slots} WHERE digest=?", (digest,)).fetchone()
+            if row:
+                if db.execute(f"SELECT 1 FROM {program} WHERE singleton=1").fetchone() is None:
+                    raise RuntimeError('orphan qualification slot')
+                matches.append((program, slots, row[0]))
+        if len(matches) > 1:
+            raise RuntimeError('claim crosses qualification programs')
+        return matches[0] if matches else None
+
+    def _predecessor_gate(self, db, plan):
+        # Recovery is deliberately one additional program, not a reset/retry mechanism.
+        # The old program and all of its slots remain untouched forever.
+        program = db.execute("SELECT plan_id,state,reason FROM wake_qualification WHERE singleton=1").fetchone()
+        if program != (plan.predecessor[0], 'failed', 'non_green_or_historical_receipt'):
+            raise PermissionError('exact failed predecessor required')
+        rows = db.execute("""SELECT s.ordinal,s.disposition,s.current_instruction,s.decision,
+            c.state,c.receipt,c.admitted_blob,c.digest
+            FROM wake_qualification_slots s JOIN wake_claims c USING(digest)
+            JOIN wake_missions m USING(digest) ORDER BY s.ordinal""").fetchall()
+        if (len(rows)!=1 or rows[0][:6] != (0,'AMBER',1,None,'receipted',plan.predecessor[1])
+                or db.execute("SELECT COUNT(*) FROM wake_qualification_slots").fetchone()[0]!=1):
+            raise PermissionError('recovery requires exactly one current closed AMBER predecessor')
+        if any(blob == rows[0][6] or digest == rows[0][7] for blob,digest in plan.cycles):
+            raise PermissionError('predecessor replay denied')
 
     def _qualification_position(self, db, plan):
         if not isinstance(plan, QualificationPlan):
             raise PermissionError('reviewed two-cycle plan required')
-        program = db.execute("SELECT plan_id,state FROM wake_qualification WHERE singleton=1").fetchone()
-        rows = db.execute("SELECT ordinal,digest,decision FROM wake_qualification_slots ORDER BY ordinal").fetchall()
+        if plan.predecessor is not None:
+            self._predecessor_gate(db, plan)
+        program_table, slots_table = self._tables(plan)
+        program = db.execute(f"SELECT plan_id,state FROM {program_table} WHERE singleton=1").fetchone()
+        rows = db.execute(f"SELECT ordinal,digest,decision FROM {slots_table} ORDER BY ordinal").fetchall()
         if program is None:
             if rows: raise RuntimeError('orphan qualification slots')
+            if plan.predecessor is not None:
+                for blob, digest in plan.cycles:
+                    if db.execute("SELECT 1 FROM wake_claims WHERE digest=? OR admitted_blob=?",
+                                  (digest,blob)).fetchone():
+                        raise PermissionError('recovery directives must be fresh')
             return 'ready', 0
         if program[0] != plan.identity:
             raise PermissionError('durable qualification identity differs; no reset')
@@ -188,8 +253,9 @@ class NativeWakeClaims(WakeClaims):
         with closing(self._connect()) as db, db:
             db.execute('BEGIN')
             self._qualification_position(db, plan)
-            row = db.execute("""SELECT c.admitted_commit,c.admitted_blob,m.cycle
-                FROM wake_qualification_slots s JOIN wake_claims c USING(digest)
+            _, slots = self._tables(plan)
+            row = db.execute(f"""SELECT c.admitted_commit,c.admitted_blob,m.cycle
+                FROM {slots} s JOIN wake_claims c USING(digest)
                 JOIN wake_missions m USING(digest) WHERE s.digest=?""", (mission.digest,)).fetchone()
             return row == (mission.base, mission.blob, mission.cycle)
 
@@ -199,11 +265,14 @@ class NativeWakeClaims(WakeClaims):
             raise ValueError('invalid qualification failure reason')
         with closing(self._connect()) as db, db:
             db.execute('BEGIN IMMEDIATE')
-            row = db.execute("""SELECT c.admitted_commit,c.admitted_blob,m.cycle
-                FROM wake_qualification_slots s JOIN wake_claims c USING(digest)
+            slot = self._slot(db, mission.digest)
+            if slot is None: return False
+            program, slots, _ = slot
+            row = db.execute(f"""SELECT c.admitted_commit,c.admitted_blob,m.cycle
+                FROM {slots} s JOIN wake_claims c USING(digest)
                 JOIN wake_missions m USING(digest) WHERE s.digest=?""", (mission.digest,)).fetchone()
             if row != (mission.base, mission.blob, mission.cycle): return False
-            db.execute("UPDATE wake_qualification SET state='failed', reason=? WHERE singleton=1 AND state='running'", (reason,))
+            db.execute(f"UPDATE {program} SET state='failed', reason=? WHERE singleton=1 AND state='running'", (reason,))
             return True
 
     def accept_qualification(self, plan, decision):
@@ -218,9 +287,10 @@ class NativeWakeClaims(WakeClaims):
         with closing(self._connect()) as db, db:
             db.execute('BEGIN IMMEDIATE')
             phase, _ = self._qualification_position(db, plan)
-            row = db.execute("""SELECT s.ordinal,s.decision,s.disposition,s.current_instruction,
+            program, slots = self._tables(plan)
+            row = db.execute(f"""SELECT s.ordinal,s.decision,s.disposition,s.current_instruction,
                 c.admitted_commit,c.admitted_blob,m.cycle,c.state,c.receipt
-                FROM wake_qualification_slots s JOIN wake_claims c USING(digest)
+                FROM {slots} s JOIN wake_claims c USING(digest)
                 JOIN wake_missions m USING(digest) WHERE s.digest=?""", (decision.digest,)).fetchone()
             if row is None or row[4:] != (decision.base,decision.blob,decision.cycle,'receipted',decision.receipt):
                 raise PermissionError('independent decision not correlated to durable receipt')
@@ -231,12 +301,12 @@ class NativeWakeClaims(WakeClaims):
             if phase == 'failed': return False
             if phase != 'waiting': raise PermissionError('qualification decision not expected')
             if decision.decision == 'rejected' or reported != 'GREEN' or current != 1:
-                db.execute("UPDATE wake_qualification_slots SET decision='rejected' WHERE ordinal=?", (ordinal,))
-                db.execute("UPDATE wake_qualification SET state='failed',reason='independent_rejection' WHERE singleton=1")
+                db.execute(f"UPDATE {slots} SET decision='rejected' WHERE ordinal=?", (ordinal,))
+                db.execute(f"UPDATE {program} SET state='failed',reason='independent_rejection' WHERE singleton=1")
                 return False
-            db.execute("UPDATE wake_qualification_slots SET decision='accepted' WHERE ordinal=?", (ordinal,))
+            db.execute(f"UPDATE {slots} SET decision='accepted' WHERE ordinal=?", (ordinal,))
             if ordinal == 1:
-                db.execute("UPDATE wake_qualification SET state='complete' WHERE singleton=1")
+                db.execute(f"UPDATE {program} SET state='complete' WHERE singleton=1")
             return True
 
 
@@ -257,11 +327,12 @@ class NativeWakeClaims(WakeClaims):
             if row:
                 if row[0] != digest or row[3] != 'claimed':
                     return None  # busy or uncertain; reconcile, never replay
-                slot = db.execute('SELECT ordinal FROM wake_qualification_slots WHERE digest=?', (digest,)).fetchone()
+                slot = self._slot(db, digest)
                 if qualification is None and slot is not None: return None
                 if qualification is not None:
                     if (qualification_state[0] != 'waiting' or slot is None
-                            or qualification.cycles[slot[0]] != (current.blob, digest)):
+                            or slot[:2] != self._tables(qualification)
+                            or qualification.cycles[slot[2]] != (current.blob, digest)):
                         return None
                 binding = db.execute("SELECT cycle FROM wake_missions WHERE digest=?",
                                      (digest,)).fetchone()
@@ -275,14 +346,15 @@ class NativeWakeClaims(WakeClaims):
                 phase, ordinal = qualification_state
                 if phase != 'ready' or qualification.cycles[ordinal] != (current.blob, digest):
                     return None
-                db.execute("INSERT OR IGNORE INTO wake_qualification VALUES (1,?,'running',NULL)", (qualification.identity,))
+                program, slots = self._tables(qualification)
+                db.execute(f"INSERT OR IGNORE INTO {program} VALUES (1,?,'running',NULL)", (qualification.identity,))
             import uuid
             cycle = "mission-" + uuid.uuid4().hex
             db.execute("INSERT INTO wake_claims VALUES (?, ?, ?, 'claimed', NULL)",
                        (digest, current.commit, current.blob))
             db.execute("INSERT INTO wake_missions VALUES (?, ?)", (digest, cycle))
             if ordinal is not None:
-                db.execute("INSERT INTO wake_qualification_slots VALUES (?,?,NULL,NULL,NULL)", (ordinal,digest))
+                db.execute(f"INSERT INTO {slots} VALUES (?,?,NULL,NULL,NULL)", (ordinal,digest))
             return PinnedMission(digest, current.commit, current.blob, cycle)
 
     def reserve_canonical(self, repo, wake, previous_active_digest, *,
@@ -308,6 +380,8 @@ class NativeWakeClaims(WakeClaims):
                 WHERE digest=? AND admitted_commit=? AND admitted_blob=?
                 AND state=? AND NOT EXISTS (SELECT 1 FROM wake_qualification_slots s
                     JOIN wake_qualification p ON p.singleton=1 WHERE s.digest=wake_claims.digest
+                    AND p.state!='running') AND NOT EXISTS (SELECT 1 FROM wake_qualification_slots_r2 s
+                    JOIN wake_qualification_r2 p ON p.singleton=1 WHERE s.digest=wake_claims.digest
                     AND p.state!='running') AND EXISTS (SELECT 1 FROM wake_missions
                 WHERE digest=? AND cycle=?)""",
                 (after, mission.digest, mission.base, mission.blob, before,
@@ -341,17 +415,18 @@ class NativeWakeClaims(WakeClaims):
                 WHERE c.digest=?""", (mission.digest,)).fetchone()
             if row != (mission.base, mission.blob, mission.cycle):
                 raise ValueError("not the admitted mission")
-            slot = db.execute('SELECT ordinal FROM wake_qualification_slots WHERE digest=?', (mission.digest,)).fetchone()
+            slot = self._slot(db, mission.digest)
             if slot is not None and (reported_disposition not in ('GREEN','AMBER','RED','BLOCKED')
                     or type(current_instruction) is not bool):
                 raise ValueError('qualification receipt must carry verified disposition and freshness')
             closed = db.execute("""UPDATE wake_claims SET state='receipted', receipt=?
                 WHERE digest=? AND state='dispatched'""", (receipt_commit, mission.digest)).rowcount == 1
             if closed and slot is not None:
-                db.execute('UPDATE wake_qualification_slots SET disposition=?,current_instruction=? WHERE ordinal=?',
-                           (reported_disposition,int(current_instruction),slot[0]))
+                program, slots, ordinal = slot
+                db.execute(f'UPDATE {slots} SET disposition=?,current_instruction=? WHERE ordinal=?',
+                           (reported_disposition,int(current_instruction),ordinal))
                 if reported_disposition != 'GREEN' or not current_instruction:
-                    db.execute("UPDATE wake_qualification SET state='failed',reason='non_green_or_historical_receipt' WHERE singleton=1 AND state='running'")
+                    db.execute(f"UPDATE {program} SET state='failed',reason='non_green_or_historical_receipt' WHERE singleton=1 AND state='running'")
             return closed
 
     def active_mission(self):
