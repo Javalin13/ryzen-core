@@ -1,6 +1,6 @@
 # LUX ACK transport pilot 001 — observed live acceptance
 
-Date: 2026-12-20 (Europe/Brussels). Status: **LIVE SIGNED ACK ACCEPTED; live duplicate-consumption refusal pending**.
+Date: 2026-12-20 (Europe/Brussels). Status: **LUX ACK TRANSPORT PILOT 001 — QUALIFIED (isolated scope)**.
 
 ## Chain of custody
 
@@ -29,6 +29,16 @@ AUTOMATIC_WAKE_AUTHORIZED=NO
 
 A separate --status invocation showed state=acknowledged, acknowledged_at=1797786376, and the same challenge and envelope digests. This is observed terminal output, not direct LUX access to the VPS filesystem. The pilot private-key file was removed from the LUX work environment after acceptance; no claim is made of cryptographic erasure of storage backups. The public key and signed envelope remain auditable.
 
-## Remaining gate
+## Live replay refusal — passed
 
-The independently signed cross-environment Git transport and durable isolated host acceptance worked. Local tests already passed 22/22 (including replay and concurrent duplicate attempts). Confirm one live replay refusal before closing the isolated pilot. No production authorization changed, no new mission was dispatched and no permanent LUX identity or unattended watcher has been provisioned. The test namespace and key must not be trusted for production.
+The Founder reran the identical pinned verifier with the already consumed ACK. The new VPS screenshot showed:
+
+```text
+PILOT_REFUSED: pilot already spent or absent
+```
+
+This matches the expected fail-closed duplicate-consumption refusal. The live pilot is now qualified within its isolated test scope.
+
+## Remaining production gate
+
+The independently signed cross-environment Git transport and durable isolated host acceptance worked. Local tests already passed 22/22 (including replay and concurrent duplicate attempts). Live replay refusal has now been observed; no further pilot replay or renewal is needed. No production authorization changed, no new mission was dispatched and no permanent LUX identity or unattended watcher has been provisioned. The test namespace and key must not be trusted for production.
