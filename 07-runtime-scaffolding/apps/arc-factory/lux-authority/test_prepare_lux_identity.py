@@ -11,7 +11,23 @@ import prepare_lux_identity as p
 
 class IdentityTests(unittest.TestCase):
     def test_sudo_denied(self):
-        self.assertEqual(p.sudo_result(1,b"User prime is not allowed to run sudo on this host.",b""),"DENIED")
+        self.assertEqual(p.sudo_result(1,b"User prime is not allowed to run sudo on host.example.",b""),"DENIED")
+
+    def test_sudo_live_explicit_denial_exit_zero(self):
+        self.assertEqual(p.sudo_result(0,b"User prime is not allowed to run sudo on pilot-host.example.\n",b""),"DENIED")
+
+    def test_sudo_denial_with_grant_refused(self):
+        raw=b"User prime is not allowed to run sudo on pilot-host.example.\n(ALL) NOPASSWD: ALL"
+        self.assertEqual(p.sudo_result(0,raw,b""),"GRANTED_OR_REQUIRES_REVIEW")
+
+    def test_sudo_other_account_denial_refused(self):
+        self.assertEqual(p.sudo_result(0,b"User another is not allowed to run sudo on host.",b""),"GRANTED_OR_REQUIRES_REVIEW")
+
+    def test_sudo_nonstandard_exit_refused(self):
+        self.assertEqual(p.sudo_result(2,b"User prime is not allowed to run sudo on host.",b""),"UNKNOWN")
+
+    def test_sudo_denial_plus_stderr_refused(self):
+        self.assertEqual(p.sudo_result(0,b"User prime is not allowed to run sudo on host.",b"warning"),"GRANTED_OR_REQUIRES_REVIEW")
 
     def test_sudo_granted(self):
         self.assertEqual(p.sudo_result(0,b"anything",b""),"GRANTED_OR_REQUIRES_REVIEW")
