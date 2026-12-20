@@ -126,6 +126,7 @@ def crypto(body, key, verify_sig=None):
 
 def sign(b, i, commit, raw, now, private, pub):
     validate_batch(b, sha(pub))
+    need(hexstr(commit,40), "invalid vault commit")
     need(raw == canon(request(b,i)), "vault request differs")
     need(epoch(now) and b["issued_at"] <= now < b["expires_at"], "challenge not current")
     body = {"request": request(b,i), "vault_commit": commit, "request_sha256": sha(raw),
@@ -329,6 +330,7 @@ def install():
     targets=[INSTALL,Path("/etc/systemd/system")/SERVICE,Path("/etc/systemd/system")/TIMER,BATCH,DB]
     need(not any(os.path.lexists(p) for p in targets),"watcher namespace exists; inspect partial state")
     INSTALL.mkdir(mode=0o755)
+    INSTALL.chmod(0o755)  # root umask is deliberately 077; LUX must traverse code directory
     safe_write(INSTALL/"lux_watcher.py",Path(__file__).read_bytes(),0o644)
     safe_write(INSTALL/"known_hosts",(HOST_LINE+"\n").encode(),0o644)
     safe_write(targets[1],SERVICE_TEXT.encode(),0o644)
@@ -336,6 +338,8 @@ def install():
     checked(["/usr/bin/systemd-analyze","verify",targets[1],targets[2]],"systemd unit verification failed",timeout=60)
     checked(["/usr/bin/systemctl","daemon-reload"],"daemon reload failed")
     need(cmd(["/usr/bin/systemctl","is-active","--quiet",TIMER]).returncode==3,"timer state unclear")
+    checked(as_lux("/usr/bin/test","-r",INSTALL/"lux_watcher.py"),"LUX cannot read installed program")
+    checked(as_lux("/usr/bin/test","-r",INSTALL/"known_hosts"),"LUX cannot read pinned host key")
     print("WATCHER_INSTALLED_DISABLED=YES")
     print("AUTOMATIC_WAKE_AUTHORIZED=NO")
 
