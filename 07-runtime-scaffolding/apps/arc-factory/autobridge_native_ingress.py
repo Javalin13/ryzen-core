@@ -11,6 +11,7 @@ import json
 import hashlib
 import re
 import subprocess
+import time
 
 from master_alignment_guard import capture, _git, _head
 from mission_publication_gate import approved_origin
@@ -80,6 +81,28 @@ class QualificationPlan:
 
 
 @dataclass(frozen=True)
+class SignedQualificationPlan(QualificationPlan):
+    """One additional bounded namespace, only after the completed R2 program.
+
+    No legacy acceptance may satisfy this program. The key fingerprint is
+    part of the immutable plan identity, not supplied by an envelope.
+    """
+    key_id: str = ""
+
+    def __post_init__(self):
+        super().__post_init__()
+        if (self.predecessor is not None or self.amended_b is not None
+                or not isinstance(self.key_id, str)
+                or re.fullmatch(r"[a-f0-9]{64}",self.key_id) is None):
+            raise ValueError("signed program requires a pinned LUX key and fresh cycles")
+
+    @property
+    def identity(self):
+        payload=("R05-lux-native-two-cycle-v1",R2_PLAN,self.key_id,self.cycles)
+        return hashlib.sha256(json.dumps(payload,separators=(",",":")).encode()).hexdigest()
+
+
+@dataclass(frozen=True)
 class QualificationAcceptance:
     """Host-authenticated independent decision; never inferred from a receipt."""
     cycle: str
@@ -104,6 +127,15 @@ R2_A = ('mission-8e256d00f92f4b039e1126d168b2b47c',
         '739caeacc6ff0b3abcacc5a680a0c7bd470ce088',
         '0951d61a7c08ee9c47b5ea730f19d1fa48913536884fa77dd9ed11d21c16b272',
         'e1d31e0902dc215aa83da6f4e373786154c9a7d3')
+
+
+# Existing canonical historical B receipt; no new authority arises from it.
+R2_B = ('mission-942479fad45b4ff2a6bc195bf8d1a5ec',
+        '846ccd09cafe3f9ccca49b6643c4100ca40c2960',
+        'eba7ee8b0ae0bc0ffe1624d7d7d587c38035f71d',
+        '671952d1fb9433d6b2d528ce5914fc818ca4cba4ef82be0e0d5e5658d326909b',
+        'd92dbb45f734168e867728135f2f95932423adbe')
+R2_A_EVIDENCE = '7c6618429a95b45f7c1dd40cb246a7cad33719b220c7408e08accace017ffd30'
 
 
 @dataclass(frozen=True)
@@ -218,20 +250,40 @@ class NativeWakeClaims(WakeClaims):
                     CHECK(state IN ('running','awaiting_b','complete','failed')),
                 reason TEXT, b_evidence TEXT, b_decision TEXT
                     CHECK(b_decision IN ('accepted','rejected')))""")
+            # One additional immutable program; all legacy tables remain intact.
+            db.execute("""CREATE TABLE IF NOT EXISTS wake_qualification_lux (
+                singleton INTEGER PRIMARY KEY CHECK(singleton=1),
+                plan_id TEXT NOT NULL, state TEXT NOT NULL
+                    CHECK(state IN ('running','failed','complete')), reason TEXT)""")
+            db.execute("""CREATE TABLE IF NOT EXISTS wake_qualification_slots_lux (
+                ordinal INTEGER PRIMARY KEY CHECK(ordinal IN (0,1)),
+                digest TEXT NOT NULL UNIQUE,
+                disposition TEXT,current_instruction INTEGER,
+                decision TEXT CHECK(decision IN ('accepted','rejected')))""")
+            db.execute("""CREATE TABLE IF NOT EXISTS wake_lux_signed_decisions (
+                ordinal INTEGER PRIMARY KEY CHECK(ordinal IN (0,1)),
+                plan_id TEXT NOT NULL, digest TEXT NOT NULL UNIQUE,
+                nonce TEXT NOT NULL UNIQUE, envelope_sha256 TEXT NOT NULL UNIQUE,
+                grant_sha256 TEXT NOT NULL, evidence_sha256 TEXT NOT NULL,
+                decision TEXT NOT NULL CHECK(decision IN ('accepted','rejected')),
+                accepted_at INTEGER NOT NULL, grant_bytes BLOB NOT NULL,
+                envelope_bytes BLOB NOT NULL, public_der BLOB NOT NULL)""")
 
 
 
     # Fixed SQL identifiers only, never interpolated from policy.
     _PRIMARY = ('wake_qualification', 'wake_qualification_slots')
     _RECOVERY = ('wake_qualification_r2', 'wake_qualification_slots_r2')
+    _SIGNED = ('wake_qualification_lux', 'wake_qualification_slots_lux')
 
     @classmethod
     def _tables(cls, plan):
+        if isinstance(plan,SignedQualificationPlan): return cls._SIGNED
         return cls._PRIMARY if plan.predecessor is None else cls._RECOVERY
 
     def _slot(self, db, digest):
         matches = []
-        for program, slots in (self._PRIMARY, self._RECOVERY):
+        for program, slots in (self._PRIMARY, self._RECOVERY, self._SIGNED):
             row = db.execute(f"SELECT ordinal FROM {slots} WHERE digest=?", (digest,)).fetchone()
             if row:
                 if db.execute(f"SELECT 1 FROM {program} WHERE singleton=1").fetchone() is None:
@@ -341,14 +393,69 @@ class NativeWakeClaims(WakeClaims):
         if r[4]!='running':raise RuntimeError('invalid continuation state')
         return ('ready',1) if len(rows)==1 else ('waiting',None)
 
+    def _signed_predecessor_gate(self,db):
+        """Refuse absent/drifted history; never alter the previous program."""
+        prior=db.execute("SELECT state,reason FROM wake_qualification WHERE singleton=1").fetchone()
+        r2=db.execute("SELECT plan_id,state,reason FROM wake_qualification_r2 WHERE singleton=1").fetchone()
+        r=self._resolution(db)
+        if (prior!=('failed','non_green_or_historical_receipt')
+                or r2!=(R2_PLAN,'failed','non_green_or_historical_receipt')
+                or r is None or r[:6]!=(R2_PLAN,R2_B[2],R2_B[3],R2_A_EVIDENCE,'complete',None)
+                or not isinstance(r[6],str) or not re.fullmatch(r'[a-f0-9]{64}',r[6])
+                or r[7]!='accepted'):
+            raise PermissionError('completed independent R2 prerequisite differs')
+        rows=db.execute("""SELECT s.ordinal,m.cycle,c.admitted_commit,c.admitted_blob,c.digest,
+            c.receipt,c.state,s.disposition,s.current_instruction,s.decision
+            FROM wake_qualification_slots_r2 s JOIN wake_claims c USING(digest)
+            JOIN wake_missions m USING(digest) ORDER BY s.ordinal""").fetchall()
+        if rows!=[(0,*R2_A,'receipted','AMBER',1,None),(1,*R2_B,'receipted','AMBER',1,None)]:
+            raise PermissionError('exact historical R2 receipt identities required')
+
+    def _signed_integrity(self,db,plan,rows):
+        # Re-authenticate archived decisions on restart, not just stored hashes.
+        # Database integrity is not an OS privilege boundary: trusted host
+        # custody and independent root grant issuance remain separate requirements.
+        audit=db.execute("""SELECT ordinal,plan_id,digest,decision,grant_sha256,
+            envelope_sha256,grant_bytes,envelope_bytes,nonce,evidence_sha256,
+            accepted_at,public_der FROM wake_lux_signed_decisions
+            ORDER BY ordinal""").fetchall()
+        expected=[(ordinal,plan.identity,digest,decision) for ordinal,digest,decision in rows
+                  if decision is not None]
+        if [x[:4] for x in audit]!=expected:
+            raise RuntimeError('signed decision audit does not match slot state')
+        if not audit:return
+        from lux_native_decision import verify,parse,ClaimSnapshot
+        for ordinal,pid,digest,decision,grant_hash,envelope_hash,grant,envelope,nonce,evidence,spent,public in audit:
+            snapshot=ClaimSnapshot(**parse(grant)['claim'])
+            recorded=verify(envelope,trusted_grant=grant,current_snapshot=snapshot,
+                            public=public,pinned_key_id=plan.key_id,now=spent)
+            native=recorded.native_acceptance(plan)
+            row=db.execute("""SELECT m.cycle,c.admitted_commit,c.admitted_blob,c.digest,
+                c.receipt,c.state,s.disposition,s.current_instruction,s.decision
+                FROM wake_qualification_slots_lux s JOIN wake_claims c USING(digest)
+                JOIN wake_missions m USING(digest) WHERE s.ordinal=?""",(ordinal,)).fetchone()
+            if (recorded.grant_sha256,recorded.envelope_sha256,recorded.nonce,
+                snapshot.evidence_sha256,snapshot.ordinal,snapshot.plan_id,native.decision)!=(
+                grant_hash,envelope_hash,nonce,evidence,ordinal,pid,decision) or row!=(
+                native.cycle,native.base,native.blob,native.digest,native.receipt,
+                'receipted','GREEN',1,decision):
+                raise RuntimeError('signed decision archive or native receipt differs')
+
     def _qualification_position(self, db, plan):
         if not isinstance(plan, QualificationPlan):
             raise PermissionError('reviewed two-cycle plan required')
-        if plan.predecessor is not None:
+        signed=isinstance(plan,SignedQualificationPlan)
+        if signed:
+            self._signed_predecessor_gate(db)
+        elif plan.predecessor is not None:
             self._predecessor_gate(db, plan)
         program_table, slots_table = self._tables(plan)
         program = db.execute(f"SELECT plan_id,state FROM {program_table} WHERE singleton=1").fetchone()
         rows = db.execute(f"SELECT ordinal,digest,decision FROM {slots_table} ORDER BY ordinal").fetchall()
+        if signed:
+            if program is not None and program[0]!=plan.identity:
+                raise PermissionError('durable signed plan identity differs; no reset')
+            self._signed_integrity(db,plan,rows)
         if plan.predecessor is not None:
             r=self._resolution(db)
             if plan.amended_b is not None:
@@ -357,7 +464,7 @@ class NativeWakeClaims(WakeClaims):
                 raise PermissionError('original B directive permanently superseded by adjudication')
         if program is None:
             if rows: raise RuntimeError('orphan qualification slots')
-            if plan.predecessor is not None:
+            if plan.predecessor is not None or signed:
                 for blob, digest in plan.cycles:
                     if db.execute("SELECT 1 FROM wake_claims WHERE digest=? OR admitted_blob=?",
                                   (digest,blob)).fetchone():
@@ -422,7 +529,8 @@ class NativeWakeClaims(WakeClaims):
         ledger checks exact immutable correlation and requires GREEN/current;
         receipt transport success alone never counts as independent acceptance.
         """
-        if plan.amended_b is not None or not isinstance(decision, QualificationAcceptance):
+        if (isinstance(plan,SignedQualificationPlan) or plan.amended_b is not None
+                or not isinstance(decision, QualificationAcceptance)):
             raise PermissionError('independent host decision required')
         with closing(self._connect()) as db, db:
             db.execute('BEGIN IMMEDIATE')
@@ -448,6 +556,67 @@ class NativeWakeClaims(WakeClaims):
             if ordinal == 1:
                 db.execute(f"UPDATE {program} SET state='complete' WHERE singleton=1")
             return True
+
+
+    def accept_signed_qualification(self,plan,raw_envelope,*,review_current):
+        """One native transaction for signature, exact slot, archive and nonce.
+
+        review_current(ordinal, mission, receipt) is a TRUSTED host callback.
+        It returns (fresh ClaimSnapshot, root-authorized grant bytes, pinned
+        public DER); it must do bounded local reads and independently evaluate
+        route/evidence/fences. Never derive it from a transport envelope.
+        The native host must serialize this operation with route/stop changes;
+        this method only owns the SQLite transaction. No live caller yet.
+        """
+        from lux_native_decision import verify, ClaimSnapshot
+        if not isinstance(plan,SignedQualificationPlan) or not callable(review_current):
+            raise PermissionError('signed plan and trusted review required')
+        with closing(self._connect()) as db,db:
+            db.execute('BEGIN IMMEDIATE')
+            phase,_=self._qualification_position(db,plan)
+            if phase!='waiting':
+                raise PermissionError('signed qualification not awaiting decision')
+            row=db.execute("""SELECT s.ordinal,m.cycle,c.admitted_commit,c.admitted_blob,
+                c.digest,c.receipt,c.state,s.disposition,s.current_instruction,s.decision
+                FROM wake_qualification_slots_lux s JOIN wake_claims c USING(digest)
+                JOIN wake_missions m USING(digest) WHERE s.decision IS NULL""").fetchall()
+            if len(row)!=1 or row[0][6:]!=('receipted','GREEN',1,None):
+                raise PermissionError('exact current GREEN closed slot required')
+            ordinal,cycle,base,blob,digest,receipt,*_=row[0]
+            mission=PinnedMission(digest,base,blob,cycle)
+            snapshot,grant,public=review_current(ordinal,mission,receipt)
+            if (not isinstance(snapshot,ClaimSnapshot) or
+                (snapshot.plan_id,snapshot.ordinal,snapshot.cycle,snapshot.base,snapshot.blob,
+                 snapshot.digest,snapshot.receipt,snapshot.reported_disposition,snapshot.current_instruction)
+                !=(plan.identity,ordinal,cycle,base,blob,digest,receipt,'GREEN',True)):
+                raise PermissionError('review differs from durable claim')
+            verified=verify(raw_envelope,trusted_grant=grant,current_snapshot=snapshot,
+                            public=public,pinned_key_id=plan.key_id,now=int(time.time()))
+            decision=verified.native_acceptance(plan)
+            # Refuse a changed grant, evidence, key or live fence before commit.
+            if review_current(ordinal,mission,receipt)!=(snapshot,grant,public):
+                raise PermissionError('review changed during verification')
+            now=int(time.time())
+            from lux_native_decision import parse
+            if not parse(grant)['issued_at']<=now<verified.expires_at:
+                raise PermissionError('grant expired before consumption')
+            # Unique nonce and ordinal; both insert and slot mutation commit or roll back.
+            db.execute("""INSERT INTO wake_lux_signed_decisions VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""",
+                       (ordinal,plan.identity,digest,verified.nonce,verified.envelope_sha256,
+                        verified.grant_sha256,snapshot.evidence_sha256,decision.decision,
+                        now,grant,raw_envelope,public))
+            if db.execute("""UPDATE wake_qualification_slots_lux SET decision=?
+                    WHERE ordinal=? AND digest=? AND decision IS NULL""",
+                    (decision.decision,ordinal,digest)).rowcount!=1:
+                raise RuntimeError('signed decision slot changed')
+            accepted=decision.decision=='accepted'
+            if not accepted or ordinal==1:
+                if db.execute("""UPDATE wake_qualification_lux SET state=?,reason=?
+                    WHERE singleton=1 AND plan_id=? AND state='running'""",
+                    ('complete' if accepted else 'failed',None if accepted else 'independent_rejection',
+                     plan.identity)).rowcount!=1:
+                    raise RuntimeError('signed plan state changed')
+            return accepted
 
 
     def reserve(self, wake, current, previous_active_digest, *, authenticated,
@@ -487,6 +656,9 @@ class NativeWakeClaims(WakeClaims):
                 if phase != 'ready' or qualification.at(ordinal) != (current.blob, digest):
                     return None
                 program, slots = self._tables(qualification)
+                if isinstance(qualification,SignedQualificationPlan) and db.execute(
+                    "SELECT 1 FROM wake_claims WHERE admitted_blob=? OR digest=?",(current.blob,digest)).fetchone():
+                    raise PermissionError('signed directive was already consumed')
                 db.execute(f"INSERT OR IGNORE INTO {program} VALUES (1,?,'running',NULL)", (qualification.identity,))
             import uuid
             cycle = "mission-" + uuid.uuid4().hex
@@ -526,6 +698,9 @@ class NativeWakeClaims(WakeClaims):
                         SELECT 1 FROM wake_r2_resolution r WHERE r.singleton=1
                         AND r.plan_id=p.plan_id AND r.b_digest=s.digest
                         AND r.b_blob=wake_claims.admitted_blob AND r.state='running')))
+                    AND NOT EXISTS (SELECT 1 FROM wake_qualification_slots_lux s
+                    JOIN wake_qualification_lux p ON p.singleton=1 WHERE s.digest=wake_claims.digest
+                    AND p.state!='running')
                     AND EXISTS (SELECT 1 FROM wake_missions
                 WHERE digest=? AND cycle=?)""",
                 (after, mission.digest, mission.base, mission.blob, before,
