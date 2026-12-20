@@ -1,6 +1,8 @@
 """Offline checks for the cutover's DB helper and narrow activator scope.
 No actual service, root path, or production database operations occur.
 """
+import os
+import stat
 import pathlib
 import shutil
 import sqlite3
@@ -45,6 +47,28 @@ class CutoverTests(unittest.TestCase):
             with sqlite3.connect(db) as c:
                 self.assertEqual(c.execute("SELECT COUNT(*) FROM wake_qualification").fetchone(),(0,))
             with self.assertRaises(subprocess.CalledProcessError):run("verify","0"*64)
+
+    def test_source_overlay_traversable_and_private_umask_restored(self):
+        original=os.umask(0o077)
+        try:
+            with tempfile.TemporaryDirectory() as d:
+                root=pathlib.Path(d)
+                with self.assertRaisesRegex(RuntimeError,"probe refusal"):
+                    with m.readable_source_overlay():
+                        for name in ("control","native"):
+                            path=root/name
+                            path.mkdir(mode=0o755)
+                            self.assertEqual(stat.S_IMODE(path.stat().st_mode),0o755)
+                            file=path/"candidate.py"
+                            file.write_text("pass\n");file.chmod(0o444)
+                            self.assertEqual(stat.S_IMODE(file.stat().st_mode),0o444)
+                        home=root/"home";home.mkdir(mode=0o700)
+                        self.assertEqual(stat.S_IMODE(home.stat().st_mode),0o700)
+                        raise RuntimeError("probe refusal")
+                private=root/"journal";private.mkdir(mode=0o755)
+                self.assertEqual(stat.S_IMODE(private.stat().st_mode),0o700)
+        finally:
+            os.umask(original)
 
     def test_activator_scope_and_dependency_refusals(self):
         unit="pk-debconf-helper.socket";target="pk-debconf-helper.service"
