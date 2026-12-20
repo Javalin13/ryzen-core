@@ -68,10 +68,10 @@ is not sufficient. No access token or private key should be sent in chat.
   changed. The authority identity remains prepared-disabled.
 - No standing authority to sign an operational ACK.
 
-18 local unit tests passed (including malformed key formats, public remote
+23 local unit tests passed (including malformed key formats, public remote
 metadata sanitization, sudo ambiguity, capability checks and pilot ledger
 tampering). Actual root account creation and effective fences are pending
-VPS execution. The signing key is not a test artifact; operation requires
+VPS execution. The first live read-only check reported a successful sudo list query despite the explicit denial for PRIME. The correction accepts only the entire exact account-denial message at exit 0 or 1, never mixed or unclear output. The signing key is not a test artifact; operation requires
 a trusted root and independent vault access verification.
 
 Official reference: GitHub Docs, Managing deploy keys and Managing your personal
