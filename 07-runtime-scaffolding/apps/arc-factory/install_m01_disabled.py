@@ -179,6 +179,72 @@ def database(mode,expected=""):
     require(len(fp)==64 and all(c in "0123456789abcdef" for c in fp),"invalid claim fingerprint")
     return fp
 
+def overlay_probe_code(candidate_hashes=None):
+    """Pin explicit module resolution for the isolated pre-install probe.
+
+    The real control stack can prepend its installed /opt source root to
+    sys.path while importing dependencies. Path precedence alone therefore
+    allows a mixed candidate/installed test. Map the exact reviewed overlay
+    origins independently of sys.path, and keep the original origin/symbol
+    assertions plus candidate hash checks. Never evict an already loaded
+    module: a contaminated import must fail.
+    """
+    if candidate_hashes is None:
+        candidate_hashes={name:pair[1] for name,pair in PAIRS.items()}
+    return "expected_candidate_hashes="+repr(candidate_hashes)+"\n"+r"""
+import hashlib, importlib, importlib.abc, importlib.util, pathlib, sys
+root, control, native, expected_prefix = map(pathlib.Path,sys.argv[1:5])
+for dependency in reversed(sys.argv[5:]):sys.path.insert(0,dependency)
+assert pathlib.Path(sys.prefix).resolve()==expected_prefix, "interpreter prefix changed"
+sys.path.insert(0,str(root))
+sys.path.insert(0,str(control))
+gateway_names={
+    'gateway.run_inbound':native/'run_inbound.py',
+    'gateway.session_authority':native/'session_authority.py',
+    'gateway.session_automation':native/'session_automation.py',
+    'gateway.run_goals':native/'run_goals.py',
+}
+control_names={
+    name:control/(name+'.py') for name in (
+        'dispatch_freshness','autobridge_native_ingress','autobridge_manual_host',
+        'autobridge_auto_host','autobridge_hermes_route','autobridge_wake',
+        'mission_publication_gate')
+}
+dependencies={
+    name:control/(name+'.py') for name in (
+        'master_alignment_guard','worklist_context',
+        'mission_context_integration','mission_context')
+}
+origins={**gateway_names,**control_names,**dependencies}
+def check_candidates():
+    for name,want in expected_candidate_hashes.items():
+        assert hashlib.sha256((control/name).read_bytes()).hexdigest()==want, name
+def check_origin(name,path):
+    module=sys.modules[name]
+    assert pathlib.Path(module.__file__).resolve()==path, name
+class CandidateFinder(importlib.abc.MetaPathFinder):
+    def find_spec(self,fullname,path=None,target=None):
+        if fullname in origins:
+            return importlib.util.spec_from_file_location(fullname,origins[fullname])
+check_candidates()
+for name,path in origins.items():
+    if name in sys.modules:check_origin(name,path)
+sys.meta_path.insert(0,CandidateFinder())
+for name,path in {**gateway_names,**control_names}.items():
+    importlib.import_module(name)
+    check_origin(name,path)
+# Also recheck the complete loaded set after all transitive imports.
+for name,path in origins.items():
+    if name in sys.modules:check_origin(name,path)
+assert callable(sys.modules['dispatch_freshness'].stage_pinned)
+assert callable(sys.modules['autobridge_manual_host'].manual_consume)
+assert callable(sys.modules['autobridge_auto_host'].schedule_tick)
+assert callable(sys.modules['gateway.session_authority']._ryz3n_manual_fence)
+assert callable(sys.modules['gateway.session_automation']._ryz3n_auto_write_gate)
+check_candidates()
+print("R05_IMPORT_OK: 11 exact candidate module origins")
+"""
+
 @contextlib.contextmanager
 def readable_source_overlay():
     """Only for the pinned, root-owned import overlay in /run.
@@ -311,6 +377,7 @@ def main(mode):
                         new=replacements[name] if group=="control" and name in replacements else old
                         rows.append(({"name":group+"/"+name},target,old,new))
                 return rows
+        q.PROBE=overlay_probe_code()
         with readable_source_overlay():
             q.import_gate(Overlay(),journal,selection,prime)
         require(verify_sources() and peer_gate() and service.identity(service.original_pid,service.original_ticks),"preflight changed during isolated import")
