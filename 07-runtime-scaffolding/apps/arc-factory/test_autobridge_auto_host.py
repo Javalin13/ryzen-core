@@ -1,5 +1,6 @@
 """AutoBridge host producer: real SQLite, mocked Git and native gateway boundaries."""
 import asyncio
+from dataclasses import replace
 from pathlib import Path
 import sys
 import tempfile
@@ -19,7 +20,8 @@ class AutoHostTests(unittest.IsolatedAsyncioTestCase):
         self.addCleanup(tmp.cleanup)
         self.claims = native.NativeWakeClaims(Path(tmp.name)/'claims.db')
         self.base, self.blob, self.digest = 'a'*40, 'b'*40, 'c'*64
-        self.policy = auto.CanaryPolicy(self.blob,'route','session','runtime',0,0)
+        self.plan = native.QualificationPlan(((self.blob,self.digest),('d'*40,'e'*64)))
+        self.policy = auto.CanaryPolicy(self.blob,'route','session','runtime',0,0,qualification=self.plan)
         self.current_policy = self.policy
         self.revision = DirectiveRevision(self.base,self.blob,self.digest)
         self.wake = ConsumeWake('Javalin13/ryzen-core','master',self.base,self.blob)
@@ -61,7 +63,7 @@ class AutoHostTests(unittest.IsolatedAsyncioTestCase):
             patch.object(native,'_head',return_value=self.base),
             patch.object(native,'_git',side_effect=lambda repo,*a:self.blob.encode() if a[0]=='rev-parse' else b''),
             patch.object(native.subprocess,'run',return_value=types.SimpleNamespace(returncode=0,
-                stdout='AMBER: reported AMBER; receipt verified on remote main '+self.base[:12]+'. Current instruction. LUX review required. Sync'))]
+                stdout='AMBER: reported GREEN; receipt verified on remote main '+self.base[:12]+'. Current instruction. LUX review required. Sync'))]
         for p in patches:
             p.start();self.addCleanup(p.stop)
 
@@ -103,8 +105,45 @@ class AutoHostTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(mission.base,self.base)
         self.assertEqual(await auto.tick(self.runner),'receipt_verified_sync_pending')
         self.assertIsNone(self.claims.active_mission())
-        self.assertEqual(await auto.tick(self.runner),'no_new_admission')
+        self.assertEqual(await auto.tick(self.runner),'qualification_acceptance_pending')
         self.assertEqual((self.stages,self.calls),(1,1))
+
+    async def test_complete_two_cycles_with_independent_acknowledgements(self):
+        async def run_cycle():
+            self.assertEqual(await auto.tick(self.runner),'admitted_not_completed')
+            mission,state=self.claims.active_mission()
+            self.assertEqual(state,'dispatched')
+            self.assertEqual(await auto.tick(self.runner),'receipt_verified_sync_pending')
+            self.assertEqual(await auto.tick(self.runner),'qualification_acceptance_pending')
+            return native.QualificationAcceptance(mission.cycle,mission.base,mission.blob,
+                                                  mission.digest,self.base,'accepted')
+        first=await run_cycle()
+        self.current_policy=replace(self.policy,acceptances=(first,))
+        self.base='f'*40
+        self.blob,self.digest=self.plan.cycles[1]
+        self.revision=DirectiveRevision(self.base,self.blob,self.digest)
+        self.wake=ConsumeWake('Javalin13/ryzen-core','master',self.base,self.blob)
+        native.capture.return_value=types.SimpleNamespace(head=self.base,blobs={'TO_PRIME.md':self.blob})
+        native._head.return_value=self.base
+        native.subprocess.run.return_value.stdout='AMBER: reported GREEN; receipt verified on remote main '+self.base[:12]+'. Current instruction. LUX review required. Sync'
+        second=await run_cycle()
+        self.current_policy=replace(self.policy,acceptances=(first,second))
+        self.assertEqual(await auto.tick(self.runner),'qualification_complete')
+        self.assertEqual(await auto.tick(self.runner),'qualification_complete')
+        self.assertEqual((self.stages,self.calls),(2,2))
+
+    async def test_non_green_receipt_halts_program(self):
+        self.assertEqual(await auto.tick(self.runner),'admitted_not_completed')
+        native.subprocess.run.return_value.stdout=native.subprocess.run.return_value.stdout.replace('reported GREEN','reported AMBER')
+        self.assertEqual(await auto.tick(self.runner),'receipt_verified_sync_pending')
+        self.assertEqual(await auto.tick(self.runner),'qualification_halted')
+        self.assertEqual(self.calls,1)
+
+    async def test_legacy_policy_cannot_open_claims(self):
+        self.current_policy=replace(self.policy,qualification=None)
+        self.assertEqual(await auto.tick(self.runner),'qualification_required')
+        auto.open_claims.assert_not_called()
+        auto.observe_master_wake.assert_not_called()
 
     async def test_missing_ack_remains_uncertain(self):
         self.replay=None
