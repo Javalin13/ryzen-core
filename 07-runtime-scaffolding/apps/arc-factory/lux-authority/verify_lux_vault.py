@@ -70,7 +70,9 @@ def explicit_read_denial(result):
     msg=(result.stdout+result.stderr).lower()
     return (b"repository not found" in msg
             or b"could not read username for 'https://github.com'" in msg
-            or b"authentication failed for 'https://github.com/" in msg)
+            or b"authentication failed for 'https://github.com/" in msg
+            or (b"the requested url returned error: 403" in msg
+                and b"access to repository not granted" in msg))
 
 def explicit_deploy_write_denial(result):
     if result.returncode==0:return False
@@ -156,7 +158,9 @@ def denied(r):
     msg=(r.stdout+r.stderr).lower()
     return r.returncode!=0 and (b'repository not found' in msg or
         b"could not read username for 'https://github.com'" in msg or
-        b"authentication failed for 'https://github.com/" in msg)
+        b"authentication failed for 'https://github.com/" in msg
+        or (b"the requested url returned error: 403" in msg
+            and b"access to repository not granted" in msg))
 def sane(r,expected):
     return r.returncode==0 and r.stdout.decode('utf-8','replace').strip().rstrip('/').removesuffix('.git').lower()==expected.removesuffix('.git').lower()
 def probe(env):
