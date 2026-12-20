@@ -1,7 +1,7 @@
 """Host-owned AutoBridge producer; candidate for the existing Hermes watcher.
 
 No new scheduler, simulated Founder event, or fallback delivery. A root-reviewed
-one-directive policy is required; this module never creates or arms it.
+two-directive qualification policy is required; this module never creates or arms it.
 """
 import asyncio
 import json
@@ -11,10 +11,11 @@ from pathlib import Path
 import re
 import stat
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from autobridge_manual_host import CONTROL, _root_file, open_claims
-from autobridge_native_ingress import observe_master_wake
+from autobridge_native_ingress import (observe_master_wake, QualificationPlan,
+                                        QualificationAcceptance)
 from autobridge_wake import ConsumeWake
 from autobridge_hermes_route import HermesRouteBinding, StagedWake
 
@@ -32,6 +33,8 @@ class CanaryPolicy:
     runtime_epoch: str
     stop_epoch: int
     native_epoch: int
+    qualification: QualificationPlan | None = None
+    acceptances: tuple = ()
 
 
 def read_policy():
@@ -48,6 +51,11 @@ def read_policy():
         if not stat.S_ISREG(st.st_mode) or st.st_uid != 0 or st.st_mode & 0o022:
             raise PermissionError('untrusted automatic policy')
         raw = stream.read(4097)
+    return parse_policy(raw)
+
+
+def parse_policy(raw):
+    """Strict format validation; only read_policy authenticates the file owner."""
     if len(raw) > 4096:
         raise ValueError('oversized automatic policy')
     def unique(pairs):
@@ -58,7 +66,8 @@ def read_policy():
             data[k] = v
         return data
     data = json.loads(raw, object_pairs_hook=unique)
-    keys = {'enabled','scope','blob','route','session','runtime_epoch','stop_epoch','native_epoch'}
+    keys = {'enabled','scope','blob','route','session','runtime_epoch','stop_epoch','native_epoch',
+            'qualification','acceptances'}
     if not isinstance(data, dict) or set(data) != keys:
         raise ValueError('invalid automatic policy fields')
     if data['enabled'] is not True:
@@ -72,7 +81,23 @@ def read_policy():
         raise ValueError('invalid route binding')
     if any(type(data[k]) is not int or data[k] < 0 for k in ('stop_epoch','native_epoch')):
         raise ValueError('invalid stop epoch')
-    return CanaryPolicy(*(data[k] for k in ('blob','route','session','runtime_epoch','stop_epoch','native_epoch')))
+    program = data['qualification']
+    if not isinstance(program, list) or len(program) != 2 or any(
+            not isinstance(c, dict) or set(c) != {'blob','active_digest'} for c in program):
+        raise ValueError('invalid two-cycle plan')
+    plan = QualificationPlan(tuple((c['blob'],c['active_digest']) for c in program))
+    if data['blob'] != plan.cycles[0][0]:
+        raise PermissionError('policy anchor must match first reviewed directive')
+    approvals = data['acceptances']
+    fields = {'cycle','base','blob','digest','receipt','decision'}
+    if not isinstance(approvals, list) or len(approvals) > 2 or any(
+            not isinstance(a, dict) or set(a) != fields for a in approvals):
+        raise ValueError('invalid independent decisions')
+    decisions = tuple(QualificationAcceptance(**a) for a in approvals)
+    if len({a.digest for a in decisions}) != len(decisions):
+        raise ValueError('duplicate independent decision')
+    return CanaryPolicy(*(data[k] for k in ('blob','route','session','runtime_epoch','stop_epoch','native_epoch')),
+                        qualification=plan, acceptances=decisions)
 
 
 def route_identity(source):
@@ -124,19 +149,32 @@ def bound_route(runner, policy):
 async def tick(runner):
     import dispatch_freshness as dispatcher
     # A missing policy is disabled, without any Git or SQLite access.
-    policy = read_policy()
-    if policy is None:
+    configured = read_policy()
+    if configured is None:
         return 'disabled'
+    plan = configured.qualification
+    if not isinstance(plan, QualificationPlan):
+        return 'qualification_required'
     claims = await asyncio.to_thread(open_claims)
+    # Only root-owned reviewed host policy can convey an independent decision.
+    # Neither a model-produced receipt nor a successful local classification is an ACK.
+    for decision in configured.acceptances:
+        await asyncio.to_thread(claims.accept_qualification, plan, decision)
+    phase, ordinal = await asyncio.to_thread(claims.qualification_status, plan)
     active = await asyncio.to_thread(claims.active_mission)
     if active is not None:
         mission, state = active
+        if not await asyncio.to_thread(claims.owns_qualification, plan, mission):
+            return 'reconciliation_required'  # never close a manual/legacy mission via auto
         if state != 'dispatched':
             return 'reconciliation_required'
         receipt = await asyncio.to_thread(claims.reconcile_remote_receipt, mission, dispatcher.REPO)
-        # Receipt is already on remote main; the durable claim closes only on exact verification.
-        # Existing independent LUX polling can observe it, but no push ACK is asserted.
+        # Exact receipt closes transport but cannot independently accept a cycle.
         return 'receipt_verified_sync_pending' if receipt is not None else 'receipt_pending'
+    if phase == 'complete': return 'qualification_complete'
+    if phase == 'failed': return 'qualification_halted'
+    if phase != 'ready': return 'qualification_acceptance_pending'
+    policy = replace(configured, blob=plan.cycles[ordinal][0])
     route = bound_route(runner, policy)
     if route is None:
         return 'route_unavailable'
@@ -146,7 +184,7 @@ async def tick(runner):
         authenticated=True, approved_blob=policy.blob, extract_active=dispatcher.active_task_bytes)
 
     def authorized():
-        if read_policy() != policy:
+        if read_policy() != configured:
             return False
         current = bound_route(runner, policy)
         return (current is not None and current[0] is authority and current[1] is adapter
@@ -174,7 +212,7 @@ async def tick(runner):
         # Runs at the native writer gate. No Git/network/SQLite reads here.
         # The native authority already gates its runtime and queued admission.
         from agent.estop import check_paused
-        return (mission.blob == policy.blob and read_policy() == policy
+        return (mission.blob == policy.blob and read_policy() == configured
                 and runner._running and not runner._draining and not runner._external_drain_active
                 and getattr(runner, 'session_authority', None) is authority
                 and not getattr(authority, 'retiring', False)
@@ -189,7 +227,7 @@ async def tick(runner):
                                  commit_guard=commit_guard)
     return await binding.admit_canonical(claims, dispatcher.REPO, wake, '',
         authenticated=True, approved_blob=policy.blob, extract_active=dispatcher.active_task_bytes,
-        reauthorize=reauthorize)
+        reauthorize=reauthorize, qualification=plan)
 
 
 async def _guarded_tick(runner):
