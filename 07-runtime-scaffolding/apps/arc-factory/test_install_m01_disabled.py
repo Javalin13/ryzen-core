@@ -2,6 +2,7 @@
 No actual service, root path, or production database operations occur.
 """
 import os
+import hashlib
 import stat
 import pathlib
 import shutil
@@ -69,6 +70,48 @@ class CutoverTests(unittest.TestCase):
                 self.assertEqual(stat.S_IMODE(private.stat().st_mode),0o700)
         finally:
             os.umask(original)
+
+    def test_overlay_blocks_live_control_import_and_checks_candidate_hash(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=pathlib.Path(d)
+            gateway=root/"gateway";gateway.mkdir()
+            (gateway/"__init__.py").write_text("")
+            ctrl=root/"ctrl";ctrl.mkdir()
+            native=root/"native";native.mkdir()
+            live=root/"live";live.mkdir()
+            (live/"autobridge_native_ingress.py").write_text("raise RuntimeError('LIVE MODULE LEAK')\n")
+            for name in ("run_inbound","run_goals"):
+                (native/(name+".py")).write_text("")
+            (native/"session_authority.py").write_text("def _ryz3n_manual_fence(): pass\n")
+            (native/"session_automation.py").write_text("def _ryz3n_auto_write_gate(): pass\n")
+            dispatch=ctrl/"dispatch_freshness.py"
+            dispatch.write_text("import sys\nsys.path.insert(0,"+repr(str(live))+")\nimport autobridge_native_ingress\ndef stage_pinned(): pass\n")
+            (ctrl/"autobridge_manual_host.py").write_text("def manual_consume(): pass\n")
+            (ctrl/"autobridge_auto_host.py").write_text("def schedule_tick(): pass\n")
+            for name in ("autobridge_native_ingress","autobridge_hermes_route",
+                         "autobridge_wake","mission_publication_gate","master_alignment_guard",
+                         "worklist_context","mission_context_integration","mission_context"):
+                (ctrl/(name+".py")).write_text("# exact overlay fixture\n")
+            hashes={name:hashlib.sha256((ctrl/name).read_bytes()).hexdigest() for name in m.PAIRS}
+            def run():
+                return subprocess.run([sys.executable,"-I","-B","-c",
+                    m.overlay_probe_code(hashes),str(root),str(ctrl),str(native),
+                    str(pathlib.Path(sys.prefix).resolve())],capture_output=True,text=True)
+            result=run()
+            self.assertEqual(result.returncode,0,result.stderr)
+            self.assertIn("R05_IMPORT_OK: 11 exact candidate module origins",result.stdout)
+            # An explicitly preloaded module from the live root must still
+            # fail, rather than being silently evicted/reimported.
+            (live/"autobridge_native_ingress.py").write_text("pass\n")
+            dispatch.write_text("import importlib.util,sys\nspec=importlib.util.spec_from_file_location('autobridge_native_ingress',"+
+                repr(str(live/"autobridge_native_ingress.py"))+")\nm=importlib.util.module_from_spec(spec)\nsys.modules[spec.name]=m\nspec.loader.exec_module(m)\ndef stage_pinned(): pass\n")
+            result=run()
+            self.assertNotEqual(result.returncode,0)
+            self.assertIn("AssertionError: autobridge_native_ingress",result.stderr)
+            (ctrl/"autobridge_native_ingress.py").write_text("# changed source\n")
+            result=run()
+            self.assertNotEqual(result.returncode,0)
+            self.assertIn("AssertionError: autobridge_native_ingress.py",result.stderr)
 
     def test_activator_scope_and_dependency_refusals(self):
         unit="pk-debconf-helper.socket";target="pk-debconf-helper.service"
