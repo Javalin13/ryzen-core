@@ -7,7 +7,7 @@ import tempfile
 from pathlib import Path
 from unittest.mock import ANY, AsyncMock, patch
 from autobridge_hermes_route import HermesRouteBinding, StagedWake
-from autobridge_native_ingress import NativeWakeClaims
+from autobridge_native_ingress import NativeWakeClaims, QualificationPlan
 from autobridge_wake import ConsumeWake, DirectiveRevision
 
 
@@ -33,7 +33,7 @@ class RouteTests(unittest.TestCase):
         p.start()
         self.addCleanup(p.stop)
         self.binding = HermesRouteBinding(runner=self.runner, adapter=self.adapter,
-                                          source=self.source, stage=self.stage)
+                                          source=self.source, stage=self.stage, commit_guard=lambda _: True)
 
     def run_admit(self):
         return asyncio.run(self.binding.admit(self.m))
@@ -88,6 +88,7 @@ class RouteTests(unittest.TestCase):
         self.claims = NativeWakeClaims(self.claim_path)
         self.wake = ConsumeWake("Javalin13/ryzen-core", "master", "a"*40, "b"*40)
         self.revision = DirectiveRevision("a"*40, "b"*40, "c"*64)
+        self.plan = QualificationPlan(((self.revision.blob,self.revision.active_digest),("e"*40,"f"*64)))
         self.stage.side_effect = lambda m: StagedWake(
             m.cycle, m.base, m.blob, m.digest, "Authorized automatic read-only canary")
 
@@ -183,12 +184,12 @@ class RouteTests(unittest.TestCase):
     def test_canonical_route_reobserves_after_staging(self):
         self.setup_claims()
         facts = dict(authenticated=True, approved_blob=self.revision.blob,
-                     extract_active=lambda raw: raw.decode(), reauthorize=AsyncMock(return_value=True))
+                     extract_active=lambda raw: raw.decode(), reauthorize=AsyncMock(return_value=True), qualification=self.plan)
         def reserve(*args, **kwargs):
             return self.claims.reserve(self.wake, self.revision, "",
                 authenticated=True, actionable=True, is_ancestor=True,
                 observed_wake_blob=self.wake.blob,
-                observed_wake_active_digest=self.revision.active_digest)
+                observed_wake_active_digest=self.revision.active_digest, qualification=self.plan)
         with patch.object(self.claims, "reserve_canonical", side_effect=reserve), \
              patch("autobridge_hermes_route.observe_master_wake",
                    return_value=(self.wake, self.revision, self.revision.active_digest)) as observe:
@@ -202,11 +203,11 @@ class RouteTests(unittest.TestCase):
     def test_canonical_route_refuses_changed_source_after_staging(self):
         self.setup_claims()
         facts = dict(authenticated=True, approved_blob=self.revision.blob,
-                     extract_active=lambda raw: raw.decode(), reauthorize=AsyncMock(return_value=True))
+                     extract_active=lambda raw: raw.decode(), reauthorize=AsyncMock(return_value=True), qualification=self.plan)
         mission = self.claims.reserve(self.wake, self.revision, "",
             authenticated=True, actionable=True, is_ancestor=True,
             observed_wake_blob=self.wake.blob,
-            observed_wake_active_digest=self.revision.active_digest)
+            observed_wake_active_digest=self.revision.active_digest, qualification=self.plan)
         with patch.object(self.claims, "reserve_canonical", return_value=mission), \
              patch("autobridge_hermes_route.observe_master_wake",
                    side_effect=PermissionError("directive changed")):
@@ -222,14 +223,14 @@ class RouteTests(unittest.TestCase):
         mission = self.claims.reserve(self.wake, self.revision, "",
             authenticated=True, actionable=True, is_ancestor=True,
             observed_wake_blob=self.wake.blob,
-            observed_wake_active_digest=self.revision.active_digest)
+            observed_wake_active_digest=self.revision.active_digest, qualification=self.plan)
         with patch.object(self.claims, "reserve_canonical", return_value=mission), \
              patch("autobridge_hermes_route.observe_master_wake",
                    return_value=(self.wake, self.revision, self.revision.active_digest)):
             result = asyncio.run(self.binding.admit_canonical(
                 self.claims, "/trusted/master", self.wake, "", authenticated=True,
                 approved_blob=self.revision.blob,
-                extract_active=lambda raw: raw.decode(), reauthorize=authorize))
+                extract_active=lambda raw: raw.decode(), reauthorize=authorize, qualification=self.plan))
         self.assertEqual(result, "admission_unconfirmed")
         authorize.assert_awaited_once_with(mission)
         self.native.assert_not_awaited()
@@ -241,7 +242,7 @@ class RouteTests(unittest.TestCase):
                 self.claims, "/trusted/master", None, "", authenticated=True,
                 approved_blob=self.revision.blob,
                 extract_active=lambda raw: raw.decode(),
-                reauthorize=AsyncMock(return_value=True)))
+                reauthorize=AsyncMock(return_value=True), qualification=self.plan))
         self.native.assert_not_awaited()
 
     def test_busy_before_reserve_does_not_claim(self):
