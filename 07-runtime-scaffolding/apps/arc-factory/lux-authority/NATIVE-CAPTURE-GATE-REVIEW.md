@@ -34,3 +34,5 @@ The second slot requires prior capture, but that is only an additional negative 
 - Confirm actual source-level integration, real UID custody, native context and final persisted bytes in a scratch rehearsal before separate Founder commissioning. A synthetic scratch pass is not a qualifying live cycle. Never turn a PRIME-writable DB snapshot into a root grant.
 
 No changes to PRIME or Hermes were made by developing this core. Current status: LIVE_INDEPENDENT_EVIDENCE_CUSTODY=UNQUALIFIED, PRODUCTION_AUTHORIZED=NO, AUTOMATIC_WAKE_AUTHORIZED=NO.
+
+**Superseded API:** the v2 review replaces the single admission hook with queue and claim capture; see NATIVE-CAPTURE-V2-INTEGRATION.md. The original v1 test checkpoint remains historical.

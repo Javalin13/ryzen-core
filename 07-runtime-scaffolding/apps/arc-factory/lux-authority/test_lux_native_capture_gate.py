@@ -8,7 +8,7 @@ import unittest
 from lux_admission_examiner import canonical_digest, native_fingerprint, reviewed_automation_identity
 from lux_native_examiner import EvidenceRefused, ReviewedProbe, arguments_sha256, sha
 from lux_native_capture_gate import (
-    SlotReview, NativeTurn, Ticket, initialize, record_admitted,
+    SlotReview, NativeTurn, Ticket, initialize, record_enqueued, record_claimed,
     reserve_terminal, capture_terminal, read_capture, correlate_capture,
 )
 
@@ -42,8 +42,43 @@ class GateTest(unittest.TestCase):
         self.turn = NativeTurn("c" * 32, 19, self.slot.route, self.slot.cycle,
             self.slot.target, self.slot.target, 14, 94, False)
 
-    def admit(self, **kw):
-        return record_admitted(self.db, self.slot, **(self.fields | kw))
+    def phase_fixture(self, phase, fields=None, **changes):
+        f = self.fields if fields is None else fields
+        f = f | changes
+        generation = f.get("queued_generation", 0) if phase == "queued" else f["generation"]
+        record = {"seq": f["seq"], "admission_id": f["admission_id"], "request_id": f["request"],
+                  "principal_id": f["principal"], "target_session_id": f["target"],
+                  "payload": f["payload"], "intent": f["intent"], "status": phase,
+                  "outcome": None, "owner_epoch": f["epoch"], "generation": generation}
+        native = sqlite3.connect(":memory:")
+        self.addCleanup(native.close)
+        native.execute("""CREATE TABLE session_admissions(seq INTEGER,admission_id TEXT,request_id TEXT,
+                principal_id TEXT,target_session_id TEXT,lineage_json TEXT,payload_json TEXT,
+                payload_digest TEXT,intent TEXT,status TEXT,outcome TEXT,owner_epoch INTEGER,generation INTEGER)""")
+        native.execute("INSERT INTO session_admissions VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",(
+            record["seq"], record["admission_id"], record["request_id"], record["principal_id"],
+            record["target_session_id"], f.get("lineage_raw", json.dumps([f["target"]])),
+            f.get("payload_raw", json.dumps(f["payload"])), f["fingerprint"], record["intent"],
+            record["status"], record["outcome"], record["owner_epoch"], record["generation"]))
+        native.commit()
+        native.execute("PRAGMA query_only=ON")
+        native.execute("BEGIN")
+        return native, record
+
+    def enqueue(self, db=None, slot=None, **kw):
+        fields = self.fields | kw
+        native, record = self.phase_fixture("queued", fields)
+        record_enqueued(self.db if db is None else db, native,
+                        self.slot if slot is None else slot, record=record, created=fields["created"])
+
+    def claim(self, db=None, slot=None, **kw):
+        native, record = self.phase_fixture("started", self.fields | kw)
+        return record_claimed(self.db if db is None else db, native,
+                              self.slot if slot is None else slot, record=record)
+
+    def admit(self, db=None, slot=None, **kw):
+        self.enqueue(db, slot, **kw)
+        return self.claim(db, slot, **kw)
 
     def reserve(self, **kw):
         options = {"tool_name": "terminal", "args": self.args, "call_id": "call-fixture"} | kw
@@ -74,10 +109,77 @@ class GateTest(unittest.TestCase):
         with self.assertRaises(EvidenceRefused):
             self.admit()
 
-    def test_wrong_epoch_generation(self):
-        for kw in ({"epoch": 15}, {"generation": 95}, {"epoch": True}):
+    def test_wrong_epoch(self):
+        for kw in ({"epoch": 15}, {"epoch": True}):
             with self.subTest(kw=kw), self.assertRaises(EvidenceRefused):
-                self.admit(**kw)
+                self.enqueue(**kw)
+
+    def test_wrong_claimed_generation(self):
+        self.enqueue()
+        with self.assertRaises(EvidenceRefused):
+            self.claim(generation=95)
+        with self.assertRaises(EvidenceRefused):
+            self.reserve()
+
+    def test_queue_generation_not_execution_stamp(self):
+        self.enqueue(queued_generation=0)
+        self.assertEqual(self.db.execute("SELECT phase,queued_generation FROM native_capture").fetchone(),
+                         ("queued", 0))
+        with self.assertRaises(EvidenceRefused):
+            self.reserve()
+        admitted = self.claim()
+        self.assertEqual(admitted.generation, 94)
+        self.reserve()
+
+    def test_claim_without_fresh_queued_capture_refused(self):
+        with self.assertRaises(EvidenceRefused):
+            self.claim()
+
+    def test_queue_record_is_not_claim(self):
+        self.enqueue()
+        native, record = self.phase_fixture("queued")
+        with self.assertRaises(EvidenceRefused):
+            record_claimed(self.db, native, self.slot, record=record)
+
+    def test_started_record_is_not_queue(self):
+        native, record = self.phase_fixture("started")
+        with self.assertRaises(EvidenceRefused):
+            record_enqueued(self.db, native, self.slot, record=record, created=True)
+
+    def test_native_return_mismatch_refused(self):
+        native, record = self.phase_fixture("queued")
+        record["seq"] += 1
+        with self.assertRaises(EvidenceRefused):
+            record_enqueued(self.db, native, self.slot, record=record, created=True)
+
+    def test_queue_claim_payload_bytes_must_match(self):
+        self.enqueue()
+        with self.assertRaises(EvidenceRefused):
+            self.claim(payload_raw=json.dumps(self.payload, separators=(",", ":")))
+
+    def test_claim_replay_refused(self):
+        self.admit()
+        with self.assertRaises(EvidenceRefused):
+            self.claim()
+
+    def test_claim_identity_differs_from_queue(self):
+        self.enqueue()
+        with self.assertRaises(EvidenceRefused):
+            self.claim(admission_id="e" * 32)
+
+    def test_query_only_required(self):
+        native, record = self.phase_fixture("queued")
+        native.rollback()
+        with self.assertRaises(EvidenceRefused):
+            record_enqueued(self.db, native, self.slot, record=record, created=True)
+
+    def test_previous_capture_schema_not_migrated(self):
+        old = sqlite3.connect(":memory:")
+        self.addCleanup(old.close)
+        old.execute("CREATE TABLE native_capture (phase TEXT)")
+        with self.assertRaises(EvidenceRefused):
+            initialize(old)
+
 
     def test_wrong_native_identity_principal_target_intent(self):
         for kw in ({"request": "wrong"}, {"principal": "wrong"}, {"target": "wrong"},
@@ -141,7 +243,7 @@ class GateTest(unittest.TestCase):
                 fixture = sqlite3.connect(":memory:")
                 self.addCleanup(fixture.close)
                 initialize(fixture)
-                record_admitted(fixture, self.slot, **self.fields)
+                self.admit(db=fixture)
                 ticket = reserve_terminal(fixture, self.slot, self.turn,
                     tool_name="terminal", args=self.args, call_id="call-fixture")
                 with self.assertRaises(EvidenceRefused):
@@ -191,7 +293,7 @@ class GateTest(unittest.TestCase):
             reserve_terminal(self.db, changed, self.turn,
                 tool_name="terminal", args=self.args, call_id="call-fixture")
 
-    def native_fixture(self, *, result=None, call_id="call-fixture", outcome="completed", child=False):
+    def native_fixture(self, *, result=None, call_id="call-fixture", outcome="completed", child=False, payload_raw=None):
         db = sqlite3.connect(":memory:")
         self.addCleanup(db.close)
         db.executescript("""
@@ -204,7 +306,8 @@ class GateTest(unittest.TestCase):
         """)
         db.execute("INSERT INTO session_admissions VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)", (
             self.fields["seq"], self.fields["admission_id"], self.identity, self.fields["principal"],
-            self.slot.target, json.dumps([self.slot.target]), json.dumps(self.payload), self.fields["fingerprint"],
+            self.slot.target, json.dumps([self.slot.target]),
+            json.dumps(self.payload) if payload_raw is None else payload_raw, self.fields["fingerprint"],
             "queue", "terminal", outcome, self.slot.epoch, self.slot.generation))
         db.execute("INSERT INTO sessions VALUES(?,NULL)", (self.slot.target,))
         session = self.slot.target
@@ -238,6 +341,19 @@ class GateTest(unittest.TestCase):
         with self.assertRaises(EvidenceRefused):
             correlate_capture(self.native_fixture(result=reencoded), self.slot, captured)
 
+    def test_closed_native_payload_reserialization_refused(self):
+        captured = self.completed_capture()
+        changed = json.dumps(self.payload, separators=(",", ":"))
+        self.assertNotEqual(changed, json.dumps(self.payload))
+        with self.assertRaises(EvidenceRefused):
+            correlate_capture(self.native_fixture(payload_raw=changed), self.slot, captured)
+
+    def test_returned_payload_not_allowed_to_claim_stored_digest(self):
+        native, record = self.phase_fixture("queued")
+        record["payload"] = self.payload | {"text": "different"}
+        with self.assertRaises(EvidenceRefused):
+            record_enqueued(self.db, native, self.slot, record=record, created=True)
+
     def test_persisted_call_identity_differs(self):
         captured = self.completed_capture()
         with self.assertRaises(EvidenceRefused):
@@ -263,15 +379,15 @@ class GateTest(unittest.TestCase):
             "request": identity, "payload": payload,
             "fingerprint": native_fingerprint(second.target, payload, "queue")}
         with self.assertRaises(EvidenceRefused):
-            record_admitted(self.db, second, **opts)
+            self.enqueue(slot=second, **opts)
         self.admit()
         ticket = self.reserve()
         with self.assertRaises(EvidenceRefused):
-            record_admitted(self.db, second, **opts)
+            self.enqueue(slot=second, **opts)
         capture_terminal(self.db, self.slot, ticket, self.raw)
         # This tests only receipt of an already committed second admission;
         # upstream signed decision and wake authorization are separate.
-        self.assertEqual(record_admitted(self.db, second, **opts).admission_id, "d" * 32)
+        self.assertEqual(self.admit(slot=second, **opts).admission_id, "d" * 32)
 
     def test_open_transaction_refused(self):
         self.db.execute("BEGIN")
