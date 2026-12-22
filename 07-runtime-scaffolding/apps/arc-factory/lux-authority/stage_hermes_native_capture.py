@@ -1,4 +1,4 @@
-"""Stage four exact pinned Hermes source copies for syntax review only.
+"""Stage seven exact pinned Hermes source copies for syntax review only.
 
 Never imports or runs Hermes; never modifies source, service, config, state,
 keys or policy. The generated partial qualification runtime is NOT deployable:
@@ -19,6 +19,9 @@ SOURCE_PINS = {
     "gateway/session_automation.py": "b5e8ea471d28b3b90fcfaceb60ec5f141bccfd7bb52554e5247c590c5b04cdf7",
     "gateway/session_authority.py": "5d1c249e909bb12dbec6cfeb00736dc20975e5810ffef888c13e0aaf2b8dfc47",
     "model_tools.py": "a62d2ac80ab2ec358bee75071228aee50e62c0dbd600a05a3cb5f2cf108ef267",
+    "gateway/session_ingress.py": "060e9b3a65c876f1a3d4a10c3d2e4fea9251348611530bf60eebec1174ffa732",
+    "agent/tool_executor.py": "7f0becdcc9a65b784add9fe12539119442d4bf2a681f2ebf8a744426c74f2964",
+    "agent/agent_runtime_helpers.py": "9954b8c89a880842e97eaeacf53bd5683b0d2f321f3ac2846494f35160ba6605",
     "tools/terminal_tool.py": "eaefd9ea7abff927274c7664a9d6b93c96dd34d7f1b95b42a3748064ff120ce7",
 }
 
@@ -43,6 +46,51 @@ PATCHES = {
          "                with admission_turn_scope(self, ref, live, row):",
          "                from lux_native_protected_runtime import claimed_turn_scope\n"
          "                with admission_turn_scope(self, ref, live, row), claimed_turn_scope(row):"),
+    ),
+    "gateway/session_ingress.py": (
+        ("execute_admission",
+         "    busy_turn_started(row['admission_id'])",
+         "    from lux_native_protected_runtime import protected_ingress_entry, refuse_out_of_process_route\n"
+         "    protected_ingress_entry(ref, row)\n"
+         "    busy_turn_started(row['admission_id'])"),
+        ("execute_admission",
+         "    if policy is not None and policy.source == 'cron':",
+         "    if policy is not None and policy.source == 'cron':\n"
+         "        refuse_out_of_process_route()"),
+        ("execute_admission",
+         "    if policy is not None:\n        return await admit_managed(authority, ref, row, policy)",
+         "    if policy is not None:\n        refuse_out_of_process_route()"),
+    ),
+    "agent/tool_executor.py": (
+        ("_resolve_sequential_dispatch",
+         '    if function_name != "delegate_task" and function_name in INLINE_TOOL_EXECUTORS:',
+         "    from lux_native_protected_runtime import protected_entry, refuse_nonregistry_tool\n"
+         "    protected_entry(function_name, function_args, task_id=effective_task_id,\n"
+         '        turn_id=getattr(agent, "_current_turn_id", "") or "",\n'
+         '        session_id=agent.session_id or "", tool_call_id=tool_call_id)\n'
+         '    if function_name != "delegate_task" and function_name in INLINE_TOOL_EXECUTORS:\n'
+         "        refuse_nonregistry_tool()"),
+        ("_resolve_sequential_dispatch",
+         '    if function_name == "delegate_task":',
+         '    if function_name == "delegate_task":\n        refuse_nonregistry_tool()'),
+        ("_resolve_sequential_dispatch",
+         "    if is_context_engine_tool(agent, function_name):",
+         "    if is_context_engine_tool(agent, function_name):\n        refuse_nonregistry_tool()"),
+        ("_resolve_sequential_dispatch",
+         "    if is_memory_provider_tool(agent, function_name):",
+         "    if is_memory_provider_tool(agent, function_name):\n        refuse_nonregistry_tool()"),
+    ),
+    "agent/agent_runtime_helpers.py": (
+        ("invoke_tool",
+         "    from agent.inline_tool_executors import (",
+         "    from lux_native_protected_runtime import protected_entry, refuse_nonregistry_tool\n"
+         "    protected_entry(function_name, function_args, task_id=effective_task_id,\n"
+         '        turn_id=getattr(agent, "_current_turn_id", "") or "",\n'
+         '        session_id=agent.session_id or "", tool_call_id=tool_call_id)\n'
+         "    from agent.inline_tool_executors import ("),
+        ("invoke_tool",
+         "    if inline_executor is not None:",
+         "    if inline_executor is not None:\n        refuse_nonregistry_tool()"),
     ),
     "model_tools.py": (
         ("handle_function_call",
@@ -77,9 +125,11 @@ PATCHES = {
          '            auto_background=auto_bg, promoted_from_foreground=getattr(plan, "promoted_from_foreground_timeout", None),\n'
          "            background=background)"),
         ("_run_foreground",
+         "    from hermes_cli.observability.shared_metrics_harness import record_terminal_outcome\n"
          "    max_retries = 3",
          "    from lux_native_protected_runtime import protected_foreground_entry\n"
          "    protected_foreground_entry(command, task_id=task_id, session_id=session_id, metered=metered)\n"
+         "    from hermes_cli.observability.shared_metrics_harness import record_terminal_outcome\n"
          "    max_retries = 0"),
     ),
 }

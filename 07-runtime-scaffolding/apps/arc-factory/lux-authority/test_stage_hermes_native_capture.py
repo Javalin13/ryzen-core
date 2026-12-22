@@ -24,7 +24,35 @@ FIXTURES = {
                 with admission_turn_scope(self, ref, live, row):
                     pass
 """,
-    "model_tools.py": """def handle_function_call():
+    "gateway/session_ingress.py": """async def execute_admission(authority, ref, row):
+    busy_turn_started(row['admission_id'])
+    if policy is not None and policy.source == 'cron':
+        pass
+    if policy is not None:
+        return await admit_managed(authority, ref, row, policy)
+""",
+    "agent/tool_executor.py": """def _resolve_sequential_dispatch(agent, ref, messages):
+    function_name, function_args, effective_task_id, tool_call_id, middleware_trace = (
+        ref.name, ref.args, ref.task_id, ref.call_id, ref.trace,
+    )
+    if function_name != "delegate_task" and function_name in INLINE_TOOL_EXECUTORS:
+        pass
+    if function_name == "delegate_task":
+        pass
+    if is_context_engine_tool(agent, function_name):
+        pass
+    if is_memory_provider_tool(agent, function_name):
+        pass
+""",
+    "agent/agent_runtime_helpers.py": """def invoke_tool(agent, function_name, function_args, effective_task_id, tool_call_id=None):
+    from agent.inline_tool_executors import (
+        InlineToolContext, apply_transform_tool_result, emit_terminal_post_tool_call,
+        resolve_invoke_tool_executor, tool_hook_ids
+    )
+    if inline_executor is not None:
+        pass
+""",
+    "model_tools.py": """def handle_function_call(function_name, function_args, task_id=None, session_id=None, turn_id=None, tool_call_id=None):
     function_args = coerce_tool_args(function_name, function_args)
 def _execute_tool():
     def _dispatch(next_args):
@@ -33,13 +61,14 @@ def _execute_tool():
             return dispatch_connector_call(function_name, next_args, ids.tool_call_id, ids.turn_id, ids.task_id)
         return registry.dispatch(function_name, next_args, **dispatch_kwargs)
 """,
-    "tools/terminal_tool.py": """def terminal_tool():
+    "tools/terminal_tool.py": """def terminal_tool(command, task_id=None, session_id=None, background=False, timeout=None, force=False, workdir=None, pty=False, notify_on_complete=False, watch_patterns=None, _host_local=False, _completion_output_chars=0, heartbeat=0, persist_on_release=False):
     from hermes_cli.observability.shared_metrics_loop import record_terminal_backend as _metered
     try:
         auto_bg = getattr(plan, "auto_background_command", None)
     finally:
         pass
-def _run_foreground():
+def _run_foreground(command, env, plan, *, task_id, session_id, session_key, cwd_key, workdir, approval_note, clear_interrupt, metered=True):
+    from hermes_cli.observability.shared_metrics_harness import record_terminal_outcome
     max_retries = 3
 """,
 }
@@ -74,6 +103,13 @@ class StageTests(unittest.TestCase):
         model = (self.dest / "model_tools.py").read_text()
         self.assertLess(model.index("protected_entry("), model.index("coerce_tool_args("))
         self.assertNotIn("dispatch_connector_call(", model)
+        ingress = (self.dest / "gateway/session_ingress.py").read_text()
+        self.assertNotIn("return await admit_managed", ingress)
+        agent = (self.dest / "agent/agent_runtime_helpers.py").read_text()
+        self.assertLess(agent.index("protected_entry("), agent.index("from agent.inline_tool_executors"))
+        seq = (self.dest / "agent/tool_executor.py").read_text()
+        self.assertLess(seq.index("protected_entry("), seq.index("if function_name !="))
+        self.assertEqual(seq.count("refuse_nonregistry_tool()"), 4)
 
     def test_last_source_drift_refuses_before_writing(self):
         p = self.root / "tools/terminal_tool.py"

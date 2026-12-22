@@ -31,3 +31,5 @@ The render checks eight anchor strings against the Founder-supplied installed so
 - Native queue/claim hooks run after actual native commits. On any failure, never treat committed queue or started row as accepted proof; protected runtime must refuse model execution and provide explicit reviewed recovery/rollback. Do not strand actual production sessions while testing.
 - If the protected native route/session/epoch cannot be preserved, stop and review/re-pin. Do not count a synthetic stage or altered route as a live cycle. Canonical controlled publication and separate first/second LUX signed decision review remain required.
 - Current LIVE_DEPLOYED=NO, RUNTIME_QUALIFIED=NO, PRODUCTION_AUTHORIZED=NO, AUTOMATIC_WAKE_AUTHORIZED=NO.
+
+**Superseding stage:** V4 expands the source-pinned stage to direct ingress and earlier agent routing guards, with negative entry rehearsal. See NATIVE-CAPTURE-V4-UPSTREAM.md. V3 actual VPS staging remains historical and uninstalled.

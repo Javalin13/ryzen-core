@@ -154,3 +154,22 @@ class RuntimeTests(unittest.TestCase):
         self.capture.chmod(0o644)
         with self.assertRaises(EvidenceRefused):
             runtime.capture_queue(self.queue_record, created=True)
+
+    def test_actual_ingress_ref_matches_claim(self):
+        record = self.claim()
+        with runtime.claimed_turn_scope(record):
+            runtime.protected_ingress_entry(SimpleNamespace(session_id=self.fixture.slot.target), record)
+            with self.assertRaises(EvidenceRefused):
+                runtime.protected_ingress_entry(SimpleNamespace(session_id="wrong"), record)
+
+    def test_ingress_claim_missing_refused(self):
+        with self.assertRaises(EvidenceRefused):
+            runtime.protected_ingress_entry(SimpleNamespace(session_id=self.fixture.slot.target), {})
+
+    def test_managed_or_cron_route_refused(self):
+        with self.scope(), self.assertRaises(EvidenceRefused):
+            runtime.refuse_out_of_process_route()
+
+    def test_nonregistry_tool_refused(self):
+        with self.scope(), self.assertRaises(EvidenceRefused):
+            runtime.refuse_nonregistry_tool()

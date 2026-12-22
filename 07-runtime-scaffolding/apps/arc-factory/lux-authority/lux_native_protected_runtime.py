@@ -215,3 +215,23 @@ def protected_foreground_entry(command, *, task_id, session_id, metered):
         need(budget.terminal_entered and budget.plan_seen and not budget.foreground_entered,
              "native foreground attempt already used or unbound")
         budget.foreground_entered = True
+
+
+def protected_ingress_entry(ref, record):
+    """Validate the actual claimed context before any native ingress routing."""
+    config, active = _config(), _active_claim()
+    need(getattr(ref, "session_id", None) == active.turn.target,
+         "native ingress ref differs")
+    with _native_db(config) as native, _capture_db(config) as capture:
+        observed = claimed_turn(capture, native, config.slot, record=record)
+    need(observed == active.turn, "native ingress claim context differs")
+
+
+def refuse_out_of_process_route():
+    _active_claim()
+    need(False, "qualification runtime permits only reviewed direct native ingress; managed/cron route refused")
+
+
+def refuse_nonregistry_tool():
+    _active_claim()
+    need(False, "qualification runtime refuses inline, delegated, context-engine and memory execution")
