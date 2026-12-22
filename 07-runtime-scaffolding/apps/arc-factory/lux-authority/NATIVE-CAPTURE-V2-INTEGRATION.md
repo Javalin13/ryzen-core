@@ -31,3 +31,5 @@ Founder-provided installed source:
 5. Canonical controlled publication and separate LUX decision still require verified current receipt and authorized two-slot plan. No indefinite wake.
 
 Current state: LIVE_INDEPENDENT_EVIDENCE_CUSTODY=UNQUALIFIED, PRODUCTION_AUTHORIZED=NO, AUTOMATIC_WAKE_AUTHORIZED=NO.
+
+**Superseded review:** V3 incorporates actual claim generation, typed status/intent, native transcript mark and source-pinned staged hooks. See NATIVE-CAPTURE-V3-STAGE.md. V2 local and VPS results are historical; no integration deployment is claimed.

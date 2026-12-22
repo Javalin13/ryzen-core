@@ -11,6 +11,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field
 import re
 import secrets
+from enum import Enum
 
 from lux_admission_examiner import canonical_digest, native_fingerprint
 from lux_admission_examiner import ReviewedAdmission, reviewed_automation_identity, verify_admission_and_terminal
@@ -45,7 +46,7 @@ class SlotReview:
     @property
     def binding(self):
         return canonical_digest({
-            "protocol": "RYZ3N-NATIVE-CAPTURE-SLOT/2",
+            "protocol": "RYZ3N-NATIVE-CAPTURE-SLOT/3",
             "plan": self.plan_id, "ordinal": self.ordinal, "route": self.route,
             "cycle": self.cycle, "target": self.target, "owner_epoch": self.epoch,
             "generation": self.generation, "prompt_sha256": self.prompt_sha256,
@@ -85,6 +86,7 @@ class CapturedProbe:
     call_id: str
     result_sha256: str
     payload_sha256: str
+    transcript_mark: int
 
 
 def _check_payload(slot, admission, payload, fingerprint, request, principal, target, intent):
@@ -138,13 +140,13 @@ def initialize(db):
             admission_id TEXT NOT NULL UNIQUE, seq INTEGER NOT NULL,
             phase TEXT NOT NULL CHECK(phase IN ('queued','claimed','reserved','captured','refused')),
             call_id TEXT UNIQUE, result_sha256 TEXT, ticket_sha256 TEXT,
-            payload_sha256 TEXT NOT NULL, queued_generation INTEGER,
+            payload_sha256 TEXT NOT NULL, queued_generation INTEGER, transcript_mark INTEGER,
             PRIMARY KEY(plan_id, ordinal))""")
         expected = {"plan_id", "ordinal", "binding", "cycle", "admission_id", "seq",
                     "phase", "call_id", "result_sha256", "ticket_sha256",
-                    "payload_sha256", "queued_generation"}
+                    "payload_sha256", "queued_generation", "transcript_mark"}
         need({row[1] for row in db.execute("PRAGMA table_info(native_capture)")} == expected,
-             "capture schema differs; review-only v2 requires a fresh journal")
+             "capture schema differs; review-only v3 requires a fresh journal")
 
 
 def _observe_phase(native_db, slot, record, status):
@@ -178,8 +180,24 @@ def _observe_phase(native_db, slot, record, status):
     expected = {"seq": seq, "admission_id": aid, "request_id": request,
                 "principal_id": principal, "target_session_id": target, "intent": intent,
                 "status": state, "outcome": outcome, "owner_epoch": epoch, "generation": generation}
-    need(all(k in record and type(record[k]) is type(v) and record[k] == v
-             for k, v in expected.items()), "native committed return differs from native snapshot")
+    # Actual AdmissionRecord.__post_init__ converts these two fields to enums.
+    # Normalize only those known fields, never coerce identities or fences.
+    def field_matches(key, value):
+        if key not in record:
+            return False
+        actual = record[key]
+        if key in ("intent", "status") and isinstance(actual, Enum):
+            actual = actual.value
+        return type(actual) is type(value) and actual == value
+
+    need(all(field_matches(k, v) for k, v in expected.items()),
+         "native committed return differs from native snapshot")
+    session_rows = native_db.execute("SELECT runtime_generation FROM sessions WHERE id=? LIMIT 2",
+                                     (slot.target,)).fetchall()
+    expected_runtime = slot.generation - 1 if status == "queued" else slot.generation
+    need(expected_runtime >= 0 and session_rows == [(expected_runtime,)]
+         and type(session_rows[0][0]) is int,
+         "native session execution-generation fence differs")
     need(parse(lineage) == [target], "native lineage differs")
     payload = parse(raw)
     need(type(record.get("payload")) is dict
@@ -187,7 +205,16 @@ def _observe_phase(native_db, slot, record, status):
          "native returned payload differs from stored payload")
     admission = slot.reviewed_admission(aid, seq)
     _check_payload(slot, admission, payload, fingerprint, request, principal, target, intent)
-    return admission, sha(raw), generation
+    mark = None
+    if status == "started":
+        mark = record.get("transcript_mark")
+        need(type(mark) is int and 0 <= mark < 2**53,
+             "actual native claim transcript mark required")
+        # Mark is from the trusted claim transaction; later unrelated messages
+        # can advance this value. Never invent the mark from a later read.
+        current = native_db.execute("SELECT COALESCE(MAX(id),0) FROM messages").fetchone()[0]
+        need(type(current) is int and current >= mark, "native claim transcript mark exceeds observed history")
+    return admission, sha(raw), generation, mark
 
 
 def record_enqueued(db, native_db, slot, *, record, created):
@@ -198,7 +225,7 @@ def record_enqueued(db, native_db, slot, *, record, created):
     row already claimed, or any mismatch must fail closed.
     """
     need(created is True, "fresh committed queue admission required")
-    admission, payload_sha, queued_generation = _observe_phase(native_db, slot, record, "queued")
+    admission, payload_sha, queued_generation, _ = _observe_phase(native_db, slot, record, "queued")
     with _transaction(db):
         found = db.execute("""SELECT 1 FROM native_capture
             WHERE (plan_id=? AND ordinal=?) OR cycle=? OR admission_id=?""",
@@ -218,7 +245,7 @@ def record_enqueued(db, native_db, slot, *, record, created):
 
 def _row(db, slot):
     need(isinstance(slot, SlotReview), "reviewed slot required")
-    row = db.execute("""SELECT binding,admission_id,seq,phase,call_id,result_sha256,ticket_sha256,payload_sha256
+    row = db.execute("""SELECT binding,admission_id,seq,phase,call_id,result_sha256,ticket_sha256,payload_sha256,transcript_mark
         FROM native_capture WHERE plan_id=? AND ordinal=?""",
         (slot.plan_id, slot.ordinal)).fetchone()
     need(row is not None and row[0] == slot.binding, "capture slot missing or changed")
@@ -227,14 +254,14 @@ def _row(db, slot):
 
 def record_claimed(db, native_db, slot, *, record):
     """After native claim commit and before actual turn: bind execution stamp."""
-    admission, payload_sha, _ = _observe_phase(native_db, slot, record, "started")
+    admission, payload_sha, _, mark = _observe_phase(native_db, slot, record, "started")
     with _transaction(db):
         row = _row(db, slot)
         need((row[1], row[2]) == (admission.admission_id, admission.seq)
              and row[3:7] == ("queued", None, None, None)
-             and row[7] == payload_sha, "native claim differs from fresh queued capture")
-        db.execute("""UPDATE native_capture SET phase='claimed'
-            WHERE plan_id=? AND ordinal=?""", (slot.plan_id, slot.ordinal))
+             and row[7] == payload_sha and row[8] is None, "native claim differs from fresh queued capture")
+        db.execute("""UPDATE native_capture SET phase='claimed',transcript_mark=?
+            WHERE plan_id=? AND ordinal=?""", (mark, slot.plan_id, slot.ordinal))
     return admission
 
 
@@ -266,7 +293,8 @@ def reserve_terminal(db, slot, turn, *, tool_name, args, call_id):
     with _transaction(db):
         row = _row(db, slot)
         need((row[1], row[2]) == (turn.admission_id, turn.seq)
-             and row[3:7] == ("claimed", None, None, None), "native admission or phase differs")
+             and row[3:7] == ("claimed", None, None, None)
+             and type(row[8]) is int and 0 <= row[8] < 2**53, "native admission or phase differs")
         need(db.execute("SELECT 1 FROM native_capture WHERE call_id=?", (call_id,)).fetchone()
              is None, "native call already reserved")
         nonce = secrets.token_hex(32)
@@ -301,7 +329,7 @@ def capture_terminal(db, slot, ticket, raw_result):
                 WHERE plan_id=? AND ordinal=?""", (digest, slot.plan_id, slot.ordinal))
     if failure is not None:
         raise failure
-    return CapturedProbe(slot.reviewed_admission(row[1], row[2]), ticket.call_id, digest, row[7])
+    return CapturedProbe(slot.reviewed_admission(row[1], row[2]), ticket.call_id, digest, row[7], row[8])
 
 
 def read_capture(db, slot):
@@ -310,7 +338,7 @@ def read_capture(db, slot):
     need(row[3] == "captured" and type(row[4]) is str and type(row[5]) is str
          and re.fullmatch(r"[a-f0-9]{64}", row[5]) and row[6] is None,
          "complete native capture unavailable")
-    return CapturedProbe(slot.reviewed_admission(row[1], row[2]), row[4], row[5], row[7])
+    return CapturedProbe(slot.reviewed_admission(row[1], row[2]), row[4], row[5], row[7], row[8])
 
 
 def correlate_capture(native_db, slot, captured):
@@ -324,7 +352,10 @@ def correlate_capture(native_db, slot, captured):
          and captured.admission == slot.reviewed_admission(
              captured.admission.admission_id, captured.admission.seq),
          "captured review binding differs")
-    native = verify_admission_and_terminal(native_db, captured.admission, slot.probe)
+    need(type(captured.transcript_mark) is int and 0 <= captured.transcript_mark < 2**53,
+         "actual capture transcript boundary required")
+    native = verify_admission_and_terminal(native_db, captured.admission, slot.probe,
+                                           after_message_id=captured.transcript_mark)
     need(native["tool_result_sha256"] == captured.result_sha256,
          "persisted terminal bytes differ from captured result")
     need(native["admission_payload_sha256"] == captured.payload_sha256,
@@ -334,3 +365,15 @@ def correlate_capture(native_db, slot, captured):
         (native["tool_message_id"],)).fetchall()
     need(rows == [(slot.target, captured.call_id)], "persisted tool identity differs")
     return native
+
+
+def claimed_turn(db, native_db, slot, *, record):
+    """Recover the live claimed context, not a later DB-selected identity."""
+    admission, payload_sha, _, mark = _observe_phase(native_db, slot, record, "started")
+    row = _row(db, slot)
+    need((row[1], row[2]) == (admission.admission_id, admission.seq)
+         and row[3:7] == ("claimed", None, None, None)
+         and (row[7], row[8]) == (payload_sha, mark),
+         "native claimed context unavailable or already consumed")
+    return NativeTurn(admission.admission_id, admission.seq, slot.route, slot.cycle,
+                      slot.target, slot.target, slot.epoch, slot.generation, False)

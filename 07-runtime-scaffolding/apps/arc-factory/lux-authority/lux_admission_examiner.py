@@ -156,7 +156,7 @@ def verify_admission(db, reviewed):
     need(type(digest) is str and digest==expected,"native stored fingerprint differs")
     return VerifiedAdmission(target,sha(raw),expected)
 
-def verify_admission_and_terminal(db, reviewed, probe):
+def verify_admission_and_terminal(db, reviewed, probe, *, after_message_id=None):
     """Correlate admission and exact terminal proof in the same read snapshot.
 
     Expected admission and probe must be independently pinned. Return only
@@ -164,5 +164,6 @@ def verify_admission_and_terminal(db, reviewed, probe):
     or production authority. Receipt and evidence-custody gates remain external.
     """
     admission=verify_admission(db,reviewed)
-    evidence=verify_terminal(db,admission.target_session_id,probe)
+    evidence=verify_terminal(db,admission.target_session_id,probe,after_message_id=after_message_id)
     return evidence | {"admission_payload_sha256":admission.admission_payload_sha256}
+

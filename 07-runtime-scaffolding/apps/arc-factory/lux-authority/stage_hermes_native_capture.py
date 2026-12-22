@@ -1,0 +1,160 @@
+"""Stage four exact pinned Hermes source copies for syntax review only.
+
+Never imports or runs Hermes; never modifies source, service, config, state,
+keys or policy. The generated partial qualification runtime is NOT deployable:
+trusted bootstrap, real context propagation and earlier agent-loop tool
+boundaries still need review and independent protection.
+"""
+import argparse
+import ast
+import hashlib
+import json
+import os
+from pathlib import Path
+
+from lux_native_examiner import need, EvidenceRefused
+
+
+SOURCE_PINS = {
+    "gateway/session_automation.py": "b5e8ea471d28b3b90fcfaceb60ec5f141bccfd7bb52554e5247c590c5b04cdf7",
+    "gateway/session_authority.py": "5d1c249e909bb12dbec6cfeb00736dc20975e5810ffef888c13e0aaf2b8dfc47",
+    "model_tools.py": "a62d2ac80ab2ec358bee75071228aee50e62c0dbd600a05a3cb5f2cf108ef267",
+    "tools/terminal_tool.py": "eaefd9ea7abff927274c7664a9d6b93c96dd34d7f1b95b42a3748064ff120ce7",
+}
+
+# Exact unique anchors within named AST definitions, not global text rewrites.
+PATCHES = {
+    "gateway/session_automation.py": (
+        ("admit_automation",
+         "        replaced[:] = [replaces] if created and replaces is not None else []",
+         "        from lux_native_protected_runtime import capture_queue\n"
+         "        capture_queue(admission_row(row), created=created)\n"
+         "        replaced[:] = [replaces] if created and replaces is not None else []"),
+    ),
+    "gateway/session_authority.py": (
+        ("_stamp_claim",
+         "        if row:  # None or False (the head changed under the write) claimed nothing\n"
+         "            with live.event_stream.lock:",
+         "        if row:  # None or False (the head changed under the write) claimed nothing\n"
+         "            from lux_native_protected_runtime import capture_claim\n"
+         "            capture_claim(row)\n"
+         "            with live.event_stream.lock:"),
+        ("_drain",
+         "                with admission_turn_scope(self, ref, live, row):",
+         "                from lux_native_protected_runtime import claimed_turn_scope\n"
+         "                with admission_turn_scope(self, ref, live, row), claimed_turn_scope(row):"),
+    ),
+    "model_tools.py": (
+        ("handle_function_call",
+         "    function_args = coerce_tool_args(function_name, function_args)",
+         "    from lux_native_protected_runtime import protected_entry\n"
+         "    protected_entry(function_name, function_args, task_id=task_id, turn_id=turn_id,\n"
+         "                    session_id=session_id, tool_call_id=tool_call_id)\n"
+         "    function_args = coerce_tool_args(function_name, function_args)"),
+        ("_execute_tool",
+         "        from tools.connectors import dispatch_connector_call, is_connector_name\n"
+         "        if is_connector_name(function_name):\n"
+         "            return dispatch_connector_call(function_name, next_args, ids.tool_call_id, ids.turn_id, ids.task_id)\n"
+         "        return registry.dispatch(function_name, next_args, **dispatch_kwargs)",
+         "        from lux_native_protected_runtime import protected_registry_dispatch\n"
+         "        return protected_registry_dispatch(function_name, original_args, next_args, ids,\n"
+         "            lambda name, args: registry.dispatch(name, args, **dispatch_kwargs))"),
+    ),
+    "tools/terminal_tool.py": (
+        ("terminal_tool",
+         "    from hermes_cli.observability.shared_metrics_loop import record_terminal_backend as _metered",
+         "    from lux_native_protected_runtime import protected_terminal_entry, protected_execution_plan\n"
+         "    protected_terminal_entry(command, task_id=task_id, session_id=session_id,\n"
+         "        background=background, timeout=timeout, force=force, workdir=workdir, pty=pty,\n"
+         "        notify_on_complete=notify_on_complete, watch_patterns=watch_patterns, host_local=_host_local,\n"
+         "        completion_output_chars=_completion_output_chars, heartbeat=heartbeat,\n"
+         "        persist_on_release=persist_on_release)\n"
+         "    from hermes_cli.observability.shared_metrics_loop import record_terminal_backend as _metered"),
+        ("terminal_tool",
+         '        auto_bg = getattr(plan, "auto_background_command", None)',
+         '        auto_bg = getattr(plan, "auto_background_command", None)\n'
+         "        protected_execution_plan(command, task_id=task_id, session_id=session_id,\n"
+         '            auto_background=auto_bg, promoted_from_foreground=getattr(plan, "promoted_from_foreground_timeout", None),\n'
+         "            background=background)"),
+        ("_run_foreground",
+         "    max_retries = 3",
+         "    from lux_native_protected_runtime import protected_foreground_entry\n"
+         "    protected_foreground_entry(command, task_id=task_id, session_id=session_id, metered=metered)\n"
+         "    max_retries = 0"),
+    ),
+}
+
+
+def render(source, changes, relative):
+    for method, anchor, replacement in changes:
+        tree = ast.parse(source, filename=relative)
+        functions = [node for node in ast.walk(tree)
+                     if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == method]
+        need(len(functions) == 1, "unique source function required: " + relative + ":" + method)
+        node = functions[0]
+        lines = source.splitlines(keepends=True)
+        begin, end = node.lineno - 1, node.end_lineno
+        original = "".join(lines[begin:end])
+        need(original.count(anchor) == 1, "exact source anchor differs: " + relative + ":" + method)
+        source = "".join(lines[:begin]) + original.replace(anchor, replacement, 1) + "".join(lines[end:])
+    compile(source, relative, "exec", dont_inherit=True)
+    return source
+
+
+def stage(root, destination, *, pins=SOURCE_PINS, patches=PATCHES):
+    root, dest = Path(root).resolve(strict=True), Path(destination).absolute()
+    need(root.is_dir() and not dest.exists() and not dest.is_symlink()
+         and root not in dest.parent.resolve().parents and dest.parent.resolve() != root,
+         "stage requires a new directory outside the live source tree")
+    need(set(pins) == set(patches), "complete source pins required")
+    staged = {}
+    manifest = {}
+    for relative, expected in pins.items():
+        rel = Path(relative)
+        need(not rel.is_absolute() and ".." not in rel.parts, "invalid staged source path")
+        path = root / rel
+        need(path.is_file() and not path.is_symlink(), "ordinary pinned source required")
+        try:
+            raw = path.read_bytes()
+        except OSError:
+            need(False, "source unavailable: " + relative)
+        need(hashlib.sha256(raw).hexdigest() == expected, "source pin differs: " + relative)
+        patched = render(raw.decode("utf-8"), patches[relative], relative).encode("utf-8")
+        staged[relative] = patched
+        manifest[relative] = {"original_sha256": expected,
+                              "staged_sha256": hashlib.sha256(patched).hexdigest()}
+    # Verify all sources/anchors/syntax before creating any output.
+    dest.mkdir(mode=0o700)
+    for relative, raw in staged.items():
+        target = dest / relative
+        target.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        with target.open("xb") as stream:
+            stream.write(raw)
+        target.chmod(0o600)
+    with (dest / "manifest.json").open("x") as stream:
+        json.dump({"protocol": "RYZ3N-NATIVE-STAGE/1", "files": manifest,
+                   "live_deployed": False, "runtime_qualified": False}, stream, sort_keys=True)
+    (dest / "manifest.json").chmod(0o600)
+    return manifest
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", required=True, type=Path)
+    parser.add_argument("--destination", required=True, type=Path)
+    args = parser.parse_args()
+    try:
+        need(os.geteuid() != 0, "stage as unprivileged source owner, never root")
+        result = stage(args.root, args.destination)
+    except (EvidenceRefused, SyntaxError, UnicodeError, OSError) as exc:
+        parser.exit(1, "NATIVE_SOURCE_STAGE=REFUSED " + str(exc) + "\n")
+    for name, hashes in result.items():
+        print(f"STAGED={name} ORIGINAL={hashes['original_sha256']} CANDIDATE={hashes['staged_sha256']}")
+    print("PINNED_SOURCE_STAGE=PASS")
+    print("STAGED_SYNTAX=PASS")
+    print("LIVE_DEPLOYED=NO")
+    print("RUNTIME_QUALIFIED=NO")
+
+
+if __name__ == "__main__":
+    main()

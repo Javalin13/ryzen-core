@@ -94,7 +94,7 @@ def lineage(db, child, target):
     raise EvidenceRefused("session lineage exceeds review budget")
 
 
-def verify_terminal(db, target_session_id, reviewed):
+def verify_terminal(db, target_session_id, reviewed, *, after_message_id=None):
     """Return minimal hashes from one exact successful terminal record.
 
     Requires an already-open query-only transaction and a target session
@@ -102,6 +102,8 @@ def verify_terminal(db, target_session_id, reviewed):
     executes a command, modifies state or accepts a signature.
     """
     need(isinstance(reviewed, ReviewedProbe), "reviewed exact probe required")
+    need(after_message_id is None or type(after_message_id) is int
+         and 0 <= after_message_id < 2**53, "invalid native claim transcript boundary")
     need(db.in_transaction and db.execute("PRAGMA query_only").fetchone() == (1,),
          "query-only snapshot required")
     rows = db.execute("""SELECT id,session_id,tool_call_id,
@@ -115,24 +117,27 @@ def verify_terminal(db, target_session_id, reviewed):
     msg, sid, call_id, raw_result = rows[0]
     need(type(msg) is int and 0 < msg < 2**53 and type(call_id) is str
          and 0 < len(call_id) <= 256, "invalid tool record identity")
+    need(after_message_id is None or msg > after_message_id, "tool result predates native claim")
     result = parse(raw_result)
     need(type(result) is dict and type(result.get("exit_code")) is int
          and result["exit_code"] == 0 and result.get("output") == reviewed.output,
          "terminal outcome differs from exact reviewed probe")
     lineage(db, sid, target_session_id)
-    calls = db.execute("""SELECT CASE WHEN length(tool_calls)<=? THEN tool_calls END
+    calls = db.execute("""SELECT id, CASE WHEN length(tool_calls)<=? THEN tool_calls END
         FROM messages WHERE session_id=? AND role='assistant' AND id<?
         AND instr(tool_calls,?)>0 ORDER BY id LIMIT ?""",
         (MAX_JSON, sid, msg, call_id, MAX_RECORDS + 1)).fetchall()
     need(0 < len(calls) <= MAX_RECORDS, "originating call search not bounded")
     matches = []
-    for (raw,) in calls:
+    for (origin_id, raw) in calls:
         data = parse(raw)
         need(type(data) is list and all(type(item) is dict for item in data),
              "invalid assistant calls")
-        matches.extend((raw, item) for item in data if item.get("id") == call_id)
+        matches.extend((origin_id, raw, item) for item in data if item.get("id") == call_id)
     need(len(matches) == 1, "originating call not unique")
-    raw_call, item = matches[0]
+    origin_id, raw_call, item = matches[0]
+    need(type(origin_id) is int and (after_message_id is None or origin_id > after_message_id),
+         "originating tool call predates native claim")
     function = item.get("function")
     need(type(function) is dict and function.get("name") == "terminal",
          "originating function differs")
@@ -146,3 +151,4 @@ def verify_terminal(db, target_session_id, reviewed):
     return {"tool_message_id": msg, "tool_call_sha256": sha(raw_call),
             "command_sha256": reviewed.command_sha256,
             "tool_result_sha256": sha(raw_result)}
+

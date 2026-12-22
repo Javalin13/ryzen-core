@@ -1,5 +1,6 @@
 from dataclasses import replace
 import json
+from enum import Enum
 from pathlib import Path
 import sqlite3
 import tempfile
@@ -60,6 +61,15 @@ class GateTest(unittest.TestCase):
             record["target_session_id"], f.get("lineage_raw", json.dumps([f["target"]])),
             f.get("payload_raw", json.dumps(f["payload"])), f["fingerprint"], record["intent"],
             record["status"], record["outcome"], record["owner_epoch"], record["generation"]))
+        native.execute("CREATE TABLE sessions(id TEXT,runtime_generation INTEGER)")
+        native.execute("INSERT INTO sessions VALUES(?,?)", (
+            f["target"], f.get("runtime_generation", f["generation"] - 1 if phase == "queued" else f["generation"])))
+        native.execute("CREATE TABLE messages(id INTEGER)")
+        mark = f.get("transcript_mark", 0)
+        if f.get("history_max", mark) > 0:
+            native.execute("INSERT INTO messages VALUES(?)", (f.get("history_max", mark),))
+        if phase == "started":
+            record["transcript_mark"] = mark
         native.commit()
         native.execute("PRAGMA query_only=ON")
         native.execute("BEGIN")
@@ -293,7 +303,7 @@ class GateTest(unittest.TestCase):
             reserve_terminal(self.db, changed, self.turn,
                 tool_name="terminal", args=self.args, call_id="call-fixture")
 
-    def native_fixture(self, *, result=None, call_id="call-fixture", outcome="completed", child=False, payload_raw=None):
+    def native_fixture(self, *, result=None, call_id="call-fixture", outcome="completed", child=False, payload_raw=None, origin_id=1):
         db = sqlite3.connect(":memory:")
         self.addCleanup(db.close)
         db.executescript("""
@@ -315,9 +325,9 @@ class GateTest(unittest.TestCase):
             session = "child"
             db.execute("INSERT INTO sessions VALUES(?,?)", (session, self.slot.target))
         call = json.dumps([{"id": call_id,"function": {"name": "terminal", "arguments": self.args}}])
-        db.execute("INSERT INTO messages VALUES(1,?,'assistant',NULL,NULL,NULL,?)", (session, call))
-        db.execute("INSERT INTO messages VALUES(2,?,'tool',?,'terminal',?,NULL)",
-                   (session, call_id, self.raw if result is None else result))
+        db.execute("INSERT INTO messages VALUES(?,?,'assistant',NULL,NULL,NULL,?)", (origin_id, session, call))
+        db.execute("INSERT INTO messages VALUES(?,?,'tool',?,'terminal',?,NULL)",
+                   (origin_id + 1, session, call_id, self.raw if result is None else result))
         db.commit()
         db.execute("PRAGMA query_only=ON")
         db.execute("BEGIN")
@@ -388,6 +398,54 @@ class GateTest(unittest.TestCase):
         # This tests only receipt of an already committed second admission;
         # upstream signed decision and wake authorization are separate.
         self.assertEqual(self.admit(slot=second, **opts).admission_id, "d" * 32)
+
+    def test_real_native_enum_status_and_intent(self):
+        class Intent(str, Enum):
+            QUEUE = "queue"
+        class Status(str, Enum):
+            QUEUED = "queued"
+            STARTED = "started"
+        queue, returned = self.phase_fixture("queued")
+        returned.update(intent=Intent.QUEUE, status=Status.QUEUED)
+        record_enqueued(self.db, queue, self.slot, record=returned, created=True)
+        started, returned = self.phase_fixture("started")
+        returned.update(intent=Intent.QUEUE, status=Status.STARTED)
+        record_claimed(self.db, started, self.slot, record=returned)
+        self.reserve()
+
+    def test_queue_generation_must_be_next_native_generation(self):
+        with self.assertRaises(EvidenceRefused):
+            self.enqueue(runtime_generation=92)
+
+    def test_claim_runtime_generation_must_match(self):
+        self.enqueue()
+        with self.assertRaises(EvidenceRefused):
+            self.claim(runtime_generation=95)
+
+    def test_claim_mark_required_and_bounded(self):
+        self.enqueue()
+        for change in ({"transcript_mark": 5, "history_max": 0},):
+            with self.subTest(change=change), self.assertRaises(EvidenceRefused):
+                self.claim(**change)
+        started, record = self.phase_fixture("started")
+        del record["transcript_mark"]
+        with self.assertRaises(EvidenceRefused):
+            record_claimed(self.db, started, self.slot, record=record)
+
+    def test_claim_transcript_boundary_disallows_old_assistant_call(self):
+        self.admit(transcript_mark=1)
+        result = capture_terminal(self.db, self.slot, self.reserve(), self.raw)
+        self.assertEqual(result.transcript_mark, 1)
+        with self.assertRaises(EvidenceRefused):
+            correlate_capture(self.native_fixture(origin_id=1), self.slot, result)
+        self.assertEqual(correlate_capture(self.native_fixture(origin_id=2), self.slot, result)
+                         ["tool_message_id"], 3)
+
+    def test_claim_transcript_boundary_disallows_old_tool_result(self):
+        self.admit(transcript_mark=2)
+        captured = capture_terminal(self.db, self.slot, self.reserve(), self.raw)
+        with self.assertRaises(EvidenceRefused):
+            correlate_capture(self.native_fixture(origin_id=1), self.slot, captured)
 
     def test_open_transaction_refused(self):
         self.db.execute("BEGIN")
