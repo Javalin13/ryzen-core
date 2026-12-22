@@ -160,3 +160,15 @@ Founder identifies AutoBridge as primordial infrastructure both between RYZ3N co
 Founder clarified the staged governance architecture: construct RYZ3N with PRIME and LUX first; future RYZ3N SUPREME ARC LEADER reports directly to Founder and uses PRIME and LUX as its advisory and operational panel through AutoBridge. Founder retains sovereignty; LUX retains independent review and escalation. Preserve current PRIME operational mandate and native AutoWake R05 priority. The [executive coordination preparation](12-arc-productization/RYZ3N-SUPREME-EXECUTIVE-COORDINATION-PREPARATION.md) records role-bound coordination, mission/report design, handover, qualification and activation requirements. The detailed Founder direction is preserved in private continuity. This is future architecture, not a new controller, live deployment, constitutional amendment or authorization to interrupt current execution.
 
 *Build the institution before delegating its executive leadership.*
+
+## 22 December 2026 — Build the bridge before expecting autonomous traffic
+
+The Founder reflects that he was initially reluctant to take the more straightforward approach of manually building AutoBridge with LUX directly through the VPS. His preference was for PRIME to construct the bridge autonomously. After a couple of weeks in which the Founder experienced PRIME's labor as inefficient, he is happy with the decision to establish the infrastructure first and now understands why this enables PRIME to work through it more easily.
+
+Manual construction is not an abandonment of the vision of autonomous ARCs. It is the groundwork for that vision: establish sound tunnels, compatible tracks and reliable operating conditions, qualify them, then allow PRIME to travel and work through the infrastructure. The objective is to reduce recurring human intervention in operation, not to rule out human assistance in construction.
+
+This records the Founder's change in perspective, not a declaration that AutoBridge is fully commissioned or independently qualified. The existing verification and acceptance standards remain intact.
+
+**Build the infrastructure first. Enable autonomy through it.**
+
+*RYZ3N — Reliable Excellence.*
