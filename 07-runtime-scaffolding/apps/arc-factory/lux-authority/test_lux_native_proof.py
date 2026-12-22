@@ -18,7 +18,7 @@ PROBE=ReviewedProbe("LUX_NATIVE_TEST_MARKER",sha(ARGS["command"]),arguments_sha2
 MISSION=PinnedMission("3"*64,rf.BASE,git_blob(rf.DIRECTIVE),af.CYCLE)
 PLAN=SignedQualificationPlan(((MISSION.blob,MISSION.digest),("6"*40,"7"*64)),key_id="8"*64)
 POLICY=CanaryPolicy(MISSION.blob,af.ROUTE,af.TARGET,"14",1,2,qualification=PLAN)
-REVIEW=ReviewedEvidence(POLICY,0,MISSION,rf.HEAD,af.EXPECTED,PROBE)
+REVIEW=ReviewedEvidence(POLICY,0,MISSION,rf.HEAD,replace(af.EXPECTED,expected_outcome="completed"),PROBE)
 
 
 def observation(body=OUTPUT.strip(),disposition="GREEN"):
@@ -32,7 +32,7 @@ class NativeCompositionTests(unittest.TestCase):
         self.fixture=af.AdmissionProofTests()
         self.fixture.setUp();self.addCleanup(self.fixture.doCleanups)
         self.db=self.fixture.db
-        self.row=self.fixture.insert()
+        self.row=self.fixture.insert(outcome="completed")
         self.db.executescript("""
             CREATE TABLE sessions(id TEXT,parent_session_id TEXT);
             CREATE TABLE messages(id INTEGER,session_id TEXT,role TEXT,tool_call_id TEXT,
@@ -81,4 +81,13 @@ class NativeCompositionTests(unittest.TestCase):
     def test_bad_terminal_blocks_summary(self):
         self.db.execute("UPDATE messages SET content=? WHERE role='tool'",
                         (json.dumps({"exit_code":0,"output":OUTPUT+"fabricated"}),))
+        with self.assertRaises(EvidenceRefused):self.prove()
+
+
+    def test_terminal_failure_expected_outcome_cannot_qualify_green(self):
+        with self.assertRaises(EvidenceRefused):
+            replace(REVIEW,admission=replace(REVIEW.admission,expected_outcome="failed"))
+
+    def test_actual_terminal_failure_blocks_green(self):
+        self.db.execute("UPDATE session_admissions SET outcome='failed'")
         with self.assertRaises(EvidenceRefused):self.prove()

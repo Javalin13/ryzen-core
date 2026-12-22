@@ -42,6 +42,10 @@ class ReviewedEvidence:
              and type(p.stop_epoch) is int and p.stop_epoch>=0
              and type(p.native_epoch) is int and p.native_epoch>=0,
              "reviewed route/owner/runtime fence differs")
+        # Historical VPS calibration established the completed outcome token.
+        # A terminal but failed/aborted turn cannot qualify a fresh GREEN slot.
+        need(self.admission.expected_outcome=="completed",
+             "reviewed native completion outcome must be completed")
 
 
 def derive_evidence_summary(db,reviewed,observed):
