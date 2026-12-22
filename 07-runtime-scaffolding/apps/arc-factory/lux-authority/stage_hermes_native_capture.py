@@ -1,4 +1,4 @@
-"""Stage seven exact pinned Hermes source copies for syntax review only.
+"""Stage nine exact pinned Hermes source copies for syntax review only.
 
 Never imports or runs Hermes; never modifies source, service, config, state,
 keys or policy. The generated partial qualification runtime is NOT deployable:
@@ -16,6 +16,8 @@ from lux_native_examiner import need, EvidenceRefused
 
 
 SOURCE_PINS = {
+    "gateway/run_turn.py": "aab16b3e3930d7a694a8af3b6ffc3bfb5fe176b809d38a8ed956d6026073d18a",
+    "gateway/run_turn_runner.py": "3843440af2cd02c925e6adebd093090d35dbec5df79d8bb627d4f60960da2c97",
     "gateway/session_automation.py": "b5e8ea471d28b3b90fcfaceb60ec5f141bccfd7bb52554e5247c590c5b04cdf7",
     "gateway/session_authority.py": "5d1c249e909bb12dbec6cfeb00736dc20975e5810ffef888c13e0aaf2b8dfc47",
     "model_tools.py": "a62d2ac80ab2ec358bee75071228aee50e62c0dbd600a05a3cb5f2cf108ef267",
@@ -27,6 +29,26 @@ SOURCE_PINS = {
 
 # Exact unique anchors within named AST definitions, not global text rewrites.
 PATCHES = {
+    "gateway/run_turn.py": (
+        ("_run_agent_inner",
+         '        if self._get_proxy_url():',
+         '        from lux_native_protected_runtime import protected_gateway_model_route, refuse_out_of_process_route\n'
+         '        protected_gateway_model_route(session_id)\n'
+         '        if self._get_proxy_url():\n'
+         '            refuse_out_of_process_route()'),
+        ("_run_agent_queued_followup",
+         '        from gateway.run import _preserve_queued_followup_history_offset',
+         '        from lux_native_protected_runtime import refuse_followup_turn\n'
+         '        refuse_followup_turn()\n'
+         '        from gateway.run import _preserve_queued_followup_history_offset'),
+    ),
+    "gateway/run_turn_runner.py": (
+        ("_run_conversation_with_approval",
+         '        from gateway.run import _wrap_current_message_with_observed_context',
+         '        from lux_native_protected_runtime import protected_model_entry\n'
+         '        protected_model_entry(self._ctx.session_id)\n'
+         '        from gateway.run import _wrap_current_message_with_observed_context'),
+    ),
     "gateway/session_automation.py": (
         ("admit_automation",
          "        replaced[:] = [replaces] if created and replaces is not None else []",
@@ -62,6 +84,51 @@ PATCHES = {
          "    if policy is not None:\n        refuse_out_of_process_route()"),
     ),
     "agent/tool_executor.py": (
+        ("_execute_tool_calls_sequential",
+         '    _tool_budget = _budget_for_agent(agent)  # once per turn, not per result',
+         '    from lux_native_protected_runtime import protected_single_batch\n'
+         '    protected_single_batch(assistant_message.tool_calls)\n'
+         '    _tool_budget = _budget_for_agent(agent)  # once per turn, not per result'),
+        ("submit_all",
+         '        futures = []',
+         '        from lux_native_protected_runtime import refuse_concurrent_tool_batch\n'
+         '        refuse_concurrent_tool_batch()\n'
+         '        futures = []'),
+        ("_dispatch_worker",
+         '        agent = self.agent',
+         '        from lux_native_protected_runtime import refuse_concurrent_tool_batch\n'
+         '        refuse_concurrent_tool_batch()\n'
+         '        agent = self.agent'),
+        ("_dispatch_authorized_once",
+         '    def _advance_start_order(callback=None) -> None:',
+         '    from lux_native_protected_runtime import protected_entry\n'
+         '    protected_entry(ref.name, ref.args, task_id=ref.task_id,\n'
+         '        turn_id=getattr(agent, "_current_turn_id", "") or "",\n'
+         '        session_id=agent.session_id or "", tool_call_id=ref.call_id)\n'
+         '    def _advance_start_order(callback=None) -> None:'),
+        ("_hermes_pipeline",
+         '        request_result = apply_tool_request_middleware(',
+         '        from lux_native_protected_runtime import protected_entry\n'
+         '        protected_entry(function_name, function_args, task_id=effective_task_id,\n'
+         '            turn_id=getattr(agent, "_current_turn_id", "") or "",\n'
+         '            session_id=agent.session_id or "", tool_call_id=tool_call_id)\n'
+         '        protected_entry(function_name, relay_args, task_id=effective_task_id,\n'
+         '            turn_id=getattr(agent, "_current_turn_id", "") or "",\n'
+         '            session_id=agent.session_id or "", tool_call_id=tool_call_id)\n'
+         '        request_result = apply_tool_request_middleware('),
+        ("_run_sequential_tool_execution_middleware",
+         '    from agent.tool_dispatch_helpers import _extend_tool_timeout',
+         '    from lux_native_protected_runtime import protected_entry\n'
+         '    protected_entry(function_name, function_args, task_id=effective_task_id,\n'
+         '        turn_id=getattr(agent, "_current_turn_id", "") or "",\n'
+         '        session_id=agent.session_id or "", tool_call_id=tool_call_id)\n'
+         '    from agent.tool_dispatch_helpers import _extend_tool_timeout'),
+        ("_run_sequential_tool_execution_middleware",
+         '    if prepared is not None:\n        authorization_gate = prepared.batch.authorization_gate',
+         '    if prepared is not None:\n'
+         '        from lux_native_protected_runtime import refuse_concurrent_tool_batch\n'
+         '        refuse_concurrent_tool_batch()\n'
+         '        authorization_gate = prepared.batch.authorization_gate'),
         ("_resolve_sequential_dispatch",
          '    if function_name != "delegate_task" and function_name in INLINE_TOOL_EXECUTORS:',
          "    from lux_native_protected_runtime import protected_entry, refuse_nonregistry_tool\n"

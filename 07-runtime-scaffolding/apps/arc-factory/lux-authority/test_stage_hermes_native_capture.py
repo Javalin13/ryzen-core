@@ -9,6 +9,17 @@ from stage_hermes_native_capture import PATCHES, stage
 
 
 FIXTURES = {
+    "gateway/run_turn.py": """class Gateway:
+    async def _run_agent_inner(self, message, context_prompt, history, source, session_id):
+        if self._get_proxy_url():
+            pass
+    async def _run_agent_queued_followup(self, turn_ctx, adapter, pending, pending_event, response, result, stream_task):
+        from gateway.run import _preserve_queued_followup_history_offset
+""",
+    "gateway/run_turn_runner.py": """class Runner:
+    def _run_conversation_with_approval(self, agent, agent_history, observed_group_context, persist_user_message_override, persist_user_timestamp_override):
+        from gateway.run import _wrap_current_message_with_observed_context
+""",
     "gateway/session_automation.py": """async def admit_automation():
     def admit():
         replaced[:] = [replaces] if created and replaces is not None else []
@@ -31,7 +42,25 @@ FIXTURES = {
     if policy is not None:
         return await admit_managed(authority, ref, row, policy)
 """,
-    "agent/tool_executor.py": """def _resolve_sequential_dispatch(agent, ref, messages):
+    "agent/tool_executor.py": """def _execute_tool_calls_sequential(agent, assistant_message, messages, effective_task_id):
+    _tool_budget = _budget_for_agent(agent)  # once per turn, not per result
+class Worker:
+    def submit_all(self, executor, runnable):
+        futures = []
+    def _dispatch_worker(self, index, ref, scope_block, start_gate):
+        agent = self.agent
+def _dispatch_authorized_once(agent, state, ref, *, execute, scope_block, display_index, begin_execution, authorization_gate):
+    def _advance_start_order(callback=None) -> None:
+        pass
+def _agent_middleware():
+    def _hermes_pipeline(relay_args):
+        request_result = apply_tool_request_middleware(
+            function_name, relay_args)
+def _run_sequential_tool_execution_middleware(agent, *, function_name, function_args, effective_task_id, tool_call_id, execute, scope_block=None, display_index=None, middleware_trace=None):
+    from agent.tool_dispatch_helpers import _extend_tool_timeout
+    if prepared is not None:
+        authorization_gate = prepared.batch.authorization_gate
+def _resolve_sequential_dispatch(agent, ref, messages):
     function_name, function_args, effective_task_id, tool_call_id, middleware_trace = (
         ref.name, ref.args, ref.task_id, ref.call_id, ref.trace,
     )
@@ -110,6 +139,12 @@ class StageTests(unittest.TestCase):
         seq = (self.dest / "agent/tool_executor.py").read_text()
         self.assertLess(seq.index("protected_entry("), seq.index("if function_name !="))
         self.assertEqual(seq.count("refuse_nonregistry_tool()"), 4)
+        self.assertLess(seq.index("protected_single_batch("), seq.index("_budget_for_agent("))
+        self.assertLess(seq.index("refuse_concurrent_tool_batch("), seq.index("futures = []"))
+        gateway = (self.dest / "gateway/run_turn.py").read_text()
+        self.assertLess(gateway.index("protected_gateway_model_route("), gateway.index("self._get_proxy_url("))
+        runner = (self.dest / "gateway/run_turn_runner.py").read_text()
+        self.assertLess(runner.index("protected_model_entry("), runner.index("from gateway.run import"))
 
     def test_last_source_drift_refuses_before_writing(self):
         p = self.root / "tools/terminal_tool.py"

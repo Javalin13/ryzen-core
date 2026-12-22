@@ -1,5 +1,6 @@
 """Scratch-file and synthetic runtime-hook tests, not actual Hermes execution."""
 from contextlib import contextmanager
+from contextvars import copy_context
 from pathlib import Path
 import sqlite3
 import tempfile
@@ -53,6 +54,9 @@ class RuntimeTests(unittest.TestCase):
     @contextmanager
     def scope(self):
         with runtime.claimed_turn_scope(self.claim()):
+            runtime.protected_gateway_model_route(self.ids.session_id)
+            runtime.protected_model_entry(self.ids.session_id)
+            runtime.protected_single_batch([object()])
             yield
 
     def entry(self, **kw):
@@ -173,3 +177,63 @@ class RuntimeTests(unittest.TestCase):
     def test_nonregistry_tool_refused(self):
         with self.scope(), self.assertRaises(EvidenceRefused):
             runtime.refuse_nonregistry_tool()
+
+    def test_worker_context_copy_preserves_claim_and_dispatch(self):
+        with self.scope():
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                self.assertEqual(pool.submit(copy_context().run, self.entry).result(), None)
+                self.assertEqual(pool.submit(copy_context().run, self.dispatch).result(), self.fixture.raw)
+        self.assertEqual(self.calls, 1)
+
+    def test_copied_context_revoked_on_claim_exit(self):
+        with self.scope():
+            stale = copy_context()
+        with self.assertRaisesRegex(EvidenceRefused, "context closed"):
+            stale.run(self.entry)
+
+    def test_copied_registry_context_revoked_on_callback_exit(self):
+        saved = []
+        def callback(name, args):
+            self.terminal_entry()
+            self.plan()
+            self.foreground()
+            saved.append(copy_context())
+            return self.fixture.raw
+        with self.scope():
+            self.entry()
+            self.dispatch(callback)
+            with self.assertRaisesRegex(EvidenceRefused, "context closed"):
+                saved[0].run(self.foreground)
+
+    def test_model_requires_direct_route(self):
+        with runtime.claimed_turn_scope(self.claim()):
+            with self.assertRaises(EvidenceRefused):
+                runtime.protected_model_entry(self.ids.session_id)
+            with self.assertRaises(EvidenceRefused):
+                runtime.protected_gateway_model_route("wrong")
+            runtime.protected_gateway_model_route(self.ids.session_id)
+            with self.assertRaises(EvidenceRefused):
+                runtime.protected_gateway_model_route(self.ids.session_id)
+            runtime.protected_model_entry(self.ids.session_id)
+            with self.assertRaises(EvidenceRefused):
+                runtime.protected_model_entry(self.ids.session_id)
+
+    def test_tool_requires_one_call_batch(self):
+        with runtime.claimed_turn_scope(self.claim()):
+            with self.assertRaises(EvidenceRefused):
+                self.entry()
+            runtime.protected_gateway_model_route(self.ids.session_id)
+            runtime.protected_model_entry(self.ids.session_id)
+            for batch in (None, [], [object(), object()]):
+                with self.assertRaises(EvidenceRefused):
+                    runtime.protected_single_batch(batch)
+            runtime.protected_single_batch([object()])
+            with self.assertRaises(EvidenceRefused):
+                runtime.protected_single_batch([object()])
+            self.entry()
+
+    def test_alternate_workers_and_followup_refused_even_with_claim(self):
+        with self.scope():
+            for refusal in (runtime.refuse_concurrent_tool_batch, runtime.refuse_followup_turn):
+                with self.assertRaises(EvidenceRefused):
+                    refusal()

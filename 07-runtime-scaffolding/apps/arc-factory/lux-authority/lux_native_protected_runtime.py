@@ -34,6 +34,10 @@ class ActiveClaim:
     turn: object
     scope: object = None
     ids: object = None
+    closed: bool = False
+    route_entered: bool = False
+    model_entered: bool = False
+    batch_entered: bool = False
     lock: object = field(default_factory=Lock, repr=False)
 
 
@@ -44,6 +48,7 @@ class RegistryBudget:
     terminal_entered: bool = False
     plan_seen: bool = False
     foreground_entered: bool = False
+    closed: bool = False
     lock: object = field(default_factory=Lock, repr=False)
 
 
@@ -120,17 +125,66 @@ def claimed_turn_scope(record):
     need(_claim.get() is None, "nested qualification claim refused")
     with _native_db(config) as native, _capture_db(config) as capture:
         turn = claimed_turn(capture, native, config.slot, record=record)
-    token = _claim.set(ActiveClaim(turn))
+    active = ActiveClaim(turn)
+    token = _claim.set(active)
     try:
         yield
     finally:
+        # Context copies share this object; reset alone does not revoke them.
+        with active.lock:
+            active.closed = True
         _claim.reset(token)
 
 
 def _active_claim():
     claim = _claim.get()
     need(isinstance(claim, ActiveClaim), "protected native claim context absent")
+    with claim.lock:
+        need(not claim.closed, "protected native claim context closed")
     return claim
+
+
+def protected_gateway_model_route(session_id):
+    """One direct gateway turn; never proxy or recursive follow-up."""
+    _config()
+    active = _active_claim()
+    with active.lock:
+        need(not active.closed and not active.route_entered
+             and session_id == active.turn.session, "protected gateway model route differs or repeated")
+        active.route_entered = True
+
+
+def protected_model_entry(session_id):
+    """In the native agent worker BEFORE approvals, prelude or model I/O."""
+    _config()
+    active = _active_claim()
+    with active.lock:
+        need(not active.closed and active.route_entered and not active.model_entered
+             and session_id == active.turn.session, "protected model launch differs or repeated")
+        active.model_entered = True
+
+
+def protected_single_batch(tool_calls):
+    """Only one sequential native tool batch of exactly one call."""
+    _config()
+    active = _active_claim()
+    with active.lock:
+        need(not active.closed and active.model_entered and not active.batch_entered
+             and isinstance(tool_calls, (list, tuple)) and len(tool_calls) == 1,
+             "protected one-call sequential batch differs or repeated")
+        active.batch_entered = True
+
+
+def refuse_concurrent_tool_batch():
+    _config()
+    _active_claim()
+    need(False, "qualification runtime refuses concurrent or prepared alternate dispatch")
+
+
+def refuse_followup_turn():
+    _config()
+    _active_claim()
+    need(False, "qualification runtime refuses a queued follow-up turn")
 
 
 def protected_entry(tool_name, args, *, task_id, turn_id, session_id, tool_call_id):
@@ -140,6 +194,8 @@ def protected_entry(tool_name, args, *, task_id, turn_id, session_id, tool_call_
     scope = DispatchScope(claim.turn, task_id, turn_id)
     check_entry(config.slot, scope, ids, tool_name=tool_name, args=args)
     with claim.lock:
+        need(not claim.closed and claim.model_entered and claim.batch_entered,
+             "protected sequential model batch not entered")
         if claim.scope is None:
             claim.scope, claim.ids = scope, ids
         else:
@@ -153,21 +209,25 @@ def protected_registry_dispatch(tool_name, original_args, effective_args, native
     ids = DispatchIds(native_ids.task_id, native_ids.turn_id,
                       native_ids.session_id, native_ids.tool_call_id)
     with claim.lock:
-        need(claim.scope is not None and claim.ids == ids, "protected entry missing or changed")
+        need(not claim.closed and claim.scope is not None and claim.ids == ids, "protected entry missing or changed")
         scope = claim.scope
     need(callable(invoke_registry), "fixed native registry callback required")
 
     def invoke(name, args):
+        need(_active_claim() is claim, "protected native claim changed")
         need(_budget.get() is None, "nested qualification registry refused")
         budget = RegistryBudget(ids, args["command"])
         token = _budget.set(budget)
         try:
             result = invoke_registry(name, args)
+            need(_active_claim() is claim, "protected native claim closed during registry execution")
             with budget.lock:
                 need(budget.terminal_entered and budget.plan_seen and budget.foreground_entered,
                      "native terminal/foreground boundary was not reached")
             return result
         finally:
+            with budget.lock:
+                budget.closed = True
             _budget.reset(token)
 
     with _capture_db(config) as capture:
@@ -182,6 +242,8 @@ def _active_budget(command, task_id, session_id):
     need(isinstance(budget, RegistryBudget)
          and (command, task_id, session_id) == (budget.command, budget.ids.task_id, budget.ids.session_id),
          "protected registry terminal context differs")
+    with budget.lock:
+        need(not budget.closed, "protected registry terminal context closed")
     return budget
 
 
@@ -195,7 +257,7 @@ def protected_terminal_entry(command, *, task_id, session_id, background, timeou
          and type(heartbeat) is int and heartbeat == 0 and persist_on_release is False,
          "qualification terminal options differ")
     with budget.lock:
-        need(not budget.terminal_entered, "native terminal already entered")
+        need(not budget.closed and not budget.terminal_entered, "native terminal already entered")
         budget.terminal_entered = True
 
 
@@ -204,7 +266,7 @@ def protected_execution_plan(command, *, task_id, session_id, auto_background, p
     need(auto_background is None and promoted_from_foreground is None and background is False,
          "qualification background or foreground promotion refused")
     with budget.lock:
-        need(budget.terminal_entered and not budget.plan_seen, "native terminal plan phase differs")
+        need(not budget.closed and budget.terminal_entered and not budget.plan_seen, "native terminal plan phase differs")
         budget.plan_seen = True
 
 
@@ -212,7 +274,7 @@ def protected_foreground_entry(command, *, task_id, session_id, metered):
     budget = _active_budget(command, task_id, session_id)
     need(metered is True, "qualification internal host terminal refused")
     with budget.lock:
-        need(budget.terminal_entered and budget.plan_seen and not budget.foreground_entered,
+        need(not budget.closed and budget.terminal_entered and budget.plan_seen and not budget.foreground_entered,
              "native foreground attempt already used or unbound")
         budget.foreground_entered = True
 
@@ -229,7 +291,7 @@ def protected_ingress_entry(ref, record):
 
 def refuse_out_of_process_route():
     _active_claim()
-    need(False, "qualification runtime permits only reviewed direct native ingress; managed/cron route refused")
+    need(False, "qualification runtime permits only reviewed direct native ingress; managed/cron/proxy route refused")
 
 
 def refuse_nonregistry_tool():

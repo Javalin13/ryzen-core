@@ -17,9 +17,9 @@ class RehearsalTests(unittest.TestCase):
         return rehearsal.checked_stage(self.fixture.root, self.fixture.dest,
                                         pins=self.fixture.pins, patches=PATCHES)
 
-    def test_all_seven_staged_entries_refuse_before_native_calls(self):
+    def test_all_fifteen_staged_entries_refuse_before_native_calls(self):
         outcomes = rehearsal.rehearse(self.verified())
-        self.assertEqual(len(outcomes), 7)
+        self.assertEqual(len(outcomes), 15)
         self.assertTrue(any("invoke_tool" in item for item in outcomes))
         self.assertTrue(any("_run_foreground" in item for item in outcomes))
 
