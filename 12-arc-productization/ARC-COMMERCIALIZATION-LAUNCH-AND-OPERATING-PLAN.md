@@ -1,5 +1,12 @@
 # ARC Commercialization, Launch & Operating Plan
 
+> **Current commercial-policy supersession — 2026-12-23:** [PRICING.md](PRICING.md) is now authoritative. **ARC Private €40/month (1 authorized user), ARC Pro €150/month (5), ARC Business €250/month (10).** All three have the same qualified capabilities; only authorized user count differentiates plans. Older Standard/Pro/Dedicated/Enterprise prices, annual discounts, per-tier feature/AI/AU/storage/integration/automation/channel/capacity-weight tables, and old commercial upgrade guidance below are historical, not current offers. Preserve accepted customer commitments; Founding 20 is a cohort, not a fourth public plan. Infrastructure capacity, safety, authorization, contract, cost-control and evidence constraints remain binding. Do not infer a production migration or readiness from this commercial decision.
+
+## Current launch offer — 2026-12-23
+
+Use the three new plans for new quotes: Private €40/1, Pro €150/5, Business €250/10 monthly. The Founding 20 validation method, direct sales, measured first useful outcome, support and retention gates stay. Existing accepted exceptions remain grandfathered; no new legacy founding rate or annual plan. Corporate agreements aggregate Business subscriptions; a 500-seat illustration is 50 × €250 = €12,500/month, annualized €150,000. Tier changes reflect authorized-user needs, not feature/AI usage upgrades. Current pipeline and cost targets must be recalculated from measured load. The dated historical plan below remains as evidence; its superseded commercial claims are not usable in customer quotes.
+
+
 ```yaml
 ---
 type: arc-commercialization-operating-plan

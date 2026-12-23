@@ -1,0 +1,35 @@
+{
+  "type": "commercial_policy_reference",
+  "effective_date": "2026-12-23",
+  "currency": "EUR",
+  "billing_period": "month",
+  "public_plans": [
+    {
+      "id": "private",
+      "display_name": "ARC Private",
+      "monthly_price_eur": 40,
+      "max_authorized_users": 1
+    },
+    {
+      "id": "pro",
+      "display_name": "ARC Pro",
+      "monthly_price_eur": 150,
+      "max_authorized_users": 5
+    },
+    {
+      "id": "business",
+      "display_name": "ARC Business",
+      "monthly_price_eur": 250,
+      "max_authorized_users": 10
+    }
+  ],
+  "same_qualified_capabilities": true,
+  "seat_count_only_plan_differentiator": true,
+  "owner_facing_model_usage_caps": false,
+  "annual_pricing_approved": false,
+  "grandfather_accepted_commitments": true,
+  "corporate_aggregation": "business_subscription_blocks",
+  "unlimited_compute_promised": false,
+  "production_enforcement_verified": false,
+  "authority": "PRICING.md"
+}

@@ -1,5 +1,10 @@
 # ARC Productization — Commercial & Operational Accumulation
 
+> **Current commercial-policy supersession — 2026-12-23:** [PRICING.md](PRICING.md) is now authoritative. **ARC Private €40/month (1 authorized user), ARC Pro €150/month (5), ARC Business €250/month (10).** All three have the same qualified capabilities; only authorized user count differentiates plans. Older Standard/Pro/Dedicated/Enterprise prices, annual discounts, per-tier feature/AI/AU/storage/integration/automation/channel/capacity-weight tables, and old commercial upgrade guidance below are historical, not current offers. Preserve accepted customer commitments; Founding 20 is a cohort, not a fourth public plan. Infrastructure capacity, safety, authorization, contract, cost-control and evidence constraints remain binding. Do not infer a production migration or readiness from this commercial decision.
+
+**Current public package matrix:** Private €40/1; Pro €150/5; Business €250/10 monthly. Same qualified capabilities; organizational accounts aggregate subscriptions. See [current entitlements](ARC-TIER-ENTITLEMENTS-AND-USAGE-CAPS.md). All subsequent legacy commercial figures in the historical accumulation material must be interpreted using this supersession.
+
+
 ```yaml
 ---
 type: arc-productization-index

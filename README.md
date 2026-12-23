@@ -135,6 +135,8 @@ Deep-woven Reliable Excellence now also treats purposeful interconnection as a q
 
 The active ARC business/product work lives in `12-arc-productization/`.
 
+**Current Founder-approved commercial model (2026-12-23):** only three monthly subscriptions: ARC Private €40 (1 authorized user), ARC Pro €150 (5), ARC Business €250 (10). Same qualified capabilities; named-user entitlement is the differentiator. [Authoritative pricing](12-arc-productization/PRICING.md). Legacy plans are superseded for new subscriptions; existing accepted commitments remain. This is commercial policy, not proof of deployed billing or capacity.
+
 Standing Founder delivery standard (2026-11-30): [ARC direct production delivery](12-arc-productization/ARC-DIRECT-PRODUCTION-DELIVERY-STANDARD.md).
 
 Current commercial position:

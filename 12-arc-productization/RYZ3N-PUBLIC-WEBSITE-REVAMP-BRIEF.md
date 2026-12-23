@@ -25,39 +25,15 @@ The future website must be outcome-led. Prospective customers should understand 
 
 Public positioning should focus on business automation, AI operating assistance, customer/employee interfaces, workflow execution, integrations, business knowledge execution and website/interface reconstruction/evolution through the customer's ARC.
 
-## Public package clarity requirement
+## Public package clarity requirement — current 2026-12-23
 
-When the website is rebuilt, packages must show concrete limits rather than vague “fair use”.
-
-The package section must display:
-
-- price/billing cadence;
-- managed storage in GB;
-- monthly AI allowance in AU;
-- users;
-- channels;
-- integrations;
-- active automations;
-- shared vs dedicated resource positioning;
-- upgrade path;
-- what happens at 80%/100% usage;
-- clear separation between included ARC capacity and third-party vendor/API fees.
-
-Current launch shorthand at 2026-09-11:
-
-- **Standard:** 2 GB / **5,000 cost-normalized AU** / 1 user / 1 channel / 2 integrations / 5 automations / 1 capacity slot;
-- **Pro:** 5 GB / **15,000 AU** / 3 users / 2 channels / 5 integrations / 15 automations / 3 slots;
-- **Business:** 15 GB / **30,000 AU** / 10 users / 3 channels / 10 integrations / 40 automations / 6 slots;
-- **Dedicated:** 50 GB baseline / **100,000 AU baseline** / 25 users / 5 channels / 20 integrations / 100 automations / dedicated resources;
-- **Enterprise:** custom.
-
-AU is a monthly **AI-capacity** allowance. Do not market it as a fixed raw-token count because model costs vary substantially.
+Exactly three plans shown, monthly subscription: **ARC Private €40 / 1 user**, **ARC Pro €150 / 5 users**, **ARC Business €250 / 10 users**. Same qualified capabilities for all; no tier-level feature, storage, integration, automation, channel, AI/AU quota or maturity differentiation. No unapproved annual plan or fourth Enterprise/Dedicated plan. Publish explicit tax treatment, service scope, customer-owned external vendor fees, qualified capabilities, finite safe capacity and contract terms when ready; no unsupported unlimited compute claims. Corporate customers can purchase multiple Business subscriptions under one agreement.
 
 ## Third-party platform/API disclosure
 
 The future public site must make this boundary understandable without sounding punitive:
 
-> **Your ARC package includes a defined number of integrations. Third-party platforms may have their own subscription or usage fees. Paid external services normally use your own provider account/billing or a clearly agreed capped allowance. Your ARC cannot create open-ended third-party charges.**
+> **Your ARC includes the same qualified integration capabilities on every plan. Third-party platforms may have their own subscription or usage fees. Paid external services normally use your own provider account/billing or a clearly agreed capped allowance. Your ARC cannot create open-ended third-party charges.**
 
 Important distinctions:
 
@@ -74,16 +50,7 @@ Authoritative source:
 
 ## Founding Pilot visibility
 
-Founding Pilot customers should understand that free pilot access is assigned to a real commercial tier, not unlimited use.
-
-Current direction:
-
-- VONDA ARC: six-month free Founding Pilot on Standard entitlement;
-- NARC: six-month free Founding Pilot on Standard entitlement;
-- both may see Pro, Business, Dedicated and Enterprise upgrade paths during the pilot;
-- KMS7, if accepted and authorized, is a Founding Business exception at €170/month with Business entitlements, while normal future Business remains €250/month / €2,500/year.
-
-Customer-specific exceptions do not replace canonical public pricing.
+Honor existing accepted pilot and rate-lock commitments, including customer-specific existing agreements. The former five-tier model is historical; present only the new three public plans for new subscriptions. Founder approval is needed before changing any existing commitments or unaccepted quotes. This is a deferred website brief, not permission to publish or deploy.
 
 ## Website / interface delivery principle
 
@@ -147,4 +114,4 @@ Deferred until the Founder explicitly prioritizes the public RYZ3N website recon
 
 ## Founder shorthand
 
-> **Sell the outcome, not the machinery. Make limits concrete. AU is cost-normalized AI capacity, not a fake fixed-token promise. Integrations are included; third-party provider wallets are not.**
+> **Sell the outcome, not the machinery. Explain named-user limits and actual service boundaries clearly. AU is internal telemetry, not a customer allowance. Integrations are included; third-party provider wallets are not.**

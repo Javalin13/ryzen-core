@@ -58,25 +58,9 @@ Current Founder direction:
 
 Therefore the previous Standard/Pro daily/weekly/monthly AI usage-limit messages are superseded and must not be emitted.
 
-## 5. Commercial tiers remain real but are not model-call counters
+## 5. Commercial plans — Founder amendment 2026-12-23
 
-Standard / Pro / Business / Dedicated / Enterprise remain commercial product tiers.
-
-They may differ by factors such as:
-
-- managed storage;
-- authorized users;
-- channels;
-- integrations;
-- automations;
-- support/service level;
-- queue/concurrency priority;
-- shared vs dedicated compute placement;
-- advanced capabilities and future contracted scope.
-
-They do **not** currently require an Owner-facing AI message quota or daily/weekly/monthly model-usage reset message.
-
-Exact prices and tier differentiation remain Founder-approved commercial policy and are refined from Step 17/17B telemetry rather than from provider-session ceilings.
+Only [three plans](PRICING.md): Private €40/month (1 named authorized user), Pro €150/month (5), Business €250/month (10). Identical qualified ARC capabilities; the authorized-user cap is the sole list-plan differentiator. Validate identity/cap/revocation distinct from authorization role, preserve existing contracted exceptions, and do not implement artificial feature gates or owner-facing model quotas. Finite shared capacity and safe execution remain real operational constraints. See [tier entitlements](ARC-TIER-ENTITLEMENTS-AND-USAGE-CAPS.md). Commercial price is not ARC maturity. This policy does not itself change live enforcement.
 
 ## 6. Capacity pressure is infrastructure state, not Owner usage exhaustion
 

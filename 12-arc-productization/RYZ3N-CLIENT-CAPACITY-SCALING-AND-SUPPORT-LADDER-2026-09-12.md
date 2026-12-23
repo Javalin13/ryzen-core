@@ -1,5 +1,8 @@
 # RYZ3N Client Capacity, Support & Infrastructure Scaling Ladder
 
+> **Current commercial-policy supersession — 2026-12-23:** [PRICING.md](PRICING.md) is now authoritative. **ARC Private €40/month (1 authorized user), ARC Pro €150/month (5), ARC Business €250/month (10).** All three have the same qualified capabilities; only authorized user count differentiates plans. Older Standard/Pro/Dedicated/Enterprise prices, annual discounts, per-tier feature/AI/AU/storage/integration/automation/channel/capacity-weight tables, and old commercial upgrade guidance below are historical, not current offers. Preserve accepted customer commitments; Founding 20 is a cohort, not a fourth public plan. Infrastructure capacity, safety, authorization, contract, cost-control and evidence constraints remain binding. Do not infer a production migration or readiness from this commercial decision.
+
+
 **Status:** Founder-authorized scaling framework  
 **Date:** 2026-09-12  
 **Scope:** PRIME, OMEGA, Factory, current ARCs and future ARC population growth
