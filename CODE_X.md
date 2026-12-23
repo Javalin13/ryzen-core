@@ -172,3 +172,15 @@ This records the Founder's change in perspective, not a declaration that AutoBri
 **Build the infrastructure first. Enable autonomy through it.**
 
 *RYZ3N — Reliable Excellence.*
+
+## 23 December 2026 — Let the ARC close the loop
+
+The Founder identifies the recurring human relay between AI assistants, independent agents and automated tools as a central problem RYZ3N should address. Even when individual systems can orchestrate tasks or automate review, the user may still need to convey successive instructions and results across services. RYZ3N's target is an owner-centric, persistent orchestration layer: the Owner defines intent and authority; the ARC issues operational directions; compatible external tools and agents execute within authorized boundaries; evidence returns through RYZ3N to the ARC for verification and the next authorized instruction or escalation.
+
+This is not a claim that competing platforms lack orchestration or that all external interfaces permit automatic access. RYZ3N remains technology-, model- and runtime-agnostic, with verified interfaces, owner authority, separation of execution and independent review, isolation and failure-stop behavior. The aim is to abstract the orchestration as well as the technology, so a person can express an intended outcome rather than manually coordinate every step. Human sovereignty is not removed: reserved decisions, exceptions and changes of authority remain subject to the appropriate approval.
+
+The Founder relates this to SCALE (Setup, Creation, Automation, Learning, Expansion): orchestration connects the phases, governance protects them, CAL retains qualified learning and Factory enables repeatable deployment. The existing M01–M06 milestone order is unchanged. M01 AutoBridge is the first bounded demonstration of authenticated closed-loop execution and remains the critical path; no production readiness, new authority, constitutional amendment or certified competitive superiority is implied by this reflection. Detailed project discussion is preserved in private continuity.
+
+**Speak your intention. Your ARC orchestrates authorized execution. Evidence closes the loop.**
+
+*RYZ3N — Reliable Excellence.*
