@@ -353,6 +353,62 @@ class LUXReferenceTests(unittest.TestCase):
             self.reject((43000, ROOT + '/app.slice/unknown.service', '/usr/bin/python3'))
 
 
+    def test_26_unknown_writer_blocks_inventory(self):
+        self.host.add(43000, '/usr/bin/python3', 'python3', ROOT + '/app.slice/unknown.service', ppid=PARENT)
+        with self.host.installed(), self.assertRaisesRegex(RuntimeError, 'unreviewed potential source writer'):
+            MODULE.inventory(self.host.service(), (('peer', UID, PEER),), 'preflight')
+
+    def test_27_unknown_activators_block_for_correct_reason(self):
+        for unit, reason in (
+                ('unreviewed.socket loaded active listening', 'unreviewed user socket'),
+                ('unreviewed.timer loaded active waiting', 'active user automatic trigger'),
+                ('unreviewed.path loaded active waiting', 'active user automatic trigger'),
+                ('unreviewed.service loaded active running', 'unreviewed active user service')):
+            with self.subTest(unit=unit):
+                self.host.units.append(unit)
+                try:
+                    with self.host.installed(), self.assertRaisesRegex(RuntimeError, reason):
+                        MODULE.inventory(self.host.service(), (('peer', UID, PEER),), 'preflight')
+                finally:
+                    self.host.units.pop()
+
+    def test_28_active_unit_without_gateway_process_blocks(self):
+        del self.host.processes[42004]
+        with self.host.installed(), self.assertRaisesRegex(RuntimeError, 'gateway process not observed'):
+            MODULE.inventory(self.host.service(), (('peer', UID, PEER),), 'preflight')
+
+    def test_29_stopped_service_with_remaining_gateway_blocks(self):
+        self.host.units = [u for u in self.host.units if not u.startswith('hermes-gateway.service ')]
+        with self.host.installed(), self.assertRaisesRegex(RuntimeError, 'gateway process remains'):
+            MODULE.inventory(self.host.service(True), (('peer', UID, PEER),), 'stopped')
+
+    def test_30_unreadable_writer_metadata_blocks_inventory(self):
+        self.host.unreadable.add('/proc/42004/exe')
+        with self.host.installed(), self.assertRaises(PermissionError):
+            MODULE.inventory(self.host.service(), (('peer', UID, PEER),), 'preflight')
+
+    def test_31_starttime_change_blocks_inventory(self):
+        with self.host.installed():
+            before = MODULE.relevant_processes()
+            after = tuple(row[:3] + (row[3] + 1,) if row[0] == CHILD else row for row in before)
+            with mock.patch.object(MODULE, 'relevant_processes', side_effect=[before, after]):
+                with self.assertRaisesRegex(RuntimeError, 'potential writer set changed'):
+                    MODULE.inventory(self.host.service(), (('peer', UID, PEER),), 'preflight')
+
+    def test_32_unit_snapshot_change_blocks_inventory(self):
+        with self.host.installed():
+            before = MODULE.active_units(self.host.service().command)
+            after = tuple(x for x in before if x != 'gpg-agent.socket')
+            with mock.patch.object(MODULE, 'active_units', side_effect=[before, after]):
+                with self.assertRaisesRegex(RuntimeError, 'active user units changed'):
+                    MODULE.inventory(self.host.service(), (('peer', UID, PEER),), 'preflight')
+
+    def test_33_malformed_unit_output_blocks_inventory(self):
+        self.host.units.append('malformed.service')
+        with self.host.installed(), self.assertRaisesRegex(RuntimeError, 'malformed user unit inventory'):
+            MODULE.inventory(self.host.service(), (('peer', UID, PEER),), 'preflight')
+
+
 def main():
     global MODULE
     parser = argparse.ArgumentParser(description=__doc__)
