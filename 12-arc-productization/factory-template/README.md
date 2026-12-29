@@ -123,3 +123,7 @@ Every generated ARC records the template/Factory contract version in its birth m
 ## 2026-11-29 alignment
 
 v1.5 schema/template and compiler supersede the historical v1.3 template description above. Source generation lives in 07-runtime-scaffolding/apps/arc-factory/factory.py; live provisioning remains gated and unproven. Direct first-contact and Reliable Excellence are inherited at birth.
+
+## 2026-12-29 — CAL qualification knowledge reference
+
+The [native Hermes Factory inheritance standard](../HERMES-NATIVE-FACTORY-INHERITANCE.md#native-supervision-and-fail-closed-regression-inheritance--2026-12-29) and [V665L CAL evidence](https://github.com/Javalin13/ryzen-continuity/blob/main/10-lessons-learned/2026-12-29-v665l-supervisor-regression-cal-and-factory.md) provide the current scoped native-supervision qualification pattern for compatible future packages. Include reviewed provenance, positive lifecycle, negative regression and rollback evidence at existing F2/F4/F6 stages. The offline result is not live runtime or tool qualification and conveys no authorization. Do not copy test fixtures or private runtime state. This documentation reference does not change template schema, compiler, package version, deployment, or migration status.
