@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "lesson_id": "CAL-2026-12-29-V665L-ADAPTIVE-EXECUTION",
+  "lesson_version": 1,
+  "classification": "founder_directed_behavior_live_adoption_unverified",
+  "source": "https://github.com/Javalin13/ryzen-continuity/blob/210b29fe40bd0e47f5c48c9c4439175e5e9a3257/10-lessons-learned/2026-12-29-v665l-supervisor-regression-cal-and-factory.md",
+  "scope": "shared_generalized_behavior_only",
+  "authority_granted": false,
+  "live_adoption_verified": false,
+  "rules": {
+    "related_task": {
+      "action": "Retrieve the relevant prior rule and verify current scope, source, constraints and last known good checkpoint before choosing a route.",
+      "evidence": "Reference the applicable lesson version and current evidence; retrieve without the Founder supplying the historical sequence."
+    },
+    "execution_failure": {
+      "action": "Preserve the last known good checkpoint and actual failure; separate observed facts from hypotheses; diagnose before any retry and choose a materially different compatible action if the original route remains blocked.",
+      "evidence": "Record the observed failure, cause or unresolved hypothesis, preserved checkpoint, changed authorized action and observed result."
+    },
+    "blocked_route": {
+      "action": "Find a compatible alternative inside the existing boundary, or report the exact blocker and smallest necessary authorized decision; do not broaden permissions.",
+      "evidence": "Show the changed authorized next action and result, or the precise blocker and required decision."
+    },
+    "correction_proposed": {
+      "action": "Prefer the smallest effective authorized correction; preserve baseline and rollback; verify intended behavior and relevant failure or refusal cases in an appropriate environment.",
+      "evidence": "Correlated baseline, source version, positive and negative outcomes, rollback and whether operations were actual or simulated."
+    },
+    "completion_claim": {
+      "action": "Compare the external result against original acceptance criteria; never substitute a receipt, placeholder, unsupported assertion or synthetic marker for real achievement.",
+      "evidence": "Correlated independent or externally observable outcome; explicitly report partial, blocked, failed or unverified scope when criteria remain unmet."
+    },
+    "verified_lesson": {
+      "action": "Retain the verified cause, correction, outcome, scope and reusable rule in CAL; promote only reviewed generalized learning through existing channels.",
+      "evidence": "Durable source/version, scope, review status and later independent reuse after interruption and by a second eligible ARC."
+    }
+  },
+  "roles": {
+    "arc": "Apply the rule in the authorized local task, verify the result and contribute scoped reusable learning to CAL/RAE.",
+    "prime": "Apply the rule yourself, coach eligible ARCs toward evidence-led alternatives and verify correlated results rather than only circulating reports.",
+    "factory": "Project reviewed portable behavior into eligible source packages and verify recipient retrieval and application through existing F2/F4/F6 stages; no silent fleet migration.",
+    "lux": "Independently review evidence and scope; reject unsupported promotion or authority expansion."
+  }
+}

@@ -208,3 +208,19 @@ Every generated ARC source package now includes the generic runtime/components/m
 ## 2026-12-03 — mandatory experience capability continuation
 
 Every generated ARC includes the JARVIS, Obsidian and gamified ecosystem contracts in `runtime/ARC-EXPERIENCE-CAPABILITIES.md` and `experience_capabilities` in its profile. Recover prior prototypes; consolidate rather than fork. Source inheritance is not runtime completion. The release check asserts the three requirements and unverified status. Actual behavioral qualification and migration remain required.
+
+## CAL behavioral recall — source candidate, Game 015
+
+The existing Factory compiler now packages the shared, pinned CAL behavioral lesson, read-only resolver and contextualization skill into each generated ARC source candidate. The single generalized catalog contains no Owner state and provides no authority. The catalog is content-pinned in the reviewed resolver: new revisions require explicit source review and a new content pin, not runtime modification.
+
+Run from the canonical checkout:
+
+```bash
+python3 -B 07-runtime-scaffolding/apps/arc-factory/runtime/cal-recall.py --event execution_failure --role prime
+python3 -B -m unittest discover -s 07-runtime-scaffolding/apps/arc-factory -p 'test_cal_behavior.py'
+python3 -B 07-runtime-scaffolding/apps/arc-factory/release_check.py
+```
+
+In a generated ARC source root, the equivalent is `python3 -B runtime/cal-recall.py --event execution_failure --role arc`. Select the observed event and relevant role; ordinary tasks have an explicit no-match response. Invalid or missing catalogs fail visibly. The source manifest covers the resolver, catalog, CLI and skill. The tests exercise role/event recall, changed/unreviewed content refusal, ordinary tasks, two separately generated ARC packages, repeat recall in fresh processes and missing/damaged catalogs. These are offline retrieval and inheritance tests, not LLM steering or real-world outcome evidence. The existing mutable CAL tracker is not replaced or imported by this read-only component. Its runtime persistence and native skill loading must be independently qualified; do not invoke unreviewed host-side tracker code or alter private state.
+
+Next: review and pin the candidate, establish approved native contextualization loading for a representative ARC/PRIME profile, then observe an actual related authorized task and independent recall/use after interruption. Collect evidence of changed behavior, not just output from the recall CLI. No production service, permissions, model route, AutoWake or live CAL store is changed.

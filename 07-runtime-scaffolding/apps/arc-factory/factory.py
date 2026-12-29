@@ -30,6 +30,7 @@ def render(v, fields):
 
 # Package reusable runtime definitions only, not historical privileged installers.
 RUNTIME_SYMBOLS = {
+    "cal_behavior.py": {"validate_catalog","load_catalog","recall_behavior","main"},
     "session_policy.py": {"requires_new_session","request_prompt_refresh"},
     "channel_identity.py": {"identity","ChannelIdentity","bind_verified_native_owner"},
     "mcp_connection.py": {"prepare_remote_entry","enable_native_hosted"},
@@ -121,7 +122,22 @@ def build(req):
     docs["runtime/components/__init__.py"]='"""Shared ARC runtime candidates; no provisioning on import."""\n'
     for name in sorted(RUNTIME_SYMBOLS):
         docs["runtime/components/"+name]=runtime_source(component_root/"runtime/components"/name)
+    # Immutable shared CAL lesson, not another runtime knowledge store or live adoption.
+    from runtime.components.cal_behavior import load_catalog
+    catalog=load_catalog(component_root/"runtime/cal-behavior.json")
+    docs["runtime/cal-behavior.json"]=catalog
+    recall_cli=(component_root/"runtime/cal-recall.py").read_text(encoding="utf-8")
+    compile(recall_cli,"cal-recall.py","exec")
+    docs["runtime/cal-recall.py"]=recall_cli
+    docs["runtime/skills/ryz3n-contextualization/SKILL.md"]=(component_root/"skills/ryz3n-contextualization/SKILL.md").read_text(encoding="utf-8")
     profile=docs["runtime/profile-spec.json"]
+    profile["cal_behavior"]={"catalog":"runtime/cal-behavior.json",
+        "recall_command":"runtime/cal-recall.py","lesson_id":catalog["lesson_id"],
+        "lesson_version":catalog["lesson_version"],"scope":catalog["scope"],
+        "skill":"runtime/skills/ryz3n-contextualization/SKILL.md",
+        "native_hook_verified":False,"live_adoption_verified":False,
+        "authority_granted":False}
+    docs["runtime/README.md"] += "\nFor a relevant observed event, run python3 -B runtime/cal-recall.py --event execution_failure --role arc from the ARC source root (select the actual event and role). Use the scoped action/evidence in the existing authorized workflow; report missing recall, do not claim adoption. The packaged native contextualization skill is a source candidate; install/load and verify it only through the existing native review route. This is not a new task gate or separate private memory store.\n"
     profile["required_components"] += [c["id"] for c in inventory["components"] if c.get("default_install",True) and c["id"]!="lux_sync"]
     profile["required_components"]=list(dict.fromkeys(profile["required_components"]))
     profile["model_route"]="capability_aware_free_only"
