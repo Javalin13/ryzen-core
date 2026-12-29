@@ -94,7 +94,8 @@ class CALBehaviorTests(unittest.TestCase):
         other["repository"]["existing_repository"] = "example-org/second-fixture"
         packages = [build(req), build(other)]
         shared = ["runtime/cal-behavior.json", "runtime/cal-recall.py",
-                  "runtime/components/cal_behavior.py", "runtime/skills/ryz3n-contextualization/SKILL.md"]
+                  "runtime/components/cal_behavior.py", "runtime/skills/ryz3n-contextualization/SKILL.md",
+                  "runtime/cal-tracker.py"]
         for path in shared:
             self.assertEqual(packages[0][path], packages[1][path])
             self.assertNotIn(b"Other Fixture Owner", packages[1][path])
@@ -112,6 +113,8 @@ class CALBehaviorTests(unittest.TestCase):
                 self.assertFalse(profile["cal_behavior"]["native_hook_verified"])
                 self.assertFalse(profile["cal_behavior"]["live_adoption_verified"])
                 self.assertFalse(manifest["deployed"])
+                self.assertFalse(profile["cal_behavior"]["local_persistence_live_verified"])
+                self.assertNotIn("cal_kb", package)
                 for path in shared:
                     self.assertEqual(manifest["files"][path], hashlib.sha256(package[path]).hexdigest())
                 def invoke(event, role):
@@ -125,6 +128,23 @@ class CALBehaviorTests(unittest.TestCase):
                 other_event = json.loads(invoke("completion_claim", "arc").stdout)
                 self.assertNotEqual(other_event["action"], result["action"])
                 self.assertFalse(json.loads(invoke("ordinary_task", "arc").stdout)["matched"])
+                # Execute the shipped tracker against two separate disposable private stores,
+                # never inherit fixture state from the other package.
+                state = Path(tmp)/("private-" + str(idx))/"cal_kb"
+                def local(*args):
+                    return subprocess.run([sys.executable, "-B", str(root/"runtime/cal-tracker.py"),
+                                           "--state", str(state), *args], capture_output=True, text=True)
+                self.assertIn("Total CAL entries: 0", local("list").stdout)
+                added = local("add", f"fixture-{idx} supervisor refusal",
+                              "bounded correction", "offline fixture outcome", "preserve baseline")
+                self.assertEqual(added.returncode, 0, added.stderr)
+                entry = json.loads(added.stdout)
+                found = json.loads(local("find", "supervisor refusal").stdout)
+                self.assertEqual([x["entry_id"] for x in found], [entry["entry_id"]])
+                self.assertEqual(json.loads(local("get", entry["entry_id"]).stdout), entry)
+                self.assertFalse(entry["factory_inheritance_eligible"])
+                self.assertNotIn("runtime/cal_kb", package)
+                self.assertNotIn(b"offline fixture outcome", package["runtime/cal-behavior.json"])
                 # Damage a disposable package: no false retrieval after lost configuration.
                 (root/"runtime/cal-behavior.json").write_text("{}")
                 failure = invoke("execution_failure", "arc")
